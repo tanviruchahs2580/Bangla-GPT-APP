@@ -22,7 +22,7 @@ import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { initInstallPrompt } from "./lib/installPrompt";
 import { initLowData } from "./lib/lowData";
 import { initNativeSystemUi } from "./lib/nativeSystemUi";
-import { registerServiceWorker } from "./lib/serviceWorkerUpdate";
+import { initServiceWorker } from "./lib/serviceWorkerUpdate";
 
 // apply the persisted low-data mode before first paint.
 initLowData();
@@ -46,14 +46,9 @@ ReactDOM.createRoot(rootElement).render(
   </React.StrictMode>,
 );
 
-// PWA: register the service worker in production builds only — in dev the
-// cache-first strategy would serve stale Vite modules and break HMR. The
-// registration also drives the "new version is ready" banner; registerServiceWorker
-// never rejects the app (offline support is best-effort).
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    registerServiceWorker().catch(() => {
-      /* offline support is best-effort; never block the app on SW errors */
-    });
-  });
-}
+// PWA: register the service worker in production browser builds only — in dev
+// the cache-first strategy would serve stale Vite modules and break HMR. The
+// native shells never register it: their assets ship inside the APK, and a
+// worker left over from an earlier install can pin the previous shell (see the
+// module). On native this heals such an install instead.
+initServiceWorker();
