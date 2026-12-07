@@ -2,6 +2,10 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE?: string;
+  /** Commit the native bundle was built from (CI sets this for the APK). */
+  readonly VITE_BUILD_COMMIT?: string;
+  /** Play versionCode of the native bundle (CI sets this for the APK). */
+  readonly VITE_BUILD_NUMBER?: string;
 }
 
 interface ImportMeta {

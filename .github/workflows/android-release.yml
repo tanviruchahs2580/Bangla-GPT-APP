@@ -119,6 +119,11 @@ jobs:
         working-directory: apps/web
         env:
           VITE_API_BASE: ${{ env.API_BASE }}
+          # Baked into the footer build stamp (components/BuildStamp.tsx):
+          # Settings shows the same versionName for every build, so the APK
+          # itself has to say which versionCode/commit it came from.
+          VITE_BUILD_COMMIT: ${{ github.sha }}
+          VITE_BUILD_NUMBER: ${{ env.VERSION_CODE }}
         run: npm run build
 
       - name: Sync the bundle into the Android project
