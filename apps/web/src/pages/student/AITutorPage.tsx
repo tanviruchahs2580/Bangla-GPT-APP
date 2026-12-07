@@ -18,7 +18,7 @@ import { friendlyError, isConsentReconfirmationRequired } from "../../errors";
 import { t } from "../../i18n";
 import { getLowData } from "../../lib/lowData";
 import { markDirty } from "../../lib/nativeBackButton";
-import { prefersReducedMotion } from "../../lib/motion";
+import { revealIfAbove, scrollBehavior } from "../../lib/motion";
 import { subjectOptions } from "../../lib/subjectOptions";
 import { toast } from "../../lib/toast";
 import { questionLengthError } from "../../lib/tutorQuestion";
@@ -183,16 +183,14 @@ export default function AITutorPage() {
   useEffect(() => {
     const el = viewportRef.current;
     if (!el || !pinnedRef.current) return;
-    el.scrollTo({
-      top: el.scrollHeight,
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
+    el.scrollTo({ top: el.scrollHeight, behavior: scrollBehavior() });
   }, [messages, streaming]);
 
   const loadConversation = useCallback(async (id: number) => {
     setConversationId(id);
     setMessages([]);
     setError(null);
+    revealIfAbove(".chat-card");
     try {
       const msgs = await get<ChatMessage[]>(
         `/tutor/conversations/${id}/messages`,
@@ -547,7 +545,7 @@ export default function AITutorPage() {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className="shell-main">
+    <main id="main-content" tabIndex={-1} className="shell-main tutor-main">
       <section className="section-head">
         <h1>{t("aiTutor")}</h1>
         <Button variant="soft" size="sm" onClick={newChat}>
@@ -589,33 +587,6 @@ export default function AITutorPage() {
         value={subject}
         onChange={setSubject}
         options={subjectOptions()}
-      />
-
-      <TutorHistory
-        query={query}
-        onQuery={setQuery}
-        onSearch={() => void runSearch()}
-        hits={hits}
-        onOpenHit={(h) => {
-          void loadConversation(h.conversation_id);
-          setHits(null);
-          setQuery("");
-        }}
-        conversations={conversations}
-        conversationsError={conversationsError}
-        onRetryConversations={() => void refetchConvs()}
-        conversationId={conversationId}
-        renamingId={renamingId}
-        renameValue={renameValue}
-        onRenameStart={(c) => {
-          setRenamingId(c.id);
-          setRenameValue(c.title ?? "");
-        }}
-        onRenameChange={setRenameValue}
-        onRenameCommit={(id) => void commitRename(id)}
-        onRenameCancel={() => setRenamingId(null)}
-        onOpenConversation={(id) => void loadConversation(id)}
-        onDeleteConversation={setDeleteTarget}
       />
 
       <Card className="chat-card">
@@ -686,6 +657,33 @@ export default function AITutorPage() {
           showFootNote={!!me}
         />
       </Card>
+
+      <TutorHistory
+        query={query}
+        onQuery={setQuery}
+        onSearch={() => void runSearch()}
+        hits={hits}
+        onOpenHit={(h) => {
+          void loadConversation(h.conversation_id);
+          setHits(null);
+          setQuery("");
+        }}
+        conversations={conversations}
+        conversationsError={conversationsError}
+        onRetryConversations={() => void refetchConvs()}
+        conversationId={conversationId}
+        renamingId={renamingId}
+        renameValue={renameValue}
+        onRenameStart={(c) => {
+          setRenamingId(c.id);
+          setRenameValue(c.title ?? "");
+        }}
+        onRenameChange={setRenameValue}
+        onRenameCommit={(id) => void commitRename(id)}
+        onRenameCancel={() => setRenamingId(null)}
+        onOpenConversation={(id) => void loadConversation(id)}
+        onDeleteConversation={setDeleteTarget}
+      />
 
       {evidence && (
         <EvidenceModal source={evidence} onClose={() => setEvidence(null)} />

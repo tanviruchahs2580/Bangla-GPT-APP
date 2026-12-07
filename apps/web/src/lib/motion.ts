@@ -17,3 +17,22 @@ export function prefersReducedMotion(): boolean {
     return false;
   }
 }
+
+/** "smooth" unless the reader asked for reduced motion. */
+export function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? "auto" : "smooth";
+}
+
+/**
+ * Scroll an element back into view when its top has gone above the viewport.
+ *
+ * Khata pass (2026-12): on phones the tutor's history sits below the chat
+ * card, so a chat opened from it would replace a thread the student had
+ * scrolled past, and a load error would appear off-screen. The card's
+ * `scroll-margin-top` keeps it clear of the sticky header.
+ */
+export function revealIfAbove(selector: string): void {
+  const el = document.querySelector<HTMLElement>(selector);
+  if (!el || el.getBoundingClientRect().top >= 0) return;
+  el.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+}

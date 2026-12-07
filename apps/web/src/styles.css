@@ -2,7 +2,9 @@
    Bangla GPT Tutor — design system (v3, Bangladesh green)
    Per Master Implementation Prompt v1.0 §7: primary #166534,
    secondary #16A34A, fresh #22C55E, light #DCFCE7, AI indigo
-   #4F46E5, sky #0EA5E9, earth #78350F, background #F5F1E8.
+   #4F46E5, sky #0EA5E9, earth #78350F. Surfaces: "khata" pass
+   (2026-12, docs/frontend-overhaul/DESIGN_SPEC.md) — leaf-paper
+   light theme, chalkboard dark theme, khata margin rule.
    Mobile-first, Bangla-first, accessible. Single source of truth.
    ============================================================ */
 
@@ -98,19 +100,21 @@
   --ok: #166534; /* A11Y-04: #15803d on --ok-soft measured 4.45:1; this is 6.32:1 */
   --ok-soft: #e3f6e9;
 
-  /* Surfaces — warm paper background */
-  --bg: #f5f1e8;
-  --bg-elev: #fffdf8;
+  /* Surfaces — leaf paper (khata pass, 2026-12). The page moved from the
+     warm cream #f5f1e8 to an off-white tinted toward the brand green, so the
+     paper belongs to the identity instead of to a generic default. */
+  --bg: #f3f5ee;
+  --bg-elev: #fafcf7;
   --card: #ffffff;
-  --card-2: #faf7ef;
+  --card-2: #f6f8f2;
   --ink: #1f291c;
   --muted: #5d6b57;
   /* Placeholder is its own semantic role, not "muted text": it must hold
      4.5:1 against every input fill (which are --card / --card-2 / --bg-elev).
-     It aliases --muted today (5.03:1 worst case, on --bg) so a future theme
+     It aliases --muted today (5.16:1 worst case, on --bg) so a future theme
      change moves both together instead of drifting apart. */
   --placeholder: var(--muted);
-  --line: #e5e0d2;
+  --line: #dfe5d8;
   /* UX-008: the resting boundary of .input/.select/.textarea, .chip,
      .quiz-option, .suggest-chip and button.secondary — all filled with
      --card (#ffffff here) and only 1.13:1 against --bg, so this border is
@@ -119,8 +123,24 @@
      #8f8873 is 3.54:1 on --card and 3.14:1 on --bg (WCAG relative-luminance
      formula, pinned by formControlBoundary.test.ts). No text colour moved:
      --muted is 5.67:1 on the same fill, so labels keep the stronger
-     contrast and the boundary stays the lighter of the two. */
-  --line-strong: #8f8873;
+     contrast and the boundary stays the lighter of the two.
+     Khata pass: re-hued to the green-grey of the new paper, #7c8775 —
+     3.76:1 on --card, 3.42:1 on --bg, 3.52:1 on --card-2. */
+  --line-strong: #7c8775;
+  /* The khata margin: the ruled double line down the left of a Bangladeshi
+     exercise book. Decorative only — never text, never a state. Drawn as
+     two thin parallel lines (full strength on a grounded answer, the soft
+     mix in the fields a child writes in), which reads as a ruled margin and
+     not as the solid, icon-backed danger treatment. */
+  --margin-rule: #d9536a;
+  --margin-rule-soft: color-mix(in srgb, var(--margin-rule) 55%, transparent);
+  /* The khata's horizontal ruling, behind the tutor thread only. Faint by
+     design: no text is drawn in it, and every bubble is an opaque sheet. */
+  --paper-rule: #dde6ee;
+  /* Student nav rail width at >= 1024px (same <nav> as the phone bar).
+     In rem, so it grows with text resize: at 200% text the longest label
+     (অনুশীলন, 97.6px) outgrew a fixed 96px rail (e2e/reflow.spec.ts). */
+  --rail-w: 6rem;
 
   /* Typography — fluid scale (WP-01/WP-03: clamp, Bangla-safe) */
   --font:
@@ -240,20 +260,25 @@
   --ok: #34d399;
   --ok-soft: #163527;
 
-  --bg: #12140e;
-  --bg-elev: #1a1c14;
-  --card: #1b1e14;
-  --card-2: #21251a;
-  --ink: #f0efe4;
-  --muted: #a8ab9a;
-  --line: #2c2f22;
-  /* UX-008: dark twin of the light change above. #3d4130 measured 1.61:1
-     against --card (#1b1e14) and 1.76:1 against --bg — the same sub-3:1
-     boundary. #6d7459 is 3.46:1 on --card and 3.79:1 on --bg, and clears
-     3:1 on every other dark surface a control can sit on (#21251a 3.19:1,
-     #1a1c14 3.52:1). --muted stays far above it at 7.21:1, so text keeps
+  /* Chalkboard (khata pass, 2026-12): the olive-black #12140e family moved
+     to a green-black, so dark mode reads as a classroom board in chalk
+     rather than as a generic dark UI. Keep apps/web/index.html,
+     src/lib/theme.ts and public/offline.html in step with --bg. */
+  --bg: #0f1713;
+  --bg-elev: #141d18;
+  --card: #16201a;
+  --card-2: #1b2620;
+  --ink: #eef3ec;
+  --muted: #a9b5a9;
+  --line: #26332b;
+  /* UX-008: dark twin of the light change above. The boundary must clear
+     3:1 on every dark surface a control can sit on. Khata pass: #6d7d72 is
+     3.84:1 on --card, 4.19:1 on --bg, 3.59:1 on --card-2 and 3.96:1 on
+     --bg-elev. --muted stays far above it (7.34:1 or better), so text keeps
      the stronger contrast in this theme too. */
-  --line-strong: #6d7459;
+  --line-strong: #6d7d72;
+  --margin-rule: #e27a8b;
+  --paper-rule: #1f2c25;
 
   /* RENO: only the canonical --elev-* trio needs dark values; the
      legacy --shadow-* aliases from :root resolve through them. */
@@ -309,65 +334,22 @@ body {
   font-synthesis: none;
 }
 
-/* ── WAVE-4: ambient national-scale backdrop ────────────────────
-   Layered brand mesh + nakshi-kantha-inspired stitch weave, fixed to
-   the viewport so it never scrolls with content. Pure CSS (zero image
-   weight), token-driven for automatic dark parity, purely decorative
-   (behind content, pointer-events none). Motion-safe only. */
+/* ── Page backdrop (khata pass, 2026-12) ───────────────────────
+   One quiet wash of the brand green from the top edge, like paper under
+   a window. The previous three-hue mesh (green / indigo / sky) and the
+   masked diagonal "weave" on body::after were removed: neither carried
+   information, and both sat behind every line of lesson text. Fixed to
+   the viewport, decorative, pointer-events none, token-driven. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(
-      52rem 34rem at 10% -6%,
-      color-mix(in srgb, var(--brand) 12%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      42rem 30rem at 108% 2%,
-      color-mix(in srgb, var(--ai) 7%, transparent),
-      transparent 58%
-    ),
-    radial-gradient(
-      60rem 42rem at 50% 116%,
-      color-mix(in srgb, var(--teal) 9%, transparent),
-      transparent 64%
-    );
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.5;
-  background-image:
-    linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--brand) 5%, transparent) 1.5px,
-      transparent 1.5px
-    ),
-    linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--brand) 5%, transparent) 1.5px,
-      transparent 1.5px
-    );
-  background-size: 28px 28px;
-  mask-image: linear-gradient(
-    to bottom,
-    black 0%,
-    rgba(0, 0, 0, 0.45) 38%,
-    transparent 82%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    black 0%,
-    rgba(0, 0, 0, 0.45) 38%,
-    transparent 82%
+  background: radial-gradient(
+    70rem 30rem at 30% -10%,
+    color-mix(in srgb, var(--brand) 9%, transparent),
+    transparent 70%
   );
 }
 
@@ -524,47 +506,10 @@ p {
   min-height: 0;
 }
 
-/* ── Student section backdrop (login-gated) ─────────────────────
-   Logged-in student pages carry the education-pattern backdrop
-   (books/caps/bulbs). Fixed pseudo-layer behind shell content so it
-   never scrolls and iOS needs no background-attachment. Theme sync
-   is token-driven: the veil uses var(--bg)/var(--bg-elev), so the
-   same photo reads warm-paper in light mode and fades into ink in
-   dark mode with no extra asset. Low-data mode drops it entirely. */
-.shell-student::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      color-mix(in srgb, var(--bg-elev) 30%, transparent),
-      color-mix(in srgb, var(--bg-elev) 30%, transparent)
-    ),
-    image-set(
-        url("./assets/student-bg.webp") type("image/webp") 1x,
-        url("./assets/student-bg.jpg") type("image/jpeg") 1x
-      )
-      center / cover no-repeat;
-}
-
-[data-theme="dark"] .shell-student::before {
-  background:
-    linear-gradient(
-      color-mix(in srgb, var(--bg) 80%, transparent),
-      color-mix(in srgb, var(--bg) 80%, transparent)
-    ),
-    image-set(
-        url("./assets/student-bg.webp") type("image/webp") 1x,
-        url("./assets/student-bg.jpg") type("image/jpeg") 1x
-      )
-      center / cover no-repeat;
-}
-
-[data-lowdata="1"] .shell-student::before {
-  content: none;
-}
+/* Khata pass (2026-12): the student pages' full-bleed clip-art photo
+   backdrop (bulbs, books, caps; student-bg.webp/.jpg) was removed. It sat
+   behind every lesson and answer, and cost a download on every student
+   session; low-data mode had already shown the pages need no backdrop. */
 
 .shell-main {
   flex: 1;
@@ -688,25 +633,9 @@ p {
   font-weight: 700;
 }
 
-/* WP-04: animated pill indicator (replaces 5px dot as primary affordance) */
-.bnav-item::before {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 0;
-  height: 4px;
-  border-radius: var(--radius-full);
-  background: var(--grad-brand);
-  transform: translateX(-50%) scaleX(0);
-  transform-origin: center;
-  transition: transform var(--m-med) var(--ease-out);
-}
-
-.bnav-item.active::before {
-  width: 28px;
-  transform: translateX(-50%) scaleX(1);
-}
+/* The active-item indicator (pill behind the icon) and the >= 1024px rail
+   are owned by "8. Bottom nav v3" further down; the old 4px line above
+   the icon was removed there. */
 
 /* WP-04: desktop sidebar for staff roles (teacher/parent/school/admin).
    Students keep bottom nav at all widths. Staff pages opt in via
@@ -1515,7 +1444,9 @@ p {
   --splash-bg-veil: none;
 }
 
-/* WAVE-4: drifting aurora glow + shapla-petal light arc (decorative) */
+/* WAVE-4: aurora glow + shapla-petal light arc (decorative). Static since
+   the 2026-12 khata pass: the 16s infinite drift was the last ambient loop
+   behind a form a child is filling in. */
 .splash::before,
 .splash::after {
   content: "";
@@ -1536,7 +1467,6 @@ p {
       color-mix(in srgb, var(--brand) 14%, transparent),
       transparent 60%
     );
-  animation: splash-aurora 16s var(--ease) infinite alternate;
 }
 
 .splash::after {
@@ -1552,17 +1482,6 @@ p {
     black,
     transparent 75%
   );
-}
-
-@keyframes splash-aurora {
-  from {
-    transform: translate3d(-2%, -1%, 0) scale(1);
-    opacity: 0.85;
-  }
-  to {
-    transform: translate3d(2%, 2%, 0) scale(1.08);
-    opacity: 1;
-  }
 }
 
 .splash-pattern {
@@ -1786,16 +1705,6 @@ form .btn[type="submit"] {
       rgba(255, 255, 255, 0.12),
       transparent 55%
     );
-}
-
-.hero :is(h1, h2) {
-  font-size: var(--fs-2xl);
-  margin-bottom: var(--space-2);
-}
-
-.hero p {
-  opacity: 0.92;
-  max-width: 34ch;
 }
 
 .hero :is(h1, h2) {
@@ -2146,14 +2055,41 @@ form .btn[type="submit"] {
   }
 }
 
+/* Khata pass (2026-12): the tutor's answer is a page of an exercise book,
+   not a chat bubble with an indigo glow. A quiet sheet and a reading
+   measure of ~68 characters for every answer. The khata margin — the
+   ruled double line down the left edge of a school exercise book — is
+   drawn only on .grounded (TutorThread sets it from the server's
+   grounded verdict), so the mark means "this came from your textbook" and
+   never appears on a refusal, an ungrounded answer or a live stream. The
+   rule is decorative (no state, no text), so it carries no contrast duty;
+   the "supported" badge under the answer stays the textual signal. */
 .bubble.assistant {
   align-self: flex-start;
+  position: relative;
+  max-width: min(100%, 68ch);
   background: var(--card);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--ai);
-  box-shadow: var(--ai-glow);
+  box-shadow: none;
   color: var(--ink);
-  border-top-left-radius: var(--radius-sm);
+  border-radius: var(--radius-sm) var(--radius) var(--radius) var(--radius);
+  padding: 14px 18px 16px;
+}
+
+.bubble.assistant.grounded {
+  padding-left: 34px;
+}
+
+.bubble.assistant.grounded::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 4px;
+  border-left: 1.5px solid var(--margin-rule);
+  border-right: 1.5px solid var(--margin-rule);
+  pointer-events: none;
 }
 
 .bubble-id {
@@ -2311,13 +2247,31 @@ form .btn[type="submit"] {
 }
 
 .chat-card {
-  box-shadow: var(--elev-2);
+  /* Khata pass: a sheet like every other .card (see "6. Cards v3"). */
+  box-shadow: none;
 }
 
 .chat-viewport {
   min-height: 38vh;
   max-height: 52vh;
   overflow-y: auto;
+}
+
+/* K6. The tutor thread is a ruled khata page: faint horizontal ruling that
+   scrolls with the conversation (background-attachment: local). Answers
+   and questions are opaque sheets laid on it. Low-data mode keeps the
+   plain card. */
+.chat-viewport {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    var(--paper-rule) 31px 32px
+  );
+  background-attachment: local;
+}
+
+[data-lowdata="1"] .chat-viewport {
+  background-image: none;
 }
 
 .chat-search-row {
@@ -2437,28 +2391,60 @@ form .btn[type="submit"] {
   padding-top: var(--space-2);
 }
 
+/* Khata pass (2026-12): a source reads as a textbook citation, not as a
+   tag. Ink on the inset paper, a hairline, a brand-green spine on the left
+   like the spine of the NCTB book it points to, and a footnote number
+   (১, ২, ৩ — decimal in the English UI). The number is generated content
+   on a button whose aria-label is set explicitly, so the accessible name
+   is unchanged; it also tells apart two sources from the same chapter,
+   which used to render as identical chips. */
+.source-row {
+  counter-reset: source;
+}
+
 .source-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   font-size: var(--fs-xs);
   font-weight: 600;
-  background: var(--brand-soft);
-  color: var(--brand-strong);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 4px 9px;
+  background: var(--card-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: 4px 8px 8px 4px;
+  padding: 4px 10px 4px 8px;
   margin: 2px;
   min-height: 32px;
   cursor: pointer;
+  counter-increment: source;
   transition:
     border-color var(--m-fast) var(--ease),
-    transform var(--m-fast) var(--ease);
+    background-color var(--m-fast) var(--ease);
+}
+
+.source-chip::before {
+  content: counter(source, bengali);
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
+:root[lang="en"] .source-chip::before {
+  content: counter(source);
 }
 
 button.source-chip:hover {
-  border-color: var(--brand);
-  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  border-left-color: var(--brand);
+  background: var(--brand-soft);
 }
 
 /* Markdown content (concept read, answers) */
@@ -2974,12 +2960,8 @@ table.data tbody tr:hover {
 
 /* S1.6 — source chip is now a button (evidence modal trigger) */
 button.source-chip {
-  border: none;
   cursor: pointer;
   font-family: inherit;
-}
-button.source-chip:hover {
-  filter: brightness(0.95);
 }
 /* S1.9: GitHub-style daily activity heatmap (MePage). */
 .heatmap {
@@ -4092,7 +4074,8 @@ button.small {
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --m-xs: 90ms;
-  --m-page: 420ms;
+  /* Khata pass: 420ms -> 260ms; the page settles, it does not perform. */
+  --m-page: 260ms;
   --grad-shine: linear-gradient(
     115deg,
     transparent 30%,
@@ -4125,84 +4108,52 @@ button.small {
     0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
-/* ── 2. Page transition: every route mounts its own .shell-main ── */
+/* ── 2. Page transition: every route mounts its own .shell-main ──
+   The one orchestrated moment in the product (khata pass, 2026-12): the
+   page fades in and settles 6px. Fill mode is `backwards`, not `both`:
+   `both` kept `transform: translateY(0) scale(1)` on .shell-main after the
+   animation ended, and any non-none transform makes the element the
+   containing block for every position: fixed descendant on the page. */
 .shell-main {
-  animation: page-enter var(--m-page) var(--ease-soft) both;
+  animation: page-enter var(--m-page) var(--ease-out) backwards;
 }
 
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.995);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-/* Staggered entrance for direct children of key grids/stacks */
-.quick-grid > *,
-.stack > *,
-.subject-grid > *,
-.stat-grid > * {
-  animation: rise-in 480ms var(--ease-soft) both;
+/* Staggered entrance: the home quick actions only (khata pass).
+   The same stagger used to run on every .stack, .subject-grid and
+   .stat-grid child, on every page, every time a panel remounted. That
+   held content invisible for up to 340ms and was racing the axe contrast
+   audit (CI w2-a11y, 2026-11-13: a chip sampled mid-fade at 4.45:1,
+   patched row by row with `animation: none`). Removed at the root; the
+   four home tiles keep a short, quiet sequence. */
+.quick-grid > * {
+  animation: rise-in 320ms var(--ease-out) backwards;
 }
 
-.quick-grid > *:nth-child(1) {
+.quick-grid > *:nth-child(2) {
   animation-delay: 40ms;
 }
-.quick-grid > *:nth-child(2) {
-  animation-delay: 100ms;
-}
 .quick-grid > *:nth-child(3) {
-  animation-delay: 160ms;
+  animation-delay: 80ms;
 }
 .quick-grid > *:nth-child(4) {
-  animation-delay: 220ms;
-}
-.stack > *:nth-child(1),
-.subject-grid > *:nth-child(1) {
-  animation-delay: 60ms;
-}
-.stack > *:nth-child(2),
-.subject-grid > *:nth-child(2) {
   animation-delay: 120ms;
-}
-.stack > *:nth-child(3),
-.subject-grid > *:nth-child(3) {
-  animation-delay: 180ms;
-}
-.stack > *:nth-child(4),
-.subject-grid > *:nth-child(4) {
-  animation-delay: 240ms;
-}
-.stack > *:nth-child(5),
-.subject-grid > *:nth-child(5) {
-  animation-delay: 300ms;
-}
-.stack > *:nth-child(n + 6),
-.subject-grid > *:nth-child(n + 6) {
-  animation-delay: 340ms;
-}
-
-/* A11Y (axe evidence 2026-11-13, CI w2-a11y): the ask tab's context chip
-   (badge-teal) was sampled mid rise-in — fg read #1775a8 on #e2f3fe,
-   ratio 4.45. Same failure class as the 2026-11-12 live-region exemption
-   above: the .stack stagger re-runs every time the tab panel remounts,
-   and axe's color-contrast audit races the 60–540ms fade window (the
-   static token pair itself is AA: 5.17 light / 7.85 dark). The ask tab
-   mounts on a user action — its content appears instantly, which is also
-   the ARIA-correct behavior for controls the user just asked for. */
-.stack > .ask-context-row,
-.stack > .ask-row {
-  animation: none;
 }
 
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -4356,66 +4307,34 @@ button.small {
     0 8px 18px -8px color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
-/* ── 4. Hero v2 — living aurora ──────────────────────────────── */
+/* ── 4. Hero v3 — still light (khata pass, 2026-12) ─────────────
+   The v2 hero ran three infinite decorative loops behind the one prompt a
+   child types into: a 16s drifting aurora under filter: blur(28px) (a
+   full-layer repaint every frame on an entry-level Android GPU), a 26s
+   dot drift and a 2.6s sparkle twinkle. Motion that nobody triggered and
+   that never stops competes with reading, so the light is now still: the
+   same aurora tokens, painted once, no blur filter, no animation. */
 .hero {
   isolation: isolate;
   /* E1: was a hardcoded rgba(5, 46, 22, …) pair — now the themed
      --hero-shadow token (dark theme carries its own elevation family). */
   box-shadow: var(--hero-shadow);
-  animation: hero-in 560ms var(--ease-soft) both;
 }
 
-@keyframes hero-in {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* drifting aurora blobs */
 .hero::before {
   content: "";
   position: absolute;
-  inset: -40%;
+  inset: 0;
   z-index: -1;
   background:
-    radial-gradient(38% 42% at 24% 28%, var(--aurora-1), transparent 62%),
-    radial-gradient(34% 38% at 78% 22%, var(--aurora-2), transparent 60%),
-    radial-gradient(42% 44% at 62% 82%, var(--aurora-3), transparent 65%);
-  filter: blur(28px);
-  animation: aurora-drift 16s ease-in-out infinite alternate;
+    radial-gradient(60% 80% at 12% 0%, var(--aurora-1), transparent 70%),
+    radial-gradient(50% 70% at 100% 100%, var(--aurora-2), transparent 72%);
+  opacity: 0.55;
   pointer-events: none;
 }
 
-@keyframes aurora-drift {
-  0% {
-    transform: translate3d(-4%, -3%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(3%, 2%, 0) scale(1.06);
-  }
-  100% {
-    transform: translate3d(-2%, 4%, 0) scale(1.02);
-  }
-}
-
-/* keep the dot texture above aurora, gently drifting */
 .hero::after {
-  animation: dots-drift 26s linear infinite;
-  opacity: 0.85;
-}
-
-@keyframes dots-drift {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 60px 30px;
-  }
+  opacity: 0.6;
 }
 
 .hero :is(h1, h2) {
@@ -4424,21 +4343,7 @@ button.small {
 
 .hero-sparkle {
   display: inline-block;
-  animation: sparkle-twinkle 2.6s ease-in-out infinite;
-  transform-origin: center;
   filter: drop-shadow(0 0 6px rgba(255, 255, 240, 0.7));
-}
-
-@keyframes sparkle-twinkle {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.28) rotate(18deg);
-    opacity: 0.82;
-  }
 }
 
 .hero .home-prompt .input {
@@ -4484,61 +4389,24 @@ button.small {
   box-shadow: var(--quick-shadow);
   overflow: hidden;
   transition:
-    transform var(--m-fast) var(--ease-bounce),
+    transform var(--m-fast) var(--ease),
     box-shadow var(--m-med) var(--ease),
     border-color var(--m-fast) var(--ease);
 }
 
-/* top edge gradient line reveals on hover */
-.quick-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: var(--grad-cta);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--m-med) var(--ease-soft);
-}
-
-.quick-tile:hover::before {
-  transform: scaleX(1);
-}
-
+/* Khata pass: a tile is a tile because it lifts (1px) and its edge turns
+   brand green. The hover-revealed top line, the "→" glyph that slid in
+   after the label and the tilting icon were removed: three effects per
+   tile, none of them information. */
 .quick-tile:hover {
   text-decoration: none;
-  transform: translateY(-4px);
+  transform: translateY(-1px);
   box-shadow: var(--quick-shadow-hover);
-  border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
 }
 
 .quick-tile:active {
-  transform: translateY(-1px) scale(0.985);
-}
-
-/* arrow affordance slides in on hover */
-.quick-tile > span:last-child {
-  position: relative;
-}
-
-.quick-tile > span:last-child::after {
-  content: "\2192";
-  position: absolute;
-  right: -6px;
-  top: 50%;
-  translate: 0 -50%;
-  font-weight: 700;
-  color: var(--brand);
-  opacity: 0;
-  transform: translateX(-8px);
-  transition:
-    opacity var(--m-fast) var(--ease),
-    transform var(--m-fast) var(--ease-soft);
-}
-
-.quick-tile:hover > span:last-child::after {
-  opacity: 0.9;
-  transform: translateX(0);
+  transform: scale(0.98);
 }
 
 .quick-icon {
@@ -4548,10 +4416,6 @@ button.small {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     0 4px 10px -3px rgba(31, 41, 28, 0.18);
-}
-
-.quick-tile:hover .quick-icon {
-  transform: translateY(-3px) scale(1.1) rotate(-4deg);
 }
 
 /* gradient icon tiles per tone */
@@ -4603,15 +4467,18 @@ button.small {
   letter-spacing: -0.01em;
 }
 
-/* ── 6. Cards v2 ─────────────────────────────────────────────── */
+/* ── 6. Cards v3 — sheets (khata pass, 2026-12) ───────────────
+   Elevation now means something. A .card groups content and is NOT
+   clickable, so it is a flat sheet: a hairline and no shadow. Only
+   clickable tiles (.quick-tile, .subject-card, .quiz-option, …) lift, and
+   only floating chrome (header, nav, dialogs, toasts) casts real shadow.
+   Before this, every section carried the same soft shadow, so the shadow
+   told the eye nothing about what could be pressed. */
 .card {
   border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
-  box-shadow: var(--elev-1);
-  transition:
-    box-shadow var(--m-med) var(--ease),
-    border-color var(--m-fast) var(--ease),
-    transform var(--m-med) var(--ease-soft);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  transition: border-color var(--m-fast) var(--ease);
 }
 
 .next-step-card {
@@ -4650,47 +4517,82 @@ button.small {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--card) 60%, transparent);
 }
 
-/* ── 8. Bottom nav v2 — bounce + glow pill ───────────────────── */
-.bnav-item::before {
-  height: 3px;
-  width: 0;
-  background: linear-gradient(90deg, var(--fresh), var(--brand));
-  transition: width var(--m-med) var(--ease-spring);
-}
+/* ── 8. Bottom nav v3 — pill + desktop rail (khata pass, 2026-12) ──
+   The active destination is a soft green pill behind its icon (the label
+   also turns brand-strong and bold, so the state never rests on colour
+   alone). The v2 line + 420ms "pop" + drop-shadow were removed.
 
-.bnav-item.active::before {
-  width: 26px;
-}
-
+   >= 1024px: the SAME <nav class="bottombar"> becomes a left rail under
+   the header. Only CSS moves: the DOM, focus order, landmarks and the
+   aria-tree snapshot (e2e tutor-bn.aria.yml) are untouched. A stretched
+   five-item bar on a 1440px screen measured 288px per item. */
 .bnav-item svg {
-  transition: transform var(--m-med) var(--ease-bounce);
-}
-
-.bnav-item.active svg {
-  animation: nav-pop 420ms var(--ease-bounce);
-  filter: drop-shadow(
-    0 3px 8px color-mix(in srgb, var(--brand) 40%, transparent)
-  );
-}
-
-@keyframes nav-pop {
-  0% {
-    transform: scale(0.7);
-  }
-  60% {
-    transform: scale(1.22);
-  }
-  100% {
-    transform: scale(1);
-  }
+  box-sizing: content-box;
+  padding: 4px 18px;
+  border-radius: var(--radius-full);
+  transition:
+    background-color var(--m-fast) var(--ease),
+    color var(--m-fast) var(--ease);
 }
 
 .bnav-item:hover svg {
-  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--brand-soft) 55%, transparent);
 }
 
-.bnav-item.active {
+.bnav-item.active svg {
+  background: var(--brand-soft);
   color: var(--brand-strong);
+}
+
+@media (min-width: 1024px) {
+  .shell-student {
+    padding-left: var(--rail-w);
+  }
+
+  /* Full-width chrome above the rail keeps spanning the viewport. */
+  .shell-student > :is(.topbar, .offline-banner, .impersonation-banner) {
+    margin-left: calc(-1 * var(--rail-w));
+  }
+
+  .shell-student .bottombar {
+    top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+    right: auto;
+    width: var(--rail-w);
+    height: auto;
+    padding: var(--space-4) var(--space-2);
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: var(--space-2);
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    /* Below the sticky header so its dropdowns (search, notifications)
+       open over the rail, not under it. */
+    z-index: calc(var(--z-sticky) - 1);
+  }
+
+  /* An offline or impersonation banner pushes the header down by its own
+     height (43 / 50px measured) until the page scrolls, and the rail is
+     fixed: its items start below the taller banner. */
+  .shell-student:has(> :is(.offline-banner, .impersonation-banner)) .bottombar {
+    padding-top: calc(var(--space-4) + 3.25rem);
+  }
+
+  .shell-student .bnav-item {
+    flex: 0 0 auto;
+    padding: var(--space-2) 2px;
+    border-radius: var(--radius);
+    text-align: center;
+  }
+
+  .shell-student .shell-main {
+    padding-bottom: var(--space-6);
+  }
+
+  .shell.shell-student:has(.bottombar) ~ .footer {
+    padding-left: var(--rail-w);
+    padding-bottom: var(--space-5);
+  }
 }
 
 /* ── 9. Chips v2 ─────────────────────────────────────────────── */
@@ -5341,13 +5243,6 @@ button.small {
 @media (prefers-reduced-motion: reduce) {
   .shell-main,
   .quick-grid > *,
-  .stack > *,
-  .subject-grid > *,
-  .stat-grid > *,
-  .hero,
-  .hero-sparkle,
-  .hero::before,
-  .hero::after,
   .auth-card,
   .quiz-result-hero,
   .bnav-item.active svg,
@@ -5355,8 +5250,7 @@ button.small {
     animation: none !important;
   }
 
-  .btn::after,
-  .quick-tile::before {
+  .btn::after {
     display: none;
   }
 
@@ -5464,4 +5358,401 @@ button.small {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ============================================================
+   KHATA — frontend overhaul layer (2026-12-07)
+   Spec: docs/frontend-overhaul/DESIGN_SPEC.md. Presentation only and
+   token-driven (no colour literals). Restyles of existing components
+   were made in their owner rules above (tokens, cards v3, bottom nav v3,
+   hero v3, tutor answer, source citation); this section holds only the
+   new responsive structure, so there is one place to read it.
+   ============================================================ */
+
+/* K1. Header icon actions: borderless, a 44px hit area, a soft fill on
+   hover/focus. Four outlined boxes in a row read as a toolbar of equal
+   weight competing with the page title; the icons alone carry the
+   meaning (each has an accessible name). */
+.topbar .icon-btn {
+  background: transparent;
+  border-color: transparent;
+}
+
+.topbar .icon-btn:hover {
+  background: var(--brand-soft);
+  border-color: transparent;
+}
+
+@media (max-width: 960px) {
+  .topbar {
+    padding: 4px var(--space-3) 6px;
+    row-gap: 2px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* The 40px squeeze from WAVE-5 put the header under the 44px floor;
+     with borderless buttons and a 2px gap the four actions fit at 44. */
+  .topbar-actions {
+    gap: 2px;
+  }
+
+  .topbar-actions .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 419px) {
+  /* At 360px the wordmark pushed the actions onto a second row (the
+     header measured 132px: brand, actions, search). The mark stays; the
+     brand button's aria-label already carries the app name, so only the
+     visible duplicate yields. */
+  .topbar .brand {
+    font-size: 0;
+    gap: 0;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+/* K2. Tutor layout. The question field used to render 106px wide and
+   below the first screen (y = 805 at 360x800): eight wrapping history
+   chips and the history search sat above the chat card. The chat now
+   comes first in the DOM (AITutorPage) and the history follows it, so the
+   reading and focus order match what is on screen: on phones the history
+   sits under the chat, and from 1024px it is a side column beside it.
+   The composer is NOT sticky: a stuck composer covered the strategy row,
+   a fresh error, the image-intent chips and the newest answer lines. */
+.tutor-side {
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .tutor-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .tutor-main > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .tutor-main > .chat-card {
+    grid-column: 1;
+  }
+
+  .tutor-main > .tutor-side {
+    grid-column: 2;
+    position: sticky;
+    top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + var(--space-4));
+    margin-top: 0;
+  }
+
+  .tutor-side .chips {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .tutor-side .conv-chip {
+    justify-content: space-between;
+    border-radius: var(--radius-sm);
+  }
+
+  .tutor-side .conv-chip .conv-open {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tutor-side .conv-rename-input {
+    width: 100%;
+  }
+}
+
+/* The composer on phones: one rounded field box, the question on the
+   first row and attach / voice / send under it (send keeps the right
+   edge), so the field gets the full width instead of 106px. */
+@media (max-width: 560px) {
+  .chat-card {
+    padding: var(--space-3);
+  }
+
+  /* The thread takes the height the screen has left, so the composer stays
+     where it is before and after the first answer. A content height grew
+     the thread by 95px on the first answer and put the field under the
+     nav. 33rem is the rest of the page at 360px in Bangla (header, title,
+     subjects, teaching styles, composer, nav: measured 527px). */
+  .chat-viewport {
+    height: clamp(11rem, calc(100vh - 33rem), 46vh);
+    height: clamp(11rem, calc(100dvh - 33rem), 46dvh);
+    min-height: 0;
+    max-height: none;
+  }
+
+  .chat-card .chat-input {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-2) var(--space-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .chat-card .chat-input .input {
+    flex: 1 1 100%;
+  }
+
+  .chat-card .chat-input > :last-child {
+    margin-left: auto;
+  }
+}
+
+/* The soft keyboard (interactive-widget=resizes-content) leaves ~430px of
+   an 800px phone; the fixed nav would take 64px of it from the question
+   and its answer. Only while a text field has focus on a touch screen: a
+   short window with no keyboard (split screen, or 400% zoom on a desktop,
+   320 x 256 CSS px) keeps its only student navigation. */
+@media (max-width: 560px) and (max-height: 500px) and (pointer: coarse) {
+  .shell:has(
+      :is(
+        textarea,
+        input:not([type="checkbox"], [type="radio"], [type="file"])
+      ):focus
+    )
+    .bottombar {
+    display: none;
+  }
+
+  .shell:has(
+      :is(
+        textarea,
+        input:not([type="checkbox"], [type="radio"], [type="file"])
+      ):focus
+    )
+    .shell-main {
+    padding-bottom: var(--space-5);
+  }
+}
+
+/* Opening a chat from the history (below the card on phones) scrolls the
+   card back into view (lib/motion.ts revealIfAbove); this keeps its top
+   clear of the sticky header. */
+.chat-card {
+  scroll-margin-top: calc(
+    var(--topbar-h) + env(safe-area-inset-top, 0px) + var(--space-3)
+  );
+}
+
+/* K3. The khata margin where the child writes: the home prompt and the
+   tutor's question field get the same ruled double line the tutor's
+   answer page carries. Background-image only, left of the text start, so
+   the literal hero fill and every placeholder contrast pair is untouched
+   (contrastTokens.test.ts, hero placeholder block). */
+.hero .home-prompt .input,
+.chat-input .input {
+  padding-left: 30px;
+  background-image: linear-gradient(
+    90deg,
+    transparent 12px,
+    var(--margin-rule-soft) 12px 13px,
+    transparent 13px 16px,
+    var(--margin-rule-soft) 16px 17px,
+    transparent 17px
+  );
+}
+
+/* K4. Home quick actions: a 2 x 2 grid of compact tiles on phones (they
+   stacked full-width at 399px tall for four links). */
+@media (max-width: 560px) {
+  .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .quick-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .quick-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+}
+
+/* K5. Staff layout: a wider working column (1080 -> 1200px) for tables
+   and dashboards, and the active sidebar destination marked by a green
+   edge as well as its fill. */
+@media (min-width: 1024px) {
+  .shell-content {
+    max-width: 1200px;
+  }
+
+  .sidebar a.active {
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+}
+
+/* K7. Learn: a subject card reads like a textbook cover. The card is a
+   <button>, so it inherited the UA's centred 13px button text — the
+   subject's own name was the smallest text on the page and sat centred
+   under a left-aligned icon. Icon and progress ring share the top row,
+   then the name at body size, the class line, and the spine on the left
+   (::before) stays. Same DOM, same accessible names. */
+.subject-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon . ring"
+    "name name name"
+    "meta meta meta"
+    "bar bar bar";
+  align-items: start;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+}
+
+.subject-card > .quick-icon {
+  grid-area: icon;
+}
+
+.subject-card > .subject-ring {
+  grid-area: ring;
+  align-self: start;
+}
+
+.subject-card .subject-name {
+  grid-area: name;
+  margin-top: var(--space-3);
+  font-size: var(--fs-md);
+  line-height: var(--lh-head);
+}
+
+.subject-card .subject-meta {
+  grid-area: meta;
+}
+
+.subject-card > .subject-progress {
+  grid-area: bar;
+}
+
+/* K8. Tutor history as a side list (>= 1024px): one compact row per
+   conversation, and the open one marked by a brand edge on the soft fill
+   instead of the solid CTA gradient a filter chip uses. */
+@media (min-width: 1024px) {
+  .tutor-side .conv-chip {
+    min-height: 48px;
+    padding: 0 2px 0 var(--space-2);
+  }
+
+  .tutor-side .conv-chip.active {
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+    border-color: var(--brand);
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+}
+
+/* K9. Phone composer tray: the field keeps its own 3:1 boundary
+   (formControlBoundary), so the tray around it is a fill, not a second
+   border. */
+@media (max-width: 560px) {
+  .chat-card .chat-input {
+    border: 0;
+    background: var(--card-2);
+  }
+
+  /* Page titles sat 40px under the header on phones; the first section
+     head now starts closer to it. */
+  .shell-main > .section-head:first-child {
+    margin-top: var(--space-2);
+  }
+}
+
+/* K6 (cont.). The ruling must never run through text: the empty state is
+   a label laid on the ruled page, an opaque sheet sized to its content. */
+.chat-viewport > .empty-state {
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--space-3) auto;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+@media (min-width: 1024px) {
+  .tutor-side .conv-chip:not(.active) {
+    border-color: var(--line);
+  }
+
+  .tutor-side .conv-chip:not(.active):hover {
+    border-color: var(--line-strong);
+  }
+}
+
+/* K10. The chapter reader is the textbook itself (chapter_contents), so it
+   carries the same khata margin as a grounded tutor answer, and the same
+   ~68-character reading measure (in `ch`, so it follows the reader's own
+   font-size control). */
+.reader-md {
+  position: relative;
+  max-width: 68ch;
+  padding-left: 26px;
+}
+
+.reader-md::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 4px;
+  border-left: 1.5px solid var(--margin-rule);
+  border-right: 1.5px solid var(--margin-rule);
+  pointer-events: none;
+}
+
+/* The chapter title is the page's h1 but rendered at card-title size,
+   smaller than the 1.5em UA size of the section h2s beneath it. The title
+   now leads; section heads follow the reader's font-size control (em). */
+.card-title.reader-title {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-head);
+}
+
+.reader-md h2 {
+  font-size: 1.3em;
+}
+
+/* K6 (phones). The label keeps the ruling off the text without pushing
+   the question field under the nav: a smaller mark and tighter padding,
+   so the field stays on the first screen of a 360 x 800 phone. */
+@media (max-width: 560px) {
+  .chat-viewport > .empty-state {
+    margin: var(--space-2) auto;
+    padding: var(--space-3);
+  }
+
+  .chat-viewport .empty-mark {
+    margin-bottom: var(--space-1);
+  }
+
+  .chat-viewport .empty-mark svg {
+    width: 40px;
+    height: 40px;
+  }
 }
