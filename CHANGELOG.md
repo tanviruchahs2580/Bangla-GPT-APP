@@ -21,8 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - fix(deps): clear two CI drifts that block every PR
 
+### Documentation
+
+- docs: regenerate the native review sheet (AITutorPage line moved)
+
 ### Maintenance
 
+- chore: regenerate the CHANGELOG for the khata redesign
 - chore: regenerate the CHANGELOG for v0.15.0
 
 ### Other
