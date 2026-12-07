@@ -54,7 +54,7 @@ LABEL org.opencontainers.image.title="bangla-gpt-api" \
 #   docker run --rm --entrypoint sh python:3.12-slim@sha256:<digest> \
 #     -c "apt-get update -qq && apt-cache policy openssl libssl3t64"
 # and update both the digest and the versions here together.
-ARG OPENSSL_VERSION=3.5.7-1~deb13u3
+ARG OPENSSL_VERSION=3.5.10-1~deb13u1
 RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
