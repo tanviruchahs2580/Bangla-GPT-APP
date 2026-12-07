@@ -37,7 +37,7 @@ export function currentTheme(): Theme {
 // media-query meta then agrees whatever the OS setting is.
 const THEME_META_COLORS: Record<Theme, string> = {
   light: "#166534",
-  dark: "#12140e",
+  dark: "#0f1713",
 };
 
 function syncThemeColorMeta(theme: Theme): void {

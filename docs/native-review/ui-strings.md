@@ -786,7 +786,7 @@ translation that changes the meaning of the English original.
 | 762 | apps/web/src/pages/LegalPage.tsx:53 | (literal) | পাসওয়ার্ড Argon2id দিয়ে হ্যাশ করা হয়, সেশন JWT টোকেন দিয়ে চলে, রিসেট টোকেন শুধু হ্যাশ আকারে সংরক্ষিত হয় এবং অভিভাবকের ফোন নম্বর এনক্রিপ্ট করে রাখা হয়। | |
 | 763 | apps/web/src/pages/LegalPage.tsx:65 | (literal) | গোপনীয়তা নীতি / Privacy Policy | |
 | 764 | apps/web/src/pages/LegalPage.tsx:66 | (literal) | ব্যবহারের শর্তাবলি / Terms of Service | |
-| 765 | apps/web/src/pages/student/AITutorPage.tsx:213 | (literal) | নতুন চ্যাট শুরু করা যায়নি | |
+| 765 | apps/web/src/pages/student/AITutorPage.tsx:211 | (literal) | নতুন চ্যাট শুরু করা যায়নি | |
 | 766 | apps/web/src/pages/student/HomePage.tsx:134 | (literal) | আজ কী শিখতে চাও? | |
 | 767 | apps/web/src/pages/student/QuizPage.tsx:122 | (literal) | এখনো কোনো দুর্বল অধ্যায় নেই | |
 | 768 | apps/web/src/pages/student/QuizPage.tsx:285 | (literal) | কিছু ভুল হয়েছে | |

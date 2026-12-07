@@ -100,7 +100,7 @@ const CEILING: Record<string, number> = {
   // 708: E1 (2026-11-17) replaced window.confirm with the shared
   // ConfirmDialog for chat deletion — the deleteTarget state and the dialog
   // render are the growth; the delete logic itself is unchanged.
-  "student/AITutorPage.tsx": 713, // E6 2026-11-18: back-button dirty marker (measured 713)
+  "student/AITutorPage.tsx": 711, // khata 2026-12-07: the tutor scrolls moved to lib/motion (measured 711)
   "student/HomePage.tsx": 342, // E2 (2026-11-17): shared Skeleton swap.
   "student/LearnPage.tsx": 382, // E2 (2026-11-17): shared Skeleton swap.
   "student/MePage.tsx": 793,

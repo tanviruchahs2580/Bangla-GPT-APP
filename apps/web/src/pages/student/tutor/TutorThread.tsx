@@ -123,7 +123,7 @@ export function TutorThread({
                 {day}
               </div>
             )}
-            <div className={`bubble ${m.role}`}>
+            <div className={`bubble ${m.role}${m.grounded ? " grounded" : ""}`}>
               {m.role === "assistant" && (
                 <span className="bubble-id" aria-hidden>
                   <AiSparkle size={14} /> AI

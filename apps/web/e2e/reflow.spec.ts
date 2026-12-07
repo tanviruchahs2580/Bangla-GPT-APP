@@ -254,3 +254,19 @@ test("reduced motion: skeletons stop shimmering instead of disappearing", async 
   }
   await expect(page.locator('main, [role="main"]')).toHaveCount(1);
 });
+
+// Khata pass (2026-12): under 560 x 500 the student nav hides only while a
+// text field has focus on a touch screen (the soft keyboard is open). A
+// short window with no keyboard, such as 400% zoom on a 1280 x 1024 desktop
+// (320 x 256 CSS px), keeps its only primary navigation.
+test("a short window with no keyboard keeps the student nav", async ({
+  page,
+}) => {
+  await useVariant(page, { theme: "light", lang: "bn" });
+  await signIn(page, "student2@e2e.test");
+  await page.setViewportSize({ width: 320, height: 256 });
+  await openRoute(page, "/student");
+  await expect(
+    page.getByRole("navigation", { name: /প্রধান নেভিগেশন|Main/ }),
+  ).toBeVisible();
+});

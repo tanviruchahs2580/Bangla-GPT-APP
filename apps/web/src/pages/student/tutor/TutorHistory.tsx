@@ -47,7 +47,7 @@ export function TutorHistory({
   onDeleteConversation: (id: number) => void;
 }) {
   return (
-    <>
+    <div className="tutor-side">
       <div className="row-flex chat-search-row">
         <input
           className="input chat-search-input"
@@ -125,6 +125,6 @@ export function TutorHistory({
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }

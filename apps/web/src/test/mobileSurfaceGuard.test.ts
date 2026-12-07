@@ -103,7 +103,7 @@ describe("theme-color meta sync (manual toggle)", () => {
     document.documentElement.removeAttribute("data-theme");
     document.head.innerHTML =
       '<meta name="theme-color" content="#166534">' +
-      '<meta name="theme-color" content="#12140e">';
+      '<meta name="theme-color" content="#0f1713">';
   });
 
   it("updates both metas to the active colour on a manual toggle", async () => {
@@ -116,6 +116,8 @@ describe("theme-color meta sync (manual toggle)", () => {
     // Both metas must agree, whatever the OS preference is — otherwise a
     // forced theme leaves the browser UI in the opposite colour.
     expect(new Set(contents).size).toBe(1);
-    expect(contents[0]).toBe(theme === "dark" ? "#12140e" : "#166534");
+    // The dark value tracks [data-theme="dark"] --bg in styles.css (the
+    // chalkboard surface since the 2026-12 khata pass).
+    expect(contents[0]).toBe(theme === "dark" ? "#0f1713" : "#166534");
   });
 });
