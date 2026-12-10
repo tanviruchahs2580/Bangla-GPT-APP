@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Maintenance
 
+- chore: add Dependabot routine update cooldowns
+- chore: regenerate the CHANGELOG
 - chore: regenerate the CHANGELOG for the khata redesign
 - chore: regenerate the CHANGELOG for v0.15.0
 
@@ -38,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Merge pull request #148 from tanviruchahs2580/chore/changelog-0.15.0
 - Merge pull request #173 from tanviruchahs2580/claude/intelligent-mayer-f9gnd5
 - Merge pull request #174 from tanviruchahs2580/dependabot/pip/apps/api/python-dependencies-287756c870
+- Merge pull request #175 from tanviruchahs2580/fix/native-sw-guard-build-stamp
+- Merge pull request #176 from tanviruchahs2580/dependabot/npm_and_yarn/apps/web/multi-4b6a187b28
 
 ## v0.15.0 - 2026-11-18
 
