@@ -16,10 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - feat(web): khata redesign — tutor composer on the first screen, grounded-answer margin, chalkboard dark theme
+- feat(web): show the native build stamp in the footer
 
 ### Fixed
 
 - fix(deps): clear two CI drifts that block every PR
+- fix(web): stop native shells registering the PWA service worker
 
 ### Documentation
 
@@ -32,7 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Other
 
+- Merge pull request #138 from tanviruchahs2580/dependabot/pip/apps/api/gunicorn-27.0.1
 - Merge pull request #148 from tanviruchahs2580/chore/changelog-0.15.0
+- Merge pull request #173 from tanviruchahs2580/claude/intelligent-mayer-f9gnd5
+- Merge pull request #174 from tanviruchahs2580/dependabot/pip/apps/api/python-dependencies-287756c870
 
 ## v0.15.0 - 2026-11-18
 

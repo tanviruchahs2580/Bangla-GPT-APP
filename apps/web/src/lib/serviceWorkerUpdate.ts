@@ -9,6 +9,8 @@
  * `controllerchange` confirms the new worker controls it.
  */
 
+import { Capacitor } from "@capacitor/core";
+
 type Listener = (waiting: boolean) => void;
 
 let registration: ServiceWorkerRegistration | null = null;
@@ -77,4 +79,77 @@ export function applyUpdate(): void {
   // Nothing waiting (e.g. a stale banner): a plain reload is still the way to
   // pick up whatever the server now serves.
   window.location.reload();
+}
+
+/**
+ * Whether this surface should register the offline worker.
+ *
+ * Native shells are excluded on purpose: they bundle the web assets and
+ * replace them with the APK, so a worker adds no offline capability the shell
+ * does not already have — it only adds a cache that can outlive the update.
+ * `sw.js` is byte-identical across builds (vc236 and vc238 share the same
+ * `bgpt-v4` worker), so an in-place APK update never refreshes the worker and
+ * a WebView holding the previous shell can keep serving it. The PWA keeps the
+ * worker; the APK must not.
+ */
+export function shouldRegisterServiceWorker(flags: {
+  isProd: boolean;
+  isNative: boolean;
+  hasServiceWorker: boolean;
+}): boolean {
+  return flags.isProd && flags.hasServiceWorker && !flags.isNative;
+}
+
+/**
+ * Native-only repair for installs that registered the PWA worker before the
+ * guard existed. Unregisters every worker and drops this app's caches (the
+ * `bgpt-` namespace only — never another origin's data), so the WebView falls
+ * back to the assets bundled in the current APK.
+ *
+ * Best-effort by contract: a bridge or storage failure must not block boot,
+ * and the bundled shell loads fine without a worker.
+ */
+export async function healNativeServiceWorker(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((reg) => reg.unregister()));
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith("bgpt-"))
+          .map((key) => caches.delete(key)),
+      );
+    }
+  } catch {
+    /* best-effort: the bundled shell still loads without a worker */
+  }
+}
+
+/**
+ * Boot wiring. On native, heal instead of registering; on the web, register
+ * on load exactly as before (and only in production — in dev the cache-first
+ * strategy would serve stale Vite modules and break HMR).
+ */
+export function initServiceWorker(): void {
+  if (Capacitor.isNativePlatform()) {
+    void healNativeServiceWorker();
+    return;
+  }
+  if (
+    !shouldRegisterServiceWorker({
+      isProd: import.meta.env.PROD,
+      isNative: false,
+      hasServiceWorker: "serviceWorker" in navigator,
+    })
+  ) {
+    return;
+  }
+  window.addEventListener("load", () => {
+    registerServiceWorker().catch(() => {
+      /* offline support is best-effort; never block the app on SW errors */
+    });
+  });
 }

@@ -20,6 +20,7 @@ import {
 import { getToken, setLogoutCleanup } from "./api";
 import { ROLE_HOME, useAuth } from "./AuthContext";
 import { AppShell } from "./AppShell";
+import BuildStamp from "./components/BuildStamp";
 import { Skeleton } from "./components/ui";
 import { RouteErrorBoundary } from "./components/AppErrorBoundary";
 import { PublicLanguageToggle } from "./components/PublicLanguageToggle";
@@ -487,6 +488,7 @@ function Footer() {
       <div>
         © {new Date().getFullYear()} {t("appName")}
       </div>
+      <BuildStamp />
     </footer>
   );
 }
