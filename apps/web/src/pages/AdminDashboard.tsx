@@ -27,9 +27,8 @@ import type {
  * the user table (the one card whose query key the page's refresh shares).
  */
 
-// Every value RoleUpdateRequest accepts. school_admin was missing here, so the
-// table rendered a school_admin row with the first option ("student") selected
-// and offered no way back — saving any other edit on that row would demote them.
+// Every value RoleUpdateRequest accepts (school_admin was missing here once,
+// which silently demoted school admins to the first option on any table edit).
 const ROLES = [
   "student",
   "teacher",
