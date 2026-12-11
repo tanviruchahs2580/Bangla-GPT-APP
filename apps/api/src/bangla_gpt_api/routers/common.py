@@ -16,7 +16,6 @@ from typing import Any
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from bangla_gpt_api.db.models import (
@@ -329,20 +328,13 @@ def _student_briefs(db: Session, students: list[Student]) -> list[StudentBrief]:
 
 
 def _default_school(db: Session) -> School:
-    school = db.execute(
-        select(School).where(School.code == DEFAULT_SCHOOL_CODE)
-    ).scalar_one_or_none()
-    if school is None:
-        school = School(name="Default School", code=DEFAULT_SCHOOL_CODE)
-        db.add(school)
-        try:
-            db.flush()
-        except IntegrityError:  # concurrent creation
-            db.rollback()
-            school = db.execute(
-                select(School).where(School.code == DEFAULT_SCHOOL_CODE)
-            ).scalar_one()
-    return school
+    # BE-04: delegates to the single savepoint-safe helper in deps (this
+    # module's old copy used a full rollback on concurrent creation,
+    # discarding the caller's pending work). Deferred import: common is
+    # loaded before deps in some import orders (via _documents).
+    from bangla_gpt_api.routers.deps import _default_school as _impl
+
+    return _impl(db)
 
 
 def _classroom_or_404(db: Session, room_id: int) -> ClassRoom:

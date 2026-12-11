@@ -241,7 +241,7 @@ def _verify_legacy_pbkdf2(password: str, stored: str) -> bool:
 
 #: Claims this module owns. ``extra_claims`` may add anything else
 #: (``imp``, ``mfa``, …) but never one of these.
-RESERVED_CLAIMS = frozenset({"sub", "role", "iss", "aud", "exp", "iat", "jti"})
+RESERVED_CLAIMS = frozenset({"sub", "role", "iss", "aud", "exp", "iat", "jti", "auth_time"})
 
 
 def create_access_token(
@@ -252,6 +252,7 @@ def create_access_token(
     extra_claims: dict[str, object] | None = None,
     jti: str | None = None,
     issued_at: int | None = None,
+    auth_time: int | None = None,
 ) -> str:
     """Create a JWT access token with a unique ``jti`` and the ``iat`` epoch.
 
@@ -274,6 +275,7 @@ def create_access_token(
     caller silently inherits.
     """
     expires_delta = timedelta(minutes=settings.jwt_expire_minutes if minutes is None else minutes)
+    issued = issued_at if issued_at is not None else int(time.time())
     payload: dict[str, object] = dict(extra_claims or {})
     payload.update(
         {
@@ -282,7 +284,12 @@ def create_access_token(
             "iss": settings.jwt_issuer,
             "aud": settings.jwt_audience,
             "exp": datetime.now(UTC) + expires_delta,
-            "iat": issued_at if issued_at is not None else int(time.time()),
+            "iat": issued,
+            # SEC-09: when the caller last proved the password. Fresh
+            # login mints anchor it at `iat`; renewal passes the presented
+            # token's value through unchanged, so sliding the expiry can
+            # never launder an old authentication into a fresh one.
+            "auth_time": auth_time if auth_time is not None else issued,
             "jti": jti or uuid4().hex,  # unique id per token for revocation
         }
     )

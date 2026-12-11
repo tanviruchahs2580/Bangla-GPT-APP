@@ -5,6 +5,7 @@ Shared context/auth via:mod:`.deps`, shared helpers via:mod:`.common`.
 """
 
 import logging
+import time
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -19,6 +20,7 @@ from bangla_gpt_api.db.models import (
     Student,
     User,
 )
+from bangla_gpt_api.middleware import _client_ip
 from bangla_gpt_api.routers._error_contract import AUTH_GUARD_RESPONSES, coded, message
 from bangla_gpt_api.schemas import (
     AccountDeleteConfirm,
@@ -127,10 +129,10 @@ def delete_me(
     """GDPR-style self-service account deletion.
 
     Removes the account and every row owned by it: student/teacher/parent
-    profile and ALL FK-children (Postgres enforces referential integrity --
-    SQLite silently does not, so every child table must be cleaned here or
-    the delete aborts mid-transaction on the production engine). The last
-    remaining admin cannot delete their own account (409).
+    profile and ALL FK-children (application connections enforce FKs on
+    both engines — db/session.py pragmas — so every child table is cleaned
+    here, with DB CASCADE as backstop). The last remaining admin cannot
+    delete their own account (409).
 
     F-142: erasure is irreversible, so the CURRENT PASSWORD must be
     re-supplied in the body — a bearer token alone (possibly a stolen
@@ -188,8 +190,29 @@ def delete_me(
 
 
 @router.get("/users/me/export", response_model=_DataExportV2)
-def export_me(response: Response, db: DbSession, user: CurrentUser) -> _DataExportV2:
-    """Self-service data portability: everything stored about this account."""
+def export_me(
+    request: Request, response: Response, db: DbSession, user: CurrentUser
+) -> _DataExportV2:
+    """Self-service data portability: everything stored about this account.
+
+    SEC-03: the export carries the complete record (conversations, answer
+    log, consent IP), so a bare bearer token is not enough — the password
+    authentication behind this session (`auth_time` claim, set by
+    `get_current_user`) must be fresh, mirroring erasure's password
+    requirement. Stale or legacy (claim-less) sessions re-login first.
+    """
+    claims = getattr(request.state, "jwt_claims", {}) or {}
+    auth_time = claims.get("auth_time")
+    settings = request.app.state.ctx.settings
+    fresh_window = max(1, int(settings.export_fresh_auth_minutes)) * 60
+    if not isinstance(auth_time, int) or int(time.time()) - auth_time > fresh_window:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "fresh_auth_required",
+                "message": "Data export requires a recent sign-in. Please sign in again and retry.",
+            },
+        )
     response.headers["Content-Disposition"] = 'attachment; filename="my-data-export.json"'
     return build_data_export(db, user)
 
@@ -272,7 +295,10 @@ def post_consent_reconfirm(
     # reuse student already loaded
     student.consent_version = CONSENT_VERSION
     student.consent_at = datetime.now(UTC)
-    student.consent_ip = request.client.host if request.client else None
+    # SEC-06 (part): same trusted-proxy derivation as registration.
+    student.consent_ip = _client_ip(
+        request, trust_proxy=request.app.state.ctx.settings.trust_proxy_headers
+    )
     db.commit()
     return ConsentStatusOut(
         student_id=student.id,

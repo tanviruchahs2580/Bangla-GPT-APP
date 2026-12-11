@@ -40,12 +40,13 @@ from bangla_gpt_api.schemas import (
     AuditRowOut,
     ImpersonateOut,
     ImpersonateRequest,
+    PurgeReportOut,
     RefusalAuditOut,
     ReindexOut,
     RoleUpdateRequest,
     UserPublic,
 )
-from bangla_gpt_api.security import write_audit
+from bangla_gpt_api.security import write_audit, write_revoked_token
 from bangla_gpt_api.services.retention import run_retention_sweep
 
 from .common import (
@@ -259,6 +260,14 @@ def admin_impersonate_end(app_ctx: Ctx, user_id: int, db: DbSession, admin: Admi
                     app_ctx.cache.set_json_strict(
                         f"imp_revoke:{j}", True, impersonation.IMPERSONATION_TTL_SECONDS
                     )
+                    # SEC-04: durable copy alongside the cache entry.
+                    write_revoked_token(
+                        db,
+                        jti=j,
+                        kind="imp_revoke",
+                        expires_at=datetime.now(UTC)
+                        + timedelta(seconds=impersonation.IMPERSONATION_TTL_SECONDS),
+                    )
         # clear the active index
         app_ctx.cache.set_json_strict(f"imp_active:{target.id}", [], ttl=1)
     except CacheUnavailable as exc:
@@ -299,6 +308,12 @@ def impersonate_exit(app_ctx: Ctx, request: Request, db: DbSession, user: Curren
     # with an "exit" audit row while the session is still live.
     try:
         app_ctx.cache.set_json_strict(f"imp_revoke:{claims['jti']}", True, ttl)
+        write_revoked_token(
+            db,
+            jti=claims["jti"],
+            kind="imp_revoke",
+            expires_at=datetime.fromtimestamp(time.time() + ttl, UTC),
+        )
     except CacheUnavailable as exc:
         raise revocation_store_unavailable() from exc
     write_audit(
@@ -485,7 +500,7 @@ def admin_ai_quality(
     )
 
 
-@router.post("/admin/maintenance/purge", response_model=dict, responses=coded(400))
+@router.post("/admin/maintenance/purge", response_model=PurgeReportOut, responses=coded(400))
 def admin_purge_expired(
     app_ctx: Ctx,
     request: Request,
@@ -494,7 +509,7 @@ def admin_purge_expired(
     dry_run: bool = False,
     confirm: bool = False,
     x_confirm_purge: Annotated[str | None, Header()] = None,
-) -> dict:
+) -> PurgeReportOut:
     """Retention sweep (D20, ): expired tokens, stale invites, old chats.
 
     Child-data minimization: chat messages older than
@@ -545,7 +560,7 @@ def admin_purge_expired(
             detail={k: v for k, v in report.items() if k != "dry_run"},
         )
         db.commit()
-    return report
+    return PurgeReportOut(**report)
 
 
 @router.post("/admin/reindex", response_model=ReindexOut, responses=coded(503))

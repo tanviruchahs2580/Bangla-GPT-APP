@@ -435,6 +435,54 @@ class MfaDisableIn(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class MfaVerifyOut(BaseModel):
+    """BE-06: typed body for POST /auth/mfa/verify (was bare dict)."""
+
+    enabled: bool
+
+
+class MfaDisableOut(BaseModel):
+    """BE-06: typed body for POST /auth/mfa/disable (was bare dict)."""
+
+    disabled: bool
+
+
+class PurgeReportOut(BaseModel):
+    """BE-06: retention-sweep report (services.retention.run_retention_sweep).
+
+    Field set mirrors retention_report exactly; a new swept table adds a
+    field there and here together.
+    """
+
+    dry_run: bool
+    conversations_deleted: int
+    chat_messages_deleted: int
+    password_resets_deleted: int
+    email_verifications_deleted: int
+    used_invites_deleted: int
+    student_invites_deleted: int
+    school_invites_deleted: int
+    unused_invites_deleted: int
+    analytics_events_deleted: int
+    answer_log_deleted: int
+    ai_usage_deleted: int
+    ai_jobs_deleted: int
+    quiz_attempts_deleted: int
+    used_student_invites_deleted: int
+    used_school_invites_deleted: int
+    revoked_tokens_deleted: int
+
+
+class SystemInfoOut(BaseModel):
+    """BE-06: typed body for GET /admin/system/info (was bare dict)."""
+
+    status: str
+    app: str
+    version: str
+    env: str
+    corpus: dict
+
+
 class MfaChallengeIn(BaseModel):
     mfa_token: str = Field(min_length=16, max_length=2048)
     code: str = Field(min_length=6, max_length=6)

@@ -53,6 +53,7 @@ def _prod_settings(tmp_path, **over) -> Settings:
         smtp_from="noreply@example.com",
         metrics_require_auth=True,
         metrics_token="tok-" + "x" * 28,
+        password_min_length=15,  # SEC-07 production floor (2026-12-11)
     )
     base.update(over)
     return Settings(**base)

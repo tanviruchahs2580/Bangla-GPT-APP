@@ -322,6 +322,12 @@ def _conversation_sections(
                     "conversation_id": m.conversation_id,
                     "role": m.role,
                     "content": m.content,
+                    # DB-08: the grounding/refusal record and the child's own
+                    # rating are held about the subject — export them too.
+                    "grounded": m.grounded,
+                    "refused_reason": m.refused_reason,
+                    "sources_json": m.sources_json,
+                    "rating": m.rating,
                     "created_at": m.created_at.isoformat() if m.created_at else None,
                 }
             )
@@ -420,6 +426,12 @@ def _user_activity_tables(db: Session, user: User) -> dict[str, list[dict]]:
                 "id": row.id,
                 "kind": row.kind,
                 "status": row.status,
+                # DB-08: the subject's own generation params/result/error are
+                # part of "what do you hold about me" — metadata alone was not.
+                "payload": row.payload,
+                "result": row.result,
+                "error": row.error,
+                "attempts": row.attempts,
                 "created_at": _iso(row.created_at),
                 "updated_at": _iso(row.updated_at),
             }
@@ -521,6 +533,59 @@ def _profile_content_tables(
             select(Assignment).where(Assignment.teacher_id == user.id).order_by(Assignment.id)
         ).scalars()
     ]
+    # DB-08: a student subject also receives the assignments/short-tests
+    # addressed to them — those rows are held about the child, not only
+    # about the teacher who authored them.
+    if student is not None:
+        received_ids = {
+            r.assignment_id
+            for r in db.execute(
+                select(AssignmentRecipient).where(AssignmentRecipient.student_id == student.id)
+            ).scalars()
+        }
+        if received_ids:
+            known = {row["id"] for row in assignments}
+            for row in db.execute(
+                select(Assignment).where(Assignment.id.in_(received_ids)).order_by(Assignment.id)
+            ).scalars():
+                if row.id not in known:
+                    assignments.append(
+                        {
+                            "id": row.id,
+                            "subject": row.subject,
+                            "chapter": row.chapter,
+                            "num_questions": row.num_questions,
+                            "due_at": _iso(row.due_at),
+                            "attempts": row.attempts,
+                            "created_at": _iso(row.created_at),
+                        }
+                    )
+        enrolled_classroom_ids = [
+            r.classroom_id
+            for r in db.execute(
+                select(ClassStudent).where(ClassStudent.student_id == student.id)
+            ).scalars()
+        ]
+        if enrolled_classroom_ids:
+            known_tests = {row["id"] for row in short_tests}
+            for test_row in db.execute(
+                select(ShortTest)
+                .where(ShortTest.classroom_id.in_(enrolled_classroom_ids))
+                .order_by(ShortTest.id)
+            ).scalars():
+                if test_row.id not in known_tests:
+                    short_tests.append(
+                        {
+                            "id": test_row.id,
+                            "classroom_id": test_row.classroom_id,
+                            "subject": test_row.subject,
+                            "chapter": test_row.chapter,
+                            "num_questions": test_row.num_questions,
+                            "duration_min": test_row.duration_min,
+                            "attempts": test_row.attempts,
+                            "created_at": _iso(test_row.created_at),
+                        }
+                    )
     plan_filters = [SupportPlan.teacher_id == user.id]
     if student is not None:
         plan_filters.append(SupportPlan.student_id == student.id)
@@ -731,6 +796,8 @@ def build_data_export(db: Session, user: User) -> _DataExportV2:
             "id": user.id,
             "email": user.email,
             "role": user.role,
+            # DB-08: tenancy is held about the subject and was omitted.
+            "school_id": user.school_id,
             "created_at": user.created_at.isoformat() if user.created_at else None,
         },
         profile=profile,
@@ -833,9 +900,10 @@ def _strip_student_from_attempts_json(db: Session, student_id: int) -> None:
 def erase_account_everything(db: Session, user: User) -> None:
     """Cascade-erase every row owned by the account, then the account row.
 
-    Deletes across every FK-child (Postgres enforces them; SQLite does
-    not), anonymises append-only attribution, and deletes the user. The
-    commit stays with the caller (route) so its audit row lands with it.
+    Deletes across every FK-child (application connections enforce FKs on
+    both engines — db/session.py pragmas; only raw/alembic SQLite
+    connections run with enforcement off), anonymises append-only
+    attribution, deletes the user, and commits itself at the end.
     """
     student = db.execute(select(Student).where(Student.user_id == user.id)).scalar_one_or_none()
     parent = db.execute(select(Parent).where(Parent.user_id == user.id)).scalar_one_or_none()

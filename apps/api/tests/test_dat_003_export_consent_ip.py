@@ -80,7 +80,7 @@ def test_export_keeps_the_other_sections_untouched(client: TestClient) -> None:
 
     # The v2 section list is asserted by name elsewhere; this pins the two the
     # subject reaches through the same profile dict, plus the user section.
-    assert set(body["user"]) == {"id", "email", "role", "created_at"}
+    assert set(body["user"]) == {"id", "email", "role", "school_id", "created_at"}
     assert set(body["profile"]) == {
         "type",
         "id",

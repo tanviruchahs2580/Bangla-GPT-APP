@@ -23,6 +23,16 @@ WINDOW_SECONDS = 60.0
 #: decided the moment the backend misses this bound.
 REDIS_SOCKET_TIMEOUT_SECONDS = 1.0
 
+#: INCR + set TTL on first hit, atomically (audit OPS-13). KEYS[1] is the
+#: window counter, ARGV[1] its TTL in seconds (window 60s + grace).
+_INCR_WITH_TTL_LUA = """
+local count = redis.call('INCR', KEYS[1])
+if count == 1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+return count
+"""
+
 
 class RateLimitBackendError(RuntimeError):
     """Raised when the configured backend cannot be reached (fail-closed)."""
@@ -114,12 +124,12 @@ class RedisRateLimiter:
         window = int(time.time() // 60)
         name = f"rl:{key}:{window}"
         try:
-            # redis-py types incr as int | Awaitable[int] (pipeline mode);
-            # this client is plain sync Redis, so the value is always an int.
-            count = int(cast(int, self._redis.incr(name)))
-            if count == 1:
-                self._redis.expire(name, 75)
-            return int(count) <= limit
+            # Audit OPS-13 (2026-12-11): INCR+EXPIRE as separate calls left a
+            # crash window in which a first-hit key got no TTL (memory
+            # litter; the window-embedded key bounded the blast radius).
+            # One Lua script makes counter and TTL atomic.
+            count = int(cast(int, self._redis.eval(_INCR_WITH_TTL_LUA, 1, name, "75")))
+            return count <= limit
         except redis.exceptions.RedisError:
             logger.warning("rate_limit_backend_unreachable", extra={"backend": "redis"})
             if self._fail_open:

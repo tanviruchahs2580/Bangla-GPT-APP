@@ -401,6 +401,7 @@ def test_json_log_secret_is_refused_in_production(tmp_path) -> None:
                 smtp_host="smtp.example.test",
                 smtp_from="noreply@example.test",
                 llm_provider="mock",
+                password_min_length=15,  # SEC-07 production floor (2026-12-11)
             )
         )
         assert logging_config.secret_logging_allowed() is False

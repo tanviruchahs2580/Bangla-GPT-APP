@@ -20,6 +20,7 @@ from bangla_gpt_api.routers._error_contract import AUTH_GUARD_RESPONSES, coded
 from bangla_gpt_api.schemas import (
     StatusComponent,
     StatusOut,
+    SystemInfoOut,
 )
 from bangla_gpt_api.services.circuit_breaker import CircuitState
 
@@ -76,6 +77,21 @@ def ready(app_ctx: Ctx, db: DbSession) -> dict:
             status_code=503,
             detail={"code": "database_unavailable", "message": "Database unavailable"},
         ) from exc
+    # OPS-06: the revocation/rate-limit store is a hard dependency of
+    # authenticated routes (fail-closed on outage) — readiness must say so,
+    # or a Redis-down worker passes /ready while every protected route 503s.
+    try:
+        cache_ok = app_ctx.cache.ping()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "cache_unavailable", "message": "Cache unavailable"},
+        ) from exc
+    if not cache_ok:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "cache_unavailable", "message": "Cache unavailable"},
+        )
     return {"status": "ready", "provider": app_ctx.provider.name}
 
 
@@ -165,16 +181,16 @@ async def metrics(app_ctx: Ctx, request: Request) -> Response:
 
 
 # authenticated internal endpoint with version/env detail (health is now minimal)
-@router.get("/admin/system/info", responses=AUTH_GUARD_RESPONSES, response_model=dict)
-def system_info(app_ctx: Ctx, admin: AdminUser) -> dict:
+@router.get("/admin/system/info", responses=AUTH_GUARD_RESPONSES, response_model=SystemInfoOut)
+def system_info(app_ctx: Ctx, admin: AdminUser) -> SystemInfoOut:
     # F-082: the admin surface carries the corpus identity (kind, chunk count,
     # artifact digest, manifest hash) so an answer's stamped digest can be
     # traced to the build that produced it. The public /ready and /status
     # payloads deliberately stay presence-only.
-    return {
-        "status": "ok",
-        "app": app_ctx.settings.app_name,
-        "version": app_ctx.settings.version,
-        "env": app_ctx.settings.env,
-        "corpus": app_ctx.corpus_identity,
-    }
+    return SystemInfoOut(
+        status="ok",
+        app=app_ctx.settings.app_name,
+        version=app_ctx.settings.version,
+        env=app_ctx.settings.env,
+        corpus=app_ctx.corpus_identity or {},
+    )

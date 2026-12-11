@@ -9,6 +9,7 @@ the split.
 """
 
 import asyncio
+import contextlib
 import json
 import logging
 from collections.abc import Iterable, Iterator
@@ -181,6 +182,34 @@ def _iter_question_texts(node: Any) -> Iterator[str]:
             yield from _iter_question_texts(item)
 
 
+def _redact_generator_inputs(
+    subject: str, chapter: str | None, questions: Iterable[Any]
+) -> tuple[str, str | None, list[Any]]:
+    """Audit SEC-12: strip pasted PII from teacher free-text before egress.
+
+    Screening runs FIRST on the raw text (in the caller); redaction only
+    sanitises what reaches the provider, metered by kind exactly like the
+    tutor path. A teacher pasting a guardian phone into a chapter or an
+    inline question must not send it upstream verbatim.
+    """
+    from bangla_gpt_api.metrics import PII_REDACTED_TOTAL
+    from bangla_gpt_api.services.pii import redact_pii
+
+    def _redact(text: str) -> str:
+        redacted, counts = redact_pii(text)
+        for kind, num in counts.items():
+            if num:
+                PII_REDACTED_TOTAL.labels(kind=kind).inc(num)
+        return redacted
+
+    redacted_questions = [_redact(q) if isinstance(q, str) else q for q in questions]
+    return (
+        _redact(subject),
+        _redact(chapter) if chapter else chapter,
+        redacted_questions,
+    )
+
+
 def _screen_free_text(texts: Iterable[str], *, where: str) -> None:
     """Refuse when any free-text fragment trips the child-safety panel.
 
@@ -272,6 +301,15 @@ async def _generate_document(
         [subject, chapter or "", *[str(q) for q in gen_inline_questions]],
         where=f"teacher/{kind} input",
     )
+    # SEC-12: after screening the RAW text, redact PII from everything that
+    # egresses to the provider (subject/chapter locals + inline questions).
+    subject, chapter, gen_inline_questions = _redact_generator_inputs(
+        subject, chapter, gen_inline_questions
+    )
+    if hasattr(gen, "questions") and gen.questions is not None:
+        # frozen/validated model: locals above still cover prepare+generators
+        with contextlib.suppress(Exception):
+            gen.questions = gen_inline_questions
     # BE-FIX-002: the answer-key paper is the one generation input that names
     # another row this caller may not be entitled to. Authorize it BEFORE the
     # reserve below, so a foreign paper id costs nothing and leaves no ledger

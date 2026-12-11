@@ -36,7 +36,6 @@ FIXTURES = [
     "কো\u200dষ ক\u200dী?",  # ZWJ inside words
     "  one   two\nthree\tfour  ",
     "ﬁle Æsop \u00bd cup",  # NFKC compatibility decompositions
-    "Aa\u00a8vq web\u00a8vm",  # Bijoy ASCII: NFKC -> space + U+0308
     "শ্রেণি\u00a0৬ ও ৬ষ্ঠ",  # NBSP and Bengali digits
     "গতিবেগ = দূরত্ব / সময়",
     "ᬒ",  # a script outside the Bangla block, untouched
@@ -59,19 +58,28 @@ class TestSharedNormalizerEquality:
             assert tokenize(normalize_bangla(text)) == tokenize(normalize_query(text)), text
 
 
+# Bijoy ASCII (NFKC -> space + U+0308): excluded from the EQUALITY class
+# above because the tutor query boundary now deliberately converts legacy
+# Bijoy to Unicode (audit F-07) — query form diverges from the shared
+# normalizer BY DESIGN for this input only. The offset map itself is
+# Bijoy-agnostic and keeps covering it here.
+_BIJOY_FIXTURE = "Aa\u00a8vq web\u00a8vm"
+_OFFSET_FIXTURES = [*FIXTURES, _BIJOY_FIXTURE]
+
+
 class TestOffsetMap:
     def test_text_matches_the_plain_normalizer(self) -> None:
         """Per-cluster NFKC must be byte-identical to whole-string NFKC."""
-        for text in FIXTURES:
+        for text in _OFFSET_FIXTURES:
             assert normalize_with_offsets(text).text == normalize_bangla(text), text
 
     def test_is_nfkc_stable(self) -> None:
-        for text in FIXTURES:
+        for text in _OFFSET_FIXTURES:
             normalized = normalize_with_offsets(text).text
             assert unicodedata.normalize("NFKC", normalized) == normalized, text
 
     def test_offsets_are_monotone_and_in_bounds(self) -> None:
-        for text in FIXTURES:
+        for text in _OFFSET_FIXTURES:
             normalized = normalize_with_offsets(text)
             previous = (0, 0)
             for start, end in normalized.offsets:

@@ -124,6 +124,19 @@ def enforce_production_safety(settings: Settings) -> None:
             "tokens revoked before it. Use Redis for the fail-closed store."
         )
 
+    if settings.registration_email_conflict == "disclose":
+        # Audit SEC-10 (non-breaking): registration answers 409 email_taken,
+        # an unauthenticated enumeration oracle the credential routes do not
+        # have. Refusing at boot would break the web auto-login contract
+        # (201 body exists only under "disclose"), so production warns
+        # loudly until the operator moves to "generic" with the client.
+        logger.warning(
+            "REGISTRATION_EMAIL_CONFLICT=disclose in production: POST "
+            "/auth/register is an email-enumeration oracle. Prefer "
+            "REGISTRATION_EMAIL_CONFLICT=generic once the client handles "
+            "the 202 response (see config.py SEC-02/F-143 note)."
+        )
+
     # ENV-gate guidance (tests/test_env_gate.py): the settings landed here
     # because ENV is not one of the recognized development names -- often a
     # TYPO. Name the offending value and the legit names, so an operator a
@@ -154,6 +167,8 @@ def enforce_production_safety(settings: Settings) -> None:
         _validate_llm_data_use,
         _validate_rag_grounding,
         _validate_reranker_endpoint,
+        _validate_password_policy,
+        _validate_embedder_identity,
     ):
         try:
             problems.extend(validator(settings))
@@ -505,31 +520,95 @@ def _validate_llm_budget(settings: Settings) -> list[str]:
 
 
 def _validate_llm_data_use(settings: Settings) -> list[str]:
-    """A free-tier provider key must not serve children's content unacknowledged.
+    """The deployment must state its provider data-use basis in production.
 
     PRIV-06: the vendor's free tier uses submitted content to improve its
     products (docs/playstore/data-safety.md). Whether the deployed key is
     free or paid is an owner-side fact the repository cannot observe, so the
-    deployment must state it: with LLM_DATA_USE_TIER=free the boot refuses
-    until the operator has confirmed and recorded the data-use/retention
-    terms (LLM_DATA_USE_ACKNOWLEDGED=true, the acknowledgement data-safety.md
-    open item 1 asks for). "unset" is deliberately not refused here -- that
-    decision, paid tier vs recorded free-tier basis, is the owner's and is
-    tracked as F-042.
+    deployment must state it: `LLM_DATA_USE_TIER=paid`, or `free` with the
+    recorded acknowledgement (`LLM_DATA_USE_ACKNOWLEDGED=true` after
+    confirming the vendor's data-use/retention terms). Audit SEC-01
+    (2026-12-11): `unset` previously booted production unexamined — the
+    owner decision it deferred (F-042) is now required at boot: an
+    unrecorded basis must not serve children's questions.
     """
     if not settings.has_billable_llm_provider:
         return []
-    if settings.llm_data_use_tier != "free" or settings.llm_data_use_acknowledged:
+    if settings.llm_data_use_tier == "paid" or settings.llm_data_use_acknowledged:
         return []
+    tier = settings.llm_data_use_tier
     return [
-        "LLM_DATA_USE_TIER=free: the provider's free tier uses submitted "
+        f"LLM_DATA_USE_TIER={tier}: the provider's free tier uses submitted "
         "content to improve its products, which must not happen for "
         "children's questions without a recorded basis. Confirm the vendor's "
         "data-use/retention terms and record them with a date "
-        "(docs/playstore/data-safety.md, open item 1), then set "
-        "LLM_DATA_USE_ACKNOWLEDGED=true -- or run a paid-tier key with "
-        "LLM_DATA_USE_TIER=paid."
+        "(docs/playstore/data-safety.md, open item 1), then either run a "
+        "paid-tier key with LLM_DATA_USE_TIER=paid, or set "
+        "LLM_DATA_USE_ACKNOWLEDGED=true with LLM_DATA_USE_TIER=free."
     ]
+
+
+def _validate_password_policy(settings: Settings) -> list[str]:
+    """Production password floor: NIST single-factor minimum (audit SEC-07).
+
+    `PASSWORD_MIN_LENGTH=8` is NIST-allowed only for a password used as one
+    MFA factor (SP 800-63B-4 §3.1.1.2); mandatory MFA is not required by
+    this deployment, so production must run the single-factor floor of 15.
+    A licence to set 15 explicitly already exists in config documentation.
+    """
+    if settings.password_min_length < 15:
+        return [
+            f"PASSWORD_MIN_LENGTH={settings.password_min_length} is below the "
+            "production floor of 15: NIST SP 800-63B-4 allows 8 only when the "
+            "password is one factor of MFA, and mandatory MFA is not enforced "
+            "here. Raise PASSWORD_MIN_LENGTH to 15 (or higher)."
+        ]
+    return []
+
+
+def _validate_embedder_identity(settings: Settings) -> list[str]:
+    """Production must serve a corpus with a declared embedder (audit F-09).
+
+    `_verify_embedder_identity` fails open when the manifest records no
+    embedder (legacy/sample corpora), letting an operator swap embedders
+    silently. When a corpus dir is configured in production, the manifest
+    must declare one; on the default local lane the declaration must also
+    name the hashing embedder the deployment will actually use.
+    """
+    import json
+    from pathlib import Path
+
+    corpus_dir = (settings.nctb_corpus_dir or "").strip()
+    if not corpus_dir:
+        return []
+    manifest_path = Path(corpus_dir) / "manifests" / "corpus_manifest.json"
+    declared: object = None
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            derived = data.get("derived")
+            if isinstance(derived, dict):
+                declared = derived.get("embedder")
+    except Exception:
+        declared = None
+    if not isinstance(declared, dict) or not declared.get("name"):
+        return [
+            f"NCTB_CORPUS_DIR={corpus_dir!r} has no declared embedder identity "
+            f"in {manifest_path}: production must not serve a corpus whose "
+            "embedder is unrecorded (silent embedder swaps invalidate the "
+            "measured retrieval numbers). Rebuild the corpus manifest or "
+            "declare the embedder it was built with."
+        ]
+    provider = (settings.embedding_provider or "local").strip().lower()
+    model = (settings.embedding_model or "").strip()
+    if provider == "local" and not model and declared.get("name") != "hash-ngram-local":
+        return [
+            f"corpus manifest declares embedder {declared.get('name')!r} but the "
+            "local lane would serve 'hash-ngram-local': vectors measured with "
+            "one embedder cannot be served by another. Rebuild the corpus "
+            "under the serving embedder."
+        ]
+    return []
 
 
 def _validate_rag_grounding(settings: Settings) -> list[str]:
@@ -854,7 +933,11 @@ def create_app(settings: Settings | None = None) -> object:
 # Default app instance (for gunicorn --worker-class uvicorn_worker.UvicornWorker)
 # ---------------------------------------------------------------------------
 
-app = create_app()
+# OPS-07: the arq worker imports this module for its boot guards; building
+# the full web app there would be wasteful and wrong. BGPT_SKIP_DEFAULT_APP=1
+# (set by worker.py before its deferred import) skips only this default
+# instance — gunicorn never sets it, so the served app is unaffected.
+app = None if os.environ.get("BGPT_SKIP_DEFAULT_APP") == "1" else create_app()
 
 
 if __name__ == "__main__":

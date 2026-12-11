@@ -165,6 +165,7 @@ def test_docs_and_metrics_exposure_follows_env(tmp_path) -> None:
                 # test reaches the network.
                 rate_limit_backend="redis",
                 redis_url="redis://127.0.0.1:6399/0",
+                password_min_length=15,  # SEC-07 production floor (2026-12-11)
             )
         )
     )

@@ -383,6 +383,32 @@ def _looks_like_legacy_bijoy_query(text: str) -> bool:
     return signals >= 2 or (signals >= 1 and clusters >= 1)
 
 
+def convert_legacy_bijoy_query(text: str) -> str | None:
+    """Unicode form of a legacy-Bijoy query, or None when it is not one.
+
+    Audit F-07 (2026-12-11): the tutor boundary converts with this helper
+    so retrieval/gating run on the same repaired conversion the safety
+    screen proves. The NFKC-artifact-repaired candidate is tried FIRST:
+    converting the raw NFKC output leaves a stray combining diaeresis
+    inside words (``আত্মহত ̈া``), which both breaks keyword screening and
+    retrieval terms. Returns None for non-Bijoy text (detector disagrees)
+    or when conversion yields nothing new.
+    """
+    repaired = text
+    for artifact, raw in _NFKC_BIJOY_ARTIFACT_REPAIRS:
+        repaired = repaired.replace(artifact, raw)
+    for candidate in (repaired, text):
+        if not candidate or not _looks_like_legacy_bijoy_query(candidate):
+            continue
+        try:
+            converted = convert_bijoy_text(candidate)
+        except Exception:  # a bad conversion must never take the screen down
+            converted = ""
+        if converted.strip() and converted != candidate:
+            return converted
+    return None
+
+
 def _screen_legacy_bijoy(question: str) -> SafetyVerdict | None:
     """Convert a legacy-Bijoy question and screen the conversion too.
 

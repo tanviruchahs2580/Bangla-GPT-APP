@@ -64,6 +64,7 @@ AUTH_CODES = {
         "consent_reconfirmation_required",
         "content_read_only",
         "email_unverified",
+        "fresh_auth_required",
         "impersonation_forbidden",
         "insufficient_role",
         "metrics_denied",

@@ -38,6 +38,10 @@ LOG_ALLOWLIST = {
     "dropped_items",
     "kept_units",
     "dropped_units",
+    # OPS-11 envelope fields every json_log line now carries.
+    "ts",
+    "level",
+    "service",
 }
 
 

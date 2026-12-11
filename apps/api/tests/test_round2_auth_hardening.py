@@ -203,7 +203,7 @@ def test_extra_claims_still_add_unreserved_claims(tmp_path) -> None:
 
 def test_reserved_claim_set_is_the_one_the_token_builder_owns() -> None:
     settings_fields = RESERVED_CLAIMS
-    assert settings_fields == {"sub", "role", "iss", "aud", "exp", "iat", "jti"}
+    assert settings_fields == {"sub", "role", "iss", "aud", "exp", "iat", "jti", "auth_time"}
 
 
 # ---------------------------------------------------------------------------

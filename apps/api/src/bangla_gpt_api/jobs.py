@@ -20,9 +20,10 @@ import logging
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import select
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -201,10 +202,26 @@ def claim_period(
             # the double-run guard holds
             return False
         else:
-            # orphaned past the lease: reclaim in place (natural key)
-            existing.started_at = _utc_naive_now()
+            # Orphaned past the lease: reclaim CAS on the observed
+            # started_at (DB-10) — two concurrent triggers past the lease
+            # can no longer both return True and double-run the period.
+            from sqlalchemy import update as core_update
+
+            observed_started_at = existing.started_at
+            result = cast(
+                CursorResult[Any],
+                db.execute(
+                    core_update(JobRun)
+                    .where(
+                        JobRun.job == job,
+                        JobRun.period_key == period_key,
+                        JobRun.started_at == observed_started_at,
+                    )
+                    .values(started_at=_utc_naive_now())
+                ),
+            )
             db.commit()
-            return True
+            return result.rowcount == 1
     db.add(JobRun(job=job, period_key=period_key, started_at=_utc_naive_now()))
     try:
         db.commit()

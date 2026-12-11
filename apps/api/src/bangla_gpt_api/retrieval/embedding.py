@@ -123,6 +123,7 @@ class RemoteEmbedder:
         batch_size: int = _REMOTE_BATCH,
         transport: httpx.BaseTransport | None = None,
         on_dim_known: "Callable[[int], None] | None" = None,
+        redact: "Callable[[str], str] | None" = None,
     ) -> None:
         # plain attribute, not a property: the Embedder protocol declares a
         # mutable `name: str`, which a read-only property would not satisfy
@@ -140,6 +141,14 @@ class RemoteEmbedder:
         self._timeout = timeout
         self._batch_size = batch_size
         self._transport = transport  # test seam (httpx.MockTransport)
+        # Egress discipline (audit SEC-02/F-05, 2026-12-11): student queries
+        # are embedded through this lane, so an injected PII redactor is
+        # applied to every text before it leaves the process. The redactor
+        # is INJECTED (services.pii sits above retrieval in the
+        # import-linter contracts; same pattern as the cross-encoder
+        # reranker). The production wiring (initialize.dependencies) always
+        # injects it; None keeps direct test construction usable.
+        self._redact = redact
 
     def _client(self) -> "httpx.Client":
         return httpx.Client(
@@ -212,6 +221,8 @@ class RemoteEmbedder:
         return vectors
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        if self._redact is not None:
+            texts = [self._redact(text) for text in texts]
         vectors: list[list[float]] = []
         for start in range(0, len(texts), max(self._batch_size, 1)):
             batch = [texts[start + i] for i in range(min(self._batch_size, len(texts) - start))]
@@ -219,7 +230,7 @@ class RemoteEmbedder:
         return [_l2_normalize(v) for v in vectors]
 
 
-def build_embedder(settings: object) -> Embedder:
+def build_embedder(settings: object, *, redact: "Callable[[str], str] | None" = None) -> Embedder:
     """Factory: local hashing embedder unless a real model is configured.
 
     Naming ``EMBEDDING_MODEL`` selects :class:`RemoteEmbedder` and requires
@@ -265,8 +276,25 @@ def build_embedder(settings: object) -> Embedder:
                 f"embedding model '{model}' needs EMBEDDING_API_BASE and EMBEDDING_API_KEY; "
                 "leave EMBEDDING_MODEL empty for the local vector lane"
             )
+        # Egress discipline (audit SEC-02/F-05): student queries leave the
+        # process for this endpoint, so cleartext HTTP to the public
+        # internet is refused at configuration time — mirroring the
+        # cross-encoder reranker's rule (retrieval/reranker.py). Plain HTTP
+        # stays legal for private-network literals/localhost/*.local.
+        from bangla_gpt_api.retrieval.reranker import _endpoint_is_private_network
+
+        if not api_base.lower().startswith("https://") and not _endpoint_is_private_network(
+            api_base
+        ):
+            raise ProviderNotConfigured(
+                f"EMBEDDING_API_BASE={api_base!r} must use https — student "
+                "queries egress to it; plain HTTP is allowed only for "
+                "private-network hosts (localhost, RFC-1918 literals, *.local)"
+            )
         timeout = float(getattr(settings, "llm_timeout_seconds", 30.0) or 30.0)
-        embedder = RemoteEmbedder(model=model, api_base=api_base, api_key=api_key, timeout=timeout)
+        embedder = RemoteEmbedder(
+            model=model, api_base=api_base, api_key=api_key, timeout=timeout, redact=redact
+        )
     _verify_embedder_identity(settings, embedder)
 
     # audit F-3: the remote lane discovers its dimension from the first

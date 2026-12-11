@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from bangla_gpt_api.config import Settings
 from bangla_gpt_api.jobs import (
     run_nightly_rollup,
+    run_retention_job,
     run_weekly_digest,
 )
 
@@ -89,6 +90,65 @@ async def _run_digest_loop(
             _exponential_backoff(consecutive_failures)
             if consecutive_failures > 0
             else max(1, check_interval) * 60
+        )
+        await asyncio.sleep(wait_seconds)
+
+
+# ---------------------------------------------------------------------------
+# Retention sweep loop (audit OPS-02, 2026-12-11)
+# ---------------------------------------------------------------------------
+
+
+async def _run_retention_loop(
+    session_factory: Callable[[], Session],
+    settings: Settings,
+    check_interval_minutes: int,
+) -> None:
+    """Daily children's-data retention sweep with health monitoring.
+
+    The sweep was previously scheduled ONLY as an arq cron (worker.py), so the
+    inline backend — the topology the live container actually runs — never
+    purged anything: retention windows existed as config but no process
+    executed them. This loop mirrors the digest/weakness loops; the
+    ``job_runs`` ledger (claim_period inside run_retention_job) keeps the
+    sweep at most once per calendar day across inline+arq mixes, so owning
+    it here cannot double-run. A successful call (ran or already_ran) resets
+    the failure counter — only raised exceptions count as failures.
+    """
+    consecutive_failures = 0
+
+    while True:
+        try:
+            result = await asyncio.to_thread(run_retention_job, session_factory, settings)
+            consecutive_failures = 0
+            if result.get("ran"):
+                from bangla_gpt_api.logging_config import json_log
+
+                json_log(logger, logging.INFO, "retention_sweep_run", **result)
+        except asyncio.CancelledError:
+            logger.info("retention_scheduler_cancelled")
+            return  # graceful shutdown
+        except Exception as exc:
+            consecutive_failures += 1
+            from bangla_gpt_api.logging_config import json_log
+
+            json_log(
+                logger,
+                logging.WARNING,
+                "retention_sweep_error",
+                error=str(exc)[:200],
+                consecutive_failures=consecutive_failures,
+            )
+            if consecutive_failures >= _MAX_CONSECUTIVE_FAILURES:
+                logger.error(
+                    "retention_exceeded_max_failures",
+                    extra={"op": "health", "consecutive": consecutive_failures},
+                )
+
+        wait_seconds = (
+            _exponential_backoff(consecutive_failures)
+            if consecutive_failures > 0
+            else max(1, check_interval_minutes) * 60
         )
         await asyncio.sleep(wait_seconds)
 

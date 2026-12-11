@@ -74,6 +74,7 @@ from bangla_gpt_api.services.safety import (
     AGE_RULE_SENTENCE,
     UNSAFE_ANSWER_REFUSAL,
     citation_check,
+    convert_legacy_bijoy_query,
     refusal_for,
     screen_question,
 )
@@ -288,8 +289,23 @@ def normalize_query(text: str) -> str:
     drift from the corpus pipeline again; it is pure NFKC — no
     casefold/whitespace rewrite, so the text sent to the LLM keeps its
     original casing and spacing.
+
+    Audit F-07 (2026-12-11): legacy Bijoy/SutonnyMJ questions are also
+    converted HERE, at the boundary, not only inside the safety screen —
+    previously a benign Bijoy textbook question was screened correctly but
+    then tokenised as ASCII gibberish and refused for absent terms. The
+    conversion fires only when the safety-side detector agrees AND the
+    converted text is strictly more Bangla than the input, so ordinary
+    Banglish/English questions cannot be mangled by a false positive.
     """
-    return normalize_nfkc(text)
+    normalized = normalize_nfkc(text)
+    converted = convert_legacy_bijoy_query(normalized)
+    if converted is not None:
+        from bangla_gpt_api.nctb.normalize import bangla_char_ratio
+
+        if bangla_char_ratio(converted) > bangla_char_ratio(normalized):
+            return normalize_nfkc(converted)
+    return normalized
 
 
 def build_evidence_prompt(
@@ -1251,6 +1267,13 @@ class TutorService:
             # [/education-context] from inside the region the model trusts.
             # The escape is a no-op on ordinary Bangla, so the app-authored
             # instruction renders byte-identically for legitimate requests.
+            # Audit F-08: the quiz-explain variant carries client fields
+            # (question, options, chapter) — delimiter-safe is not PII-safe,
+            # so redact/meter here exactly like question+history above.
+            extra_instruction, ex_counts = redact_pii(extra_instruction)
+            for kind, num in ex_counts.items():
+                if num:
+                    PII_REDACTED_TOTAL.labels(kind=kind).inc(num)
             extra_instruction = sanitize_evidence(extra_instruction)
             blocks = f"{extra_instruction}\n\n{blocks}"
         if context is not None:
@@ -1658,7 +1681,14 @@ class TutorService:
         if search_query is not None:
             search_query = normalize_query(search_query)
         turn_started = time.perf_counter()
-        unsafe = _screen_safety(question)
+        # Audit F-10: screen the retrieval override independently too — the
+        # tutor contract must not rely on the sole caller concatenating it
+        # into the screened question. History turns are NOT re-screened:
+        # they were screened when sent, and re-screening could refuse a
+        # benign follow-up over a quoted earlier turn.
+        unsafe = _screen_safety(question) or (
+            _screen_safety(search_query) if search_query else None
+        )
         if unsafe:
             refusal_copy, reason = unsafe
             self._record_trace(
@@ -1948,7 +1978,14 @@ class TutorService:
         if search_query is not None:
             search_query = normalize_query(search_query)
         turn_started = time.perf_counter()
-        unsafe = _screen_safety(question)
+        # Audit F-10: screen the retrieval override independently too — the
+        # tutor contract must not rely on the sole caller concatenating it
+        # into the screened question. History turns are NOT re-screened:
+        # they were screened when sent, and re-screening could refuse a
+        # benign follow-up over a quoted earlier turn.
+        unsafe = _screen_safety(question) or (
+            _screen_safety(search_query) if search_query else None
+        )
         if unsafe:
             refusal_copy, reason = unsafe
             # Same funnel as ask(): one place increments the counter and

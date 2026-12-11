@@ -124,8 +124,15 @@ class RequestContext:
         memory_line = (
             f"\nmemory: {sanitize_prompt_text(self.memory_block)}" if self.memory_block else ""
         )
-        subject = sanitize_prompt_text((self.subject or "any")[:MAX_CONTEXT_SUBJECT_CHARS])
-        chapter = sanitize_prompt_text((self.chapter_id or "any")[:MAX_CONTEXT_CHAPTER_CHARS])
+        # Audit F-08: client-owned context values are PII-redacted before
+        # interpolation (log_fields already redacted the same values for
+        # logs; the prompt path must not egress what the log path protects).
+        subject = sanitize_prompt_text(
+            redact_pii((self.subject or "any")[:MAX_CONTEXT_SUBJECT_CHARS])[0]
+        )
+        chapter = sanitize_prompt_text(
+            redact_pii((self.chapter_id or "any")[:MAX_CONTEXT_CHAPTER_CHARS])[0]
+        )
         return (
             "[education-context]\n"
             f"role={self.role} class_level={self.class_level} subject={subject}"

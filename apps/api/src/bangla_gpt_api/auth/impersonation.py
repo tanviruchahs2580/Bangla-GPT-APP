@@ -53,14 +53,19 @@ def remember_session(cache: Any, *, admin_jti: str, imp_jti: str) -> None:
     cache.set_json_strict(key, existing[-10:], IMPERSONATION_TTL_SECONDS)
 
 
-def revoke_session(cache: Any, *, admin_jti: str) -> int:
+def revoke_session(cache: Any, *, admin_jti: str, db: Any = None) -> int:
     """Revoke every impersonation token minted from this admin session.
 
     Returns how many were revoked so the caller can audit the implicit end
     (0 when the session never impersonated -- the common case). The index
     is cleared afterwards; a later impersonation needs a new admin session,
-    which means a new login.
+    which means a new login. When `db` is given, each jti is also parked
+    in the durable deny-list (audit SEC-04); the caller commits.
     """
+    from datetime import UTC, datetime, timedelta
+
+    from bangla_gpt_api.security import write_revoked_token
+
     key = _index_key(admin_jti)
     active = cache.get_json_strict(key) or []
     if not isinstance(active, list):
@@ -69,6 +74,13 @@ def revoke_session(cache: Any, *, admin_jti: str) -> int:
     for jti in active:
         if isinstance(jti, str) and jti:
             cache.set_json_strict(_REVOKE_KEY.format(jti=jti), True, IMPERSONATION_TTL_SECONDS)
+            if db is not None:
+                write_revoked_token(
+                    db,
+                    jti=jti,
+                    kind="imp_revoke",
+                    expires_at=datetime.now(UTC) + timedelta(seconds=IMPERSONATION_TTL_SECONDS),
+                )
             revoked += 1
     cache.set_json_strict(key, [], 1)
     return revoked

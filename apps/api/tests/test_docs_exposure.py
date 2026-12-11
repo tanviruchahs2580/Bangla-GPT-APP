@@ -46,6 +46,7 @@ def _production_settings(tmp_path, **overrides) -> Settings:
         "smtp_host": "smtp.example.test",
         "smtp_from": "noreply@example.test",
         "llm_provider": "mock",
+        "password_min_length": 15,  # SEC-07 production floor (2026-12-11)
     }
     base.update(overrides)
     return Settings(**base)

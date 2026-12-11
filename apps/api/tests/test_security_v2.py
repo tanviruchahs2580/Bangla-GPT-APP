@@ -393,6 +393,7 @@ def _prod_settings(**overrides) -> Settings:
         "metrics_require_auth": True,
         "metrics_token": "m" * 32,
         "pii_enc_key": "LjDorcxuiR0OrEApp_g6hwfAbKKwimZQOPIvEz1pRhk=",
+        "password_min_length": 15,  # SEC-07 production floor (2026-12-11)
     }
     base.update(overrides)
     return Settings(**base)

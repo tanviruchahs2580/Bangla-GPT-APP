@@ -86,7 +86,8 @@ class PasswordReset(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     # Only the SHA-256 hash of the single-use token is persisted.
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
-    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    # DB-11: the retention sweep filters on expires_at; unindexed it full-scans.
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
@@ -191,6 +192,12 @@ class QuizAttempt(Base):
             "total IS NULL OR total >= 0",
             name="ck_quiz_attempts_total",
         ),
+        # DB-04 (2026-12-11): the only statuses any writer produces
+        # (default 'open' -> graded at learn.py); everything else is a bug.
+        CheckConstraint(
+            "status IN ('open', 'graded')",
+            name="ck_quiz_attempts_status",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -262,7 +269,7 @@ class EmailVerification(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
-    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)  # DB-11
     used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
@@ -330,7 +337,7 @@ class ParentInvite(Base):
     student_id: Mapped[int] = mapped_column(
         ForeignKey("students.id", ondelete="CASCADE"), index=True
     )
-    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)  # DB-11
     used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     used_by_parent_id: Mapped[int | None] = mapped_column(
         ForeignKey("parents.id", ondelete="SET NULL"), nullable=True, index=True
@@ -505,6 +512,11 @@ class ClassRoom(Base):
         UniqueConstraint(
             "school_id", "class_level", "section", name="uq_classroom_school_level_section"
         ),
+        # DB-04: every other class_level column carries this; classrooms did not.
+        CheckConstraint(
+            "class_level BETWEEN 1 AND 12",
+            name="ck_classrooms_class_level",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -568,7 +580,7 @@ class StudentInvite(Base):
     student_id: Mapped[int] = mapped_column(
         ForeignKey("students.id", ondelete="CASCADE"), index=True
     )
-    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)  # DB-11
     used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
@@ -591,6 +603,11 @@ class ChapterContent(Base):
         CheckConstraint(
             "class_level BETWEEN 1 AND 12",
             name="ck_chapter_contents_class_level",
+        ),
+        # DB-04: source was comment-only ('ai | teacher' at the column).
+        CheckConstraint(
+            "source IN ('ai', 'teacher')",
+            name="ck_chapter_contents_source",
         ),
         UniqueConstraint(
             "subject",
@@ -854,7 +871,9 @@ class SchoolInvite(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
     used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True, index=True
+    )  # DB-11
 
 
 class Concept(Base):
@@ -899,6 +918,12 @@ class ConceptMastery(Base):
     """KG v1: per-student per-concept mastery counts (graded answers)."""
 
     __tablename__ = "concept_mastery"
+    __table_args__ = (
+        # DB-04: negative/over-total counts fed the mastery rollup unchecked.
+        CheckConstraint("correct >= 0", name="ck_concept_mastery_correct_nonneg"),
+        CheckConstraint("total >= 0", name="ck_concept_mastery_total_nonneg"),
+        CheckConstraint("correct <= total", name="ck_concept_mastery_correct_le_total"),
+    )
 
     student_id: Mapped[int] = mapped_column(
         ForeignKey("students.id", ondelete="CASCADE"), primary_key=True
@@ -1023,6 +1048,17 @@ class AuditLog(Base):
     """
 
     __tablename__ = "audit_log"
+    __table_args__ = (
+        # SEC-05: the action vocabulary is closed — every write_audit call
+        # site (18 today) uses one of these literals; a new action needs a
+        # migration (and services/security.AUDIT_ACTIONS) in the same change.
+        CheckConstraint(
+            "action IN ('role_change', 'data_export', 'purge', 'qp_finalize', "
+            "'impersonation', 'parent_link', 'reindex', 'cross_tenant_denied', "
+            "'quiz_proxy_submit', 'kg_rebuild', 'sessions_revoked', 'account_erase')",
+            name="ck_audit_log_action",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
@@ -1050,6 +1086,18 @@ class TeacherDocument(Base):
     """
 
     __tablename__ = "teacher_documents"
+    __table_args__ = (
+        # DB-04: kind vocabulary from the class docstring; class_level range
+        # matches every other class_level column.
+        CheckConstraint(
+            "kind IN ('lesson_plan', 'worksheet', 'answer_key', 'homework', 'rubric')",
+            name="ck_teacher_documents_kind",
+        ),
+        CheckConstraint(
+            "class_level BETWEEN 1 AND 12",
+            name="ck_teacher_documents_class_level",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     teacher_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -1066,6 +1114,12 @@ class SavedNote(Base):
     """user notes clipped from the tutor, a chapter or elsewhere."""
 
     __tablename__ = "saved_notes"
+    __table_args__ = (
+        CheckConstraint(
+            "source IN ('tutor', 'chapter', 'other')",
+            name="ck_saved_notes_source",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -1126,6 +1180,13 @@ class RagIndexGeneration(Base):
     """
 
     __tablename__ = "rag_index_generations"
+    __table_args__ = (
+        # DB-09: mirrors retrieval/generation.py _ALLOWED_STATES.
+        CheckConstraint(
+            "state IN ('building', 'validated', 'active', 'retained', 'retired', 'failed')",
+            name="ck_rag_index_generations_state",
+        ),
+    )
 
     generation_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     state: Mapped[str] = mapped_column(
@@ -1151,9 +1212,18 @@ class RagActiveGeneration(Base):
     """
 
     __tablename__ = "rag_active_generation"
+    __table_args__ = (
+        # DB-09: 'always 1' was comment-only; the pointer must reference a
+        # real generation (was a bare String with no FK).
+        CheckConstraint("singleton = 1", name="ck_rag_active_generation_singleton"),
+    )
 
     singleton: Mapped[int] = mapped_column(Integer, primary_key=True)
-    generation_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    generation_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("rag_index_generations.generation_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
     activated_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
 
@@ -1215,6 +1285,12 @@ class AiJob(Base):
             "kind",
             "idempotency_key",
             unique=True,
+        ),
+        # DB-11: the per-user job list orders by created_at (workspace list).
+        Index(
+            "ix_ai_jobs_user_created",
+            "user_id",
+            "created_at",
         ),
     )
 
@@ -1294,3 +1370,28 @@ class AiUsage(Base):
     # (dbf1d2e3f4a5).
     estimated_cost_usd: Mapped[float] = mapped_column(Numeric(14, 10, asdecimal=False), default=0.0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
+
+
+class RevokedToken(Base):
+    """Durable token deny-list (audit SEC-04, 2026-12-11).
+
+    The cache deny-list (`revoke:`/`imp_revoke:` keys) dies with its
+    process/Redis eviction, resurrecting logged-out tokens. This table is
+    the durable copy: logout/impersonation-end write both rows, and
+    `get_current_user` refuses any jti present here with an unexpired
+    `expires_at` regardless of cache state. Holds no user data (jti +
+    kind + expiry only), so it is export-excluded and swept by expiry.
+    """
+
+    __tablename__ = "revoked_tokens"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('revoke', 'imp_revoke')",
+            name="ck_revoked_tokens_kind",
+        ),
+    )
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)

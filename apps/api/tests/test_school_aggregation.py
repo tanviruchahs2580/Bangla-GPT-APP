@@ -125,7 +125,9 @@ def test_classes_reports_attempts_and_accuracy(env):
     ctx = _school(client, "Agg Classes", "p@classes.test", "t@classes.test")
     sid = _student_id(conn, "pupil@stu.test")
     _seed_attempt(conn, sid, status="graded", pct=80.0)
-    _seed_attempt(conn, sid, status="submitted", pct=None)
+    # 'open' is the production ungraded status (ck_quiz_attempts_status,
+    # DB-04 2026-12-11); this test's old 'submitted' seed predates the CHECK.
+    _seed_attempt(conn, sid, status="open", pct=None)
 
     rows = client.get("/school/classes", headers=ctx["principal"]).json()
     row = rows[0]

@@ -90,7 +90,10 @@ def backup_postgres(database_url: str, dest_dir: Path) -> Path:
 
 def prune_old(dest_dir: Path, keep_days: int) -> None:
     cutoff = datetime.now(UTC) - timedelta(days=keep_days)
-    for candidate in dest_dir.glob("app-*.db"):
+    # Audit OPS-12 (2026-12-11): Postgres dumps (app-*.sql.gz) were never
+    # pruned — only SQLite snapshots matched. Prune both artefact kinds.
+    candidates = list(dest_dir.glob("app-*.db")) + list(dest_dir.glob("app-*.sql.gz"))
+    for candidate in candidates:
         created = datetime.fromtimestamp(candidate.stat().st_mtime, tz=UTC)
         if created < cutoff:
             candidate.unlink(missing_ok=True)
@@ -113,12 +116,40 @@ def run_once() -> None:
 
     prune_old(dest_dir, keep_days)
 
+    offsite_ok = True
     if offsite:
         result = subprocess.run(["sh", "-c", offsite], check=False)
-        status = (
-            "completed" if result.returncode == 0 else f"failed rc={result.returncode}"
-        )
-        logger.info("offsite sync %s", status)
+        offsite_ok = result.returncode == 0
+        status = "completed" if offsite_ok else f"failed rc={result.returncode}"
+        if offsite_ok:
+            logger.info("offsite sync %s", status)
+        else:
+            # OPS-03: an offsite failure is a backup failure — say so at
+            # ERROR (was INFO with an unchanged exit path, so a dead offsite
+            # target was invisible until restore time).
+            logger.error("offsite sync %s", status)
+
+    # OPS-03 heartbeat for Prometheus (node-exporter textfile convention):
+    # last-success epoch + offsite gauge drive BackupStale /
+    # BackupOffsiteFailing alerts instead of silence.
+    marker = dest_dir / ".offsite-failed"
+    if offsite_ok:
+        marker.unlink(missing_ok=True)
+    else:
+        marker.write_text(f"offsite sync failed at {datetime.now(UTC).isoformat()}\n", encoding="utf-8")
+    textfile_dir = dest_dir / "textfile"
+    textfile_dir.mkdir(parents=True, exist_ok=True)
+    tmp_prom = textfile_dir / ".bangla_backup.prom.tmp"
+    tmp_prom.write_text(
+        "# HELP bgpt_backup_last_success_timestamp Unix epoch of last successful backup.\n"
+        "# TYPE bgpt_backup_last_success_timestamp gauge\n"
+        f"bgpt_backup_last_success_timestamp {int(datetime.now(UTC).timestamp())}\n"
+        "# HELP bgpt_backup_offsite_ok 1 when the last offsite sync succeeded.\n"
+        "# TYPE bgpt_backup_offsite_ok gauge\n"
+        f"bgpt_backup_offsite_ok {1 if offsite_ok else 0}\n",
+        encoding="utf-8",
+    )
+    tmp_prom.replace(textfile_dir / "bangla_backup.prom")
 
 
 def main() -> int:

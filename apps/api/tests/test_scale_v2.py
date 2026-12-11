@@ -273,9 +273,11 @@ def test_assignments_mine_window_and_flags(tmp_path) -> None:
     q_json = json.dumps([{"id": "q1", "question_text": "2+2?", "options": ["3", "4"]}])
     made = []
     for i, hrs in enumerate((0, 1, 2)):  # newest first by created_at desc
-        # i=0 graded with score, i=1 graded without one (still done), i=2 pending
+        # i=0 graded with score, i=1 graded without one (still done), i=2 open
+        # ('pending' was a test-only status; ck_quiz_attempts_status now
+        # carries the production vocabulary open|graded — DB-04, 2026-12-11)
         aid_attempt = _seed_attempt(
-            conn, sid, 70.0 if i == 0 else None, now, status="graded" if i < 2 else "pending"
+            conn, sid, 70.0 if i == 0 else None, now, status="graded" if i < 2 else "open"
         )
         conn.execute(
             "INSERT INTO assignments (teacher_id, subject, chapter, num_questions, due_at,"

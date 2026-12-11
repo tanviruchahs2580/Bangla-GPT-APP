@@ -26,14 +26,19 @@ from bangla_gpt_api.auth.security import hash_password
 from bangla_gpt_api.config import Settings
 from bangla_gpt_api.curriculum.models import Chunk
 from bangla_gpt_api.data.loader import load_sample_corpus
-from bangla_gpt_api.db.models import User
+from bangla_gpt_api.db.models import Parent, User
 from bangla_gpt_api.db.session import init_db, make_session_factory
 from bangla_gpt_api.logging_config import json_log
 from bangla_gpt_api.metrics import RAG_INDEX_BUILD_SECONDS, RAG_INDEX_CHUNKS
 from bangla_gpt_api.retrieval.hybrid_index import HybridIndex  # noqa: F401 (re-exported for tests)
 from bangla_gpt_api.retrieval.vocabulary import TermStats
 from bangla_gpt_api.routers.deps import AppContext
-from bangla_gpt_api.security import encrypt_totp_secret, is_encrypted_totp_secret
+from bangla_gpt_api.security import (
+    encrypt_pii,
+    encrypt_totp_secret,
+    is_encrypted_pii,
+    is_encrypted_totp_secret,
+)
 from bangla_gpt_api.services.tutor import TutorService
 
 if TYPE_CHECKING:  # typing-only: never executed, so no import cycles
@@ -85,18 +90,81 @@ def validate_database_url(settings: Settings) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _prod_persistent_bootstrap(engine: Engine) -> None:
+    """Schema bootstrap for a persistent production database (audit DB-01).
+
+    `create_all` over a POPULATED production database is forbidden: it
+    silently creates head-shaped tables while `alembic_version` lags,
+    wedging the next `alembic upgrade` and defeating migration authority.
+    So: a populated database is left exactly as found (Alembic owns it;
+    the image CMD runs `alembic upgrade head` before gunicorn). A
+    genuinely EMPTY database (fresh volume/file) gets the head schema via
+    `create_all` — equivalent to a fresh migration chain, as pinned by
+    `test_migrations_match_models` — PLUS an `alembic_version` stamp at
+    the single head, so the chain is never wedged by construction.
+    """
+    from pathlib import Path
+
+    from alembic.script import ScriptDirectory
+    from sqlalchemy import inspect, text
+
+    if inspect(engine).get_table_names():
+        return
+    init_db(engine)
+    # Locate the migration scripts: repo layout (apps/api/alembic) or the
+    # image layout (/app/alembic, WORKDIR). No settings/env coupling.
+    here = Path(__file__).resolve()
+    candidates = [
+        *(ancestor / "alembic" for ancestor in here.parents),
+        Path("/app/alembic"),
+    ]
+    script_dir = next((c for c in candidates if (c / "versions").is_dir()), None)
+    if script_dir is None:
+        logging.getLogger(__name__).warning(
+            "alembic scripts not found; empty production DB created without "
+            "version stamp — run `alembic upgrade head` before serving"
+        )
+        return
+    heads = ScriptDirectory(dir=str(script_dir)).get_heads()
+    if len(heads) != 1:
+        raise RuntimeError(
+            f"refusing to stamp production schema: expected one Alembic head, found {heads}"
+        )
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "CREATE TABLE IF NOT EXISTS alembic_version "
+                "(version_num VARCHAR(32) NOT NULL, PRIMARY KEY (version_num))"
+            )
+        )
+        conn.execute(text("DELETE FROM alembic_version"))
+        conn.execute(text("INSERT INTO alembic_version (version_num) VALUES (:v)"), {"v": heads[0]})
+
+
 def _safe_init_db(engine: Engine, settings: Settings) -> None:
     """create_all tolerant of concurrent multi-worker boot (gunicorn -w N)."""
+    prod_persistent = False
     try:
         from bangla_gpt_api.config import get_settings as _get_s
 
         s = settings or _get_s()
-        if s.is_production and s.database_url.strip().startswith("postgresql"):
-            return
+        url = s.database_url.strip()
+        # Audit DB-01 (2026-12-11): persistent production databases
+        # (Postgres OR a SQLite file) never receive a bare create_all —
+        # see _prod_persistent_bootstrap. Non-production and in-memory
+        # URLs keep the create_all convenience below.
+        is_memory_sqlite = ":memory:" in url or url == "sqlite://"
+        is_persistent = url.startswith("postgresql") or (
+            url.startswith("sqlite") and not is_memory_sqlite
+        )
+        prod_persistent = bool(s.is_production and is_persistent)
     except Exception as exc:
         # Unresolvable settings must not stop table creation; the schema that
         # results is valid either way, so record why the check was skipped.
         logging.getLogger(__name__).debug("settings check skipped: %s", exc)
+    if prod_persistent:
+        _prod_persistent_bootstrap(engine)
+        return
     # Retryable under concurrent multi-worker boot (gunicorn -w 2, the
     # shipped default): another worker simultaneously running create_all
     # makes this one see "database schema has changed" during reflection,
@@ -175,6 +243,38 @@ def _sweep_plaintext_totp_seeds(session_factory: Callable[[], Session], settings
                 logger,
                 logging.INFO,
                 "totp_seeds_backfilled",
+                converted=converted,
+                total=len(rows),
+            )
+    finally:
+        db.close()
+
+
+def _sweep_plaintext_phones(session_factory: Callable[[], Session], settings: Settings) -> None:
+    """Audit SEC-08 (2026-12-11): encrypt legacy plaintext guardian phones.
+
+    Any pilot that ran keyless before `PII_ENC_KEY` was set keeps guardian
+    phones in cleartext in the DB and every backup indefinitely. Mirrors
+    the TOTP-seed sweep above: bounded, idempotent (only un-prefixed rows
+    touched), keyless deployments skip silently (documented dev era).
+    """
+    if not settings.pii_enc_key:
+        return
+    db: Session = session_factory()
+    try:
+        rows = db.execute(select(Parent).where(Parent.phone_enc.is_not(None))).scalars().all()
+        converted = 0
+        for parent in rows:
+            if is_encrypted_pii(parent.phone_enc):
+                continue
+            parent.phone_enc = encrypt_pii(parent.phone_enc, settings.pii_enc_key)
+            converted += 1
+        if converted:
+            db.commit()
+            json_log(
+                logger,
+                logging.INFO,
+                "guardian_phones_backfilled",
                 converted=converted,
                 total=len(rows),
             )
@@ -377,7 +477,19 @@ def build_retrieval_index(
             }.items()
             if name in inspect.signature(_hi_cls.__init__).parameters
         }
-        inner: RankingIndex = _hi_cls(chunks, build_embedder(settings), **shape_kwargs)
+        # Audit SEC-02/F-05: the remote embedding lane egresses student
+        # queries, so the production wiring injects the PII redactor
+        # (retrieval must not import services — same pattern as the
+        # cross-encoder above). The default local lane ignores it.
+        from bangla_gpt_api.services.pii import redact_pii
+
+        def _embed_redact(text: str) -> str:
+            redacted, _counts = redact_pii(text)
+            return redacted
+
+        inner: RankingIndex = _hi_cls(
+            chunks, build_embedder(settings, redact=_embed_redact), **shape_kwargs
+        )
     else:
         from bangla_gpt_api.retrieval.bm25 import BM25Index
 
@@ -560,6 +672,9 @@ def build_dependencies(
 
     # --- TOTP seed backfill (BGPT-SEC-001) ---
     _sweep_plaintext_totp_seeds(session_factory, settings)
+
+    # --- Guardian-phone backfill (audit SEC-08) ---
+    _sweep_plaintext_phones(session_factory, settings)
 
     # --- AppContext ---
     ctx = AppContext(

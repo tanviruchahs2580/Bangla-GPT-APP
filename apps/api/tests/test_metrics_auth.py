@@ -34,6 +34,7 @@ def _prod_settings(**over):
         smtp_enabled=True,
         smtp_host="smtp.example.com",
         smtp_from="noreply@example.com",
+        password_min_length=15,  # SEC-07 production floor (2026-12-11)
     )
     base.update(over)
     return Settings(**base)

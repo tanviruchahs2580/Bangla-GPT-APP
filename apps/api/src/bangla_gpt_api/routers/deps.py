@@ -8,7 +8,9 @@ the domain routers; nothing in this package may import ``main`` or any router
 import calendar
 import logging
 import threading
+import time
 from collections.abc import Callable, Generator
+from datetime import UTC, datetime
 from typing import Annotated, Any
 
 import jwt as pyjwt
@@ -24,6 +26,7 @@ from bangla_gpt_api.db.models import (
     ClassRoom,
     ClassStudent,
     Parent,
+    RevokedToken,
     School,
     Student,
     Teacher,
@@ -257,11 +260,30 @@ def get_current_user(
             if payload.get("imp"):
                 raise _unauthorized("Impersonation session has ended", code="session_ended")
             raise _unauthorized("Session ended; please log in again", code="session_ended")
+        # SEC-04: durable deny-list. The cache entry above can be evicted
+        # or lost on restart; the DB row cannot. Refuse any unexpired jti
+        # parked there, whatever the cache currently holds.
+        row = db.get(RevokedToken, jti)
+        if row is not None and row.expires_at > datetime.now(UTC).replace(tzinfo=None):
+            if payload.get("imp"):
+                raise _unauthorized("Impersonation session has ended", code="session_ended")
+            raise _unauthorized("Session ended; please log in again", code="session_ended")
     # AUTH-001: MFA step-up tokens (mfa:true, token_type "mfa") are accepted
     # ONLY by POST /auth/mfa/challenge — never as API credentials.
     if payload.get("mfa") is True:
         raise _unauthorized("MFA verification required", code="mfa_required")
     request.state.jwt_claims = payload
+    # SEC-09: absolute session lifetime, anchored at the initial password
+    # authentication (`auth_time`, preserved across renewals). Renewal
+    # slides the 60-minute expiry but cannot extend past this cap, so a
+    # stolen token cannot be renewed indefinitely. Legacy tokens without
+    # `auth_time` are exempt here — they still expire within one TTL
+    # window and gain the anchor at their first renewal.
+    auth_time = payload.get("auth_time")
+    if isinstance(auth_time, int) and auth_time > 0:
+        cap_seconds = max(1, int(ctx.settings.session_absolute_hours)) * 3600
+        if int(time.time()) - auth_time > cap_seconds:
+            raise _unauthorized("Session expired; please log in again", code="session_expired")
     # SEC-002: a privileged audit row written inside a support session is
     # attributed to the IMPERSONATED account (that is whose data moved), so
     # the row must carry the fact that an admin was driving. The marker
@@ -416,25 +438,30 @@ def _provider_lacks_vision(app_ctx: AppContext) -> bool:
 # students and classrooms of OTHER schools are answered as not found
 # (F-144: the 403 "other_school" code the /school/* scope guards still use
 # made this wall an existence oracle for staff ids).
-def _default_school_id(db: Session) -> int:
-    """Id of the shared default school, created lazily like common's
-    get-or-create helper (kept local to avoid a deps -> common import)."""
-    from sqlalchemy.exc import IntegrityError as _IntegrityError
+def _default_school(db: Session) -> School:
+    """The shared default school, created lazily (BE-04 single helper).
 
-    school = db.execute(
-        select(School).where(School.code == _DEFAULT_SCHOOL_CODE)
-    ).scalar_one_or_none()
-    if school is None:
-        school = School(name="Default School", code=_DEFAULT_SCHOOL_CODE)
-        db.add(school)
-        try:
-            db.flush()
-        except _IntegrityError:  # concurrent creation
-            db.rollback()
-            school = db.execute(
-                select(School).where(School.code == _DEFAULT_SCHOOL_CODE)
-            ).scalar_one()
-    return int(school.id)
+    Savepoint get-or-create (`services.upsert`): a concurrent creator
+    rolls back only the insert, never the caller's pending work — the
+    previous hand-rolled copy used a full `db.rollback()` on IntegrityError,
+    silently discarding whatever the caller had flushed in this session.
+    `routers/common._default_school` delegates here (common cannot be
+    imported from deps without a cycle via _documents).
+    """
+    from bangla_gpt_api.services.upsert import get_or_create
+
+    school, _created = get_or_create(
+        db,
+        model=School,
+        lookup=select(School).where(School.code == _DEFAULT_SCHOOL_CODE),
+        defaults={"name": "Default School", "code": _DEFAULT_SCHOOL_CODE},
+    )
+    return school
+
+
+def _default_school_id(db: Session) -> int:
+    """Id of the shared default school (see :func:`_default_school`)."""
+    return int(_default_school(db).id)
 
 
 def _tenant_school_id(db: Session, user: User) -> int | None:

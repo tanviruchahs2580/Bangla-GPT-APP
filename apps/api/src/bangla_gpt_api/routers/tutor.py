@@ -786,13 +786,12 @@ async def send_chat_message(
             # so the ledger shows the attempt instead of a phantom estimate.
             try:
                 await asyncio.to_thread(
-                    finalize_ai_usage,
+                    _finalize_usage_and_commit,
                     db,
                     prepared.pending_usage,
                     model=_effective_model(tutor),
                     answer_text=None,
                 )
-                db.commit()
             except Exception as ledger_exc:  # pragma: no cover - defensive
                 json_log(
                     logger,
@@ -830,6 +829,17 @@ async def send_chat_message(
         rating=None,
         created_at=assistant_msg.created_at,
     )
+
+
+def _finalize_usage_and_commit(db: Session, pending_usage, *, model: str, answer_text) -> None:  # noqa: ANN001 - ledger row type lives in services.costs
+    """Finalize + commit in ONE worker-thread call (BE-07).
+
+    The async handlers used to call `db.commit()` inline after offloading
+    the finalize — a sync DB round-trip on the event loop. Keeping both in
+    the thread preserves the transaction shape exactly.
+    """
+    finalize_ai_usage(db, pending_usage, model=model, answer_text=answer_text)
+    db.commit()
 
 
 def _discard_failed_user_turn(db: Session, prepared: _PreparedTurn) -> None:
@@ -961,13 +971,12 @@ async def stream_chat_message(
                     partial = "".join(streamed_text)
                     try:
                         await asyncio.to_thread(
-                            finalize_ai_usage,
+                            _finalize_usage_and_commit,
                             db,
                             prepared.pending_usage,
                             model=_effective_model(tutor),
                             answer_text=partial or None,
                         )
-                        db.commit()
                     except Exception as ledger_exc:  # pragma: no cover
                         json_log(
                             logger,

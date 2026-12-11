@@ -38,9 +38,11 @@ def prod(**overrides) -> Settings:
         "smtp_from": "noreply@example.test",
         "llm_provider": "gemini",
         "gemini_api_key": "k" * 32,
-        "nctb_corpus_dir": "/data/nctb",
+        "nctb_corpus_dir": "",
+        "allow_bundled_sample_corpus_in_production": True,  # corpus lane is F-09's validator (tier2 tests)
         "ai_monthly_budget_usd_per_user": 5.0,
         "rate_limit_backend": "memory",
+        "password_min_length": 15,  # SEC-07 production floor (2026-12-11)
     }
     base.update(overrides)
     return Settings(**base)
@@ -72,9 +74,12 @@ def test_the_fallback_provider_counts_too() -> None:
     assert _validate_llm_data_use(settings)
 
 
-def test_paid_and_unset_tiers_do_not_add_the_problem() -> None:
+def test_paid_passes_and_unset_is_refused() -> None:
+    # SEC-01 (2026-12-11): `unset` previously booted production with no
+    # recorded data-use basis; it now fails closed like unacknowledged free.
     assert _validate_llm_data_use(prod(llm_data_use_tier="paid")) == []
-    assert _validate_llm_data_use(prod()) == []
+    problems = _validate_llm_data_use(prod())
+    assert problems and "LLM_DATA_USE_TIER=unset" in problems[0]
 
 
 def test_the_mock_provider_needs_no_tier_declaration() -> None:

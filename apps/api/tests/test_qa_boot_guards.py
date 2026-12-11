@@ -50,8 +50,12 @@ def prod(**overrides) -> Settings:
         "smtp_from": "noreply@example.test",
         "llm_provider": "gemini",
         "gemini_api_key": "k" * 32,
-        "nctb_corpus_dir": "/data/nctb",
+        "nctb_corpus_dir": "",
+        "allow_bundled_sample_corpus_in_production": True,
         "ai_monthly_budget_usd_per_user": 5.0,
+        # Tier-2 boot validators (2026-12-11): SEC-01 tier + SEC-07 floor.
+        "llm_data_use_tier": "paid",
+        "password_min_length": 15,
     }
     base.update(overrides)
     return Settings(**base)
@@ -61,13 +65,17 @@ def prod(**overrides) -> Settings:
 
 
 def test_production_refuses_the_bundled_sample_with_a_billable_provider() -> None:
-    problems = _validate_corpus(prod(nctb_corpus_dir=None))
+    problems = _validate_corpus(
+        prod(nctb_corpus_dir=None, allow_bundled_sample_corpus_in_production=False)
+    )
     assert problems, "a billable production tutor must not default to the sample corpus"
     assert "NCTB_CORPUS_DIR" in problems[0]
     assert "ALLOW_BUNDLED_SAMPLE_CORPUS_IN_PRODUCTION" in problems[0]
     # An empty string is the documented compose default and must behave the
     # same as unset.
-    assert _validate_corpus(prod(nctb_corpus_dir="  "))
+    assert _validate_corpus(
+        prod(nctb_corpus_dir="  ", allow_bundled_sample_corpus_in_production=False)
+    )
 
 
 def test_the_opt_in_allows_a_deliberate_offline_demo() -> None:
@@ -89,7 +97,13 @@ def test_configured_corpus_dir_satisfies_the_validator() -> None:
 def test_enforce_production_safety_names_the_corpus_problem(monkeypatch) -> None:
     monkeypatch.setenv("WEB_CONCURRENCY", "1")
     with pytest.raises(RuntimeError, match="NCTB_CORPUS_DIR"):
-        enforce_production_safety(prod(nctb_corpus_dir=None, database_url="sqlite:////data/app.db"))
+        enforce_production_safety(
+            prod(
+                nctb_corpus_dir=None,
+                allow_bundled_sample_corpus_in_production=False,
+                database_url="sqlite:////data/app.db",
+            )
+        )
     # The full production fixture passes the battery unchanged.
     enforce_production_safety(
         prod(database_url="sqlite:////data/app.db", rate_limit_backend="memory")
@@ -102,6 +116,7 @@ def test_configured_but_empty_corpus_dir_is_refused_at_boot(tmp_path) -> None:
     empty_dir.mkdir()
     settings = prod(
         nctb_corpus_dir=str(empty_dir),
+        allow_bundled_sample_corpus_in_production=False,
         database_url=f"sqlite:///{(tmp_path / 'dep.db').as_posix()}",
     )
     with pytest.raises(RuntimeError, match="bundled"):

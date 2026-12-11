@@ -361,7 +361,18 @@ def _json_log(
     rid = request_id_var.get() if include_request_id else None
     if rid:
         fields.setdefault("request_id", rid)
-    safe = {"event": event, **redact_value(fields)}
+    # OPS-11: self-describing envelope (ts/level/service) so log pipelines
+    # and cross-process (web+worker) correlation do not depend on the
+    # container runtime's timestamps alone.
+    from datetime import UTC, datetime
+
+    safe = {
+        "event": event,
+        "ts": datetime.now(UTC).isoformat(),
+        "level": logging.getLevelName(level),
+        "service": "bangla-gpt-api",
+        **redact_value(fields),
+    }
     # The mapping above is authoritative and already redacted; the record is
     # marked so ``RedactionFilter`` does not run a second, shape-guessing pass
     # over the serialised JSON. That second pass used to replace a whole line

@@ -40,6 +40,7 @@ from bangla_gpt_api.db.models import (
     User,
 )
 from bangla_gpt_api.logging_config import json_log, json_log_secret
+from bangla_gpt_api.middleware import _client_ip
 from bangla_gpt_api.routers._error_contract import (
     AUTH_GUARD_RESPONSES,
     coded,
@@ -52,8 +53,10 @@ from bangla_gpt_api.schemas import (
     LoginRequest,
     MfaChallengeIn,
     MfaDisableIn,
+    MfaDisableOut,
     MfaEnrollOut,
     MfaVerifyIn,
+    MfaVerifyOut,
     RegisterRequest,
     RegisterResponse,
     ResendVerificationRequest,
@@ -68,6 +71,7 @@ from bangla_gpt_api.security import (
     encrypt_totp_secret,
     is_encrypted_totp_secret,
     write_audit,
+    write_revoked_token,
 )
 from bangla_gpt_api.services.mailer import send_mail, smtp_configured
 from bangla_gpt_api.services.verification import send_verification_email
@@ -242,7 +246,10 @@ def register(
         ) from exc
     profile: Student | Teacher | Parent
     if payload.role == "student":
-        consent_ip = request.client.host if request.client else None
+        # SEC-06 (part): behind a trusted proxy the transport peer is the
+        # proxy itself — consent evidence must carry the same last-XFF
+        # derivation the rate limiter uses, not the proxy's address.
+        consent_ip = _client_ip(request, trust_proxy=app_ctx.settings.trust_proxy_headers)
         profile = Student(
             name=payload.name.strip(),
             class_level=payload.class_level,
@@ -598,11 +605,18 @@ def logout(app_ctx: Ctx, request: Request, db: DbSession, user: CurrentUser) -> 
     # Strict (F-08 discipline): returning 204 while the write failed would
     # claim an end that did not happen.
     try:
-        if claims.get("imp") is True:
-            app_ctx.cache.set_json_strict(f"imp_revoke:{jti}", True, ttl)
-        else:
-            app_ctx.cache.set_json_strict(f"revoke:{jti}", True, ttl)
-            ended = impersonation.revoke_session(app_ctx.cache, admin_jti=jti)
+        # SEC-04: the cache entry is the fast path; the DB row is the durable
+        # copy that survives cache eviction/restart. Both writes are strict.
+        kind = "imp_revoke" if claims.get("imp") is True else "revoke"
+        app_ctx.cache.set_json_strict(f"{kind}:{jti}", True, ttl)
+        write_revoked_token(
+            db,
+            jti=jti,
+            kind=kind,
+            expires_at=datetime.fromtimestamp(time.time() + ttl, UTC),
+        )
+        if claims.get("imp") is not True:
+            ended = impersonation.revoke_session(app_ctx.cache, admin_jti=jti, db=db)
             if ended:
                 write_audit(
                     db,
@@ -612,7 +626,7 @@ def logout(app_ctx: Ctx, request: Request, db: DbSession, user: CurrentUser) -> 
                     target=f"user:{user.id}",
                     detail={"phase": "session_end", "revoked_sessions": ended},
                 )
-                db.commit()
+        db.commit()
     except CacheUnavailable as exc:
         raise revocation_store_unavailable() from exc
 
@@ -654,7 +668,18 @@ def renew_token(
                 "message": "Impersonation sessions cannot be renewed",
             },
         )
-    return TokenResponse(access_token=create_access_token(user, settings=app_ctx.settings))
+    # SEC-09: preserve the original password-authentication anchor across
+    # renewals (legacy tokens without `auth_time` anchor at their `iat`,
+    # which for a never-renewed token IS its login time). The absolute
+    # cap is enforced in get_current_user on every request.
+    anchor = None
+    if claims:
+        raw_anchor = claims.get("auth_time", claims.get("iat"))
+        if isinstance(raw_anchor, int):
+            anchor = raw_anchor
+    return TokenResponse(
+        access_token=create_access_token(user, settings=app_ctx.settings, auth_time=anchor)
+    )
 
 
 def _hash_reset_token(token: str) -> str:
@@ -942,10 +967,10 @@ def mfa_enroll(app_ctx: Ctx, user: CurrentUser, request: Request) -> MfaEnrollOu
     return MfaEnrollOut(secret=secret, otpauth_uri=otpauth_uri(secret, user.email))
 
 
-@router.post("/auth/mfa/verify", response_model=dict, responses=AUTH_GUARD_RESPONSES)
+@router.post("/auth/mfa/verify", response_model=MfaVerifyOut, responses=AUTH_GUARD_RESPONSES)
 def mfa_verify(
     app_ctx: Ctx, payload: MfaVerifyIn, db: DbSession, user: CurrentUser, request: Request
-) -> dict:
+) -> MfaVerifyOut:
     forbid_impersonation(request)
     if not verify_password(payload.password, user.password_hash):
         raise HTTPException(
@@ -967,17 +992,17 @@ def mfa_verify(
     # base32 value the authenticator app shows.
     user.totp_secret = encrypt_totp_secret(payload.secret, app_ctx.settings.pii_enc_key)
     db.commit()
-    return {"enabled": True}
+    return MfaVerifyOut(enabled=True)
 
 
 @router.post(
     "/auth/mfa/disable",
-    response_model=dict,
+    response_model=MfaDisableOut,
     responses={**AUTH_GUARD_RESPONSES, **message(409)},
 )
 def mfa_disable(
     app_ctx: Ctx, payload: MfaDisableIn, db: DbSession, user: CurrentUser, request: Request
-) -> dict:
+) -> MfaDisableOut:
     forbid_impersonation(request)
     if not user.totp_secret:
         raise HTTPException(
@@ -990,7 +1015,7 @@ def mfa_disable(
         )
     user.totp_secret = None
     db.commit()
-    return {"disabled": True}
+    return MfaDisableOut(disabled=True)
 
 
 @router.post("/auth/mfa/challenge", response_model=TokenResponse, responses=coded(429))

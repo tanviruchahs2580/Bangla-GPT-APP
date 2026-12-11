@@ -310,6 +310,7 @@ def test_production_boot_guard_refuses_insecure_settings(tmp_path) -> None:
             admin_email="a@b.com",
             admin_password="longenoughpass1",
             allowed_origins="https://app.example.com",  # CORS allowlist required in prod
+            password_min_length=15,  # SEC-07 production floor (2026-12-11)
             pii_enc_key=Fernet.generate_key().decode(),  # PII encryption required in prod
             smtp_enabled=True,
             smtp_host="smtp.example.com",

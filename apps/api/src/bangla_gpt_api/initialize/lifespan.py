@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from bangla_gpt_api.config import Settings
 from bangla_gpt_api.initialize.schedulers import (
     _run_digest_loop,
+    _run_retention_loop,
     _run_weakness_loop,
 )
 from bangla_gpt_api.logging_config import json_log
@@ -135,6 +136,7 @@ def build_lifespan(
         # --- Startup ---
         digest_task: asyncio.Task[None] | None = None
         weakness_task: asyncio.Task[None] | None = None
+        retention_task: asyncio.Task[None] | None = None
 
         # BGPT-REL-002: one visible ownership decision per scheduler family.
         # In inline mode this process owns the loops (logged again per family
@@ -148,6 +150,10 @@ def build_lifespan(
             jobs_backend=settings.jobs_backend,
             parent_digest_enabled=settings.parent_digest_enabled,
             weakness_refresh_enabled=settings.weakness_refresh_enabled,
+            # Audit OPS-02: retention has no enable flag — it is a privacy
+            # control. Its owner must be visible here: this process in
+            # inline mode, the external arq worker otherwise.
+            retention_owner="arq_worker" if settings.jobs_backend == "arq" else "inline",
         )
 
         if settings.parent_digest_enabled and settings.jobs_backend != "arq":
@@ -170,9 +176,18 @@ def build_lifespan(
             )
             json_log(logger, logging.INFO, "weakness_refresh_scheduler_started")
 
+        # Audit OPS-02: the retention sweep was arq-cron-only, so the inline
+        # topology (the live one) never purged expired children's data. The
+        # job_runs ledger bounds the sweep to once per calendar day, so this
+        # loop is safe alongside an arq worker and required without one.
+        if settings.jobs_backend != "arq":
+            retention_task = asyncio.create_task(_run_retention_loop(session_factory, settings, 60))
+            json_log(logger, logging.INFO, "retention_scheduler_started")
+
         # Store task handles for shutdown
         app.state.digest_task = digest_task
         app.state.weakness_task = weakness_task
+        app.state.retention_task = retention_task
 
         # Reconcile the AI-job ledger with reality before serving: jobs the
         # previous process left mid-run (SIGKILL/crash) are marked failed so
@@ -198,6 +213,7 @@ def build_lifespan(
         for attr, label in (
             ("digest_task", "parent_digest"),
             ("weakness_task", "weakness_refresh"),
+            ("retention_task", "retention_sweep"),
         ):
             task = getattr(app.state, attr, None)
             if task is not None:

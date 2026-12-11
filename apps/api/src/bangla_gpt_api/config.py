@@ -248,6 +248,16 @@ class Settings(BaseSettings):
     # --- auth ---
     jwt_secret: str = DEFAULT_JWT_SECRET
     jwt_expire_minutes: int = 60
+    # SEC-09: a session's absolute lifetime, anchored at the initial
+    # password authentication (`auth_time` claim, preserved across
+    # renewals). Renewal slides the 60-minute expiry but can never extend
+    # a session past this cap; re-login is required afterwards.
+    session_absolute_hours: int = 24
+    # SEC-03: bulk data export requires recent password authentication
+    # (`auth_time` within this window), mirroring erasure's password
+    # requirement — a stolen bearer token alone must not exfiltrate a
+    # child's complete record.
+    export_fresh_auth_minutes: int = 10
     # SEC-03: tokens are stamped with and verified against these so a token
     # minted for a different audience/issuer (e.g. a future service sharing the
     # signing key) cannot be replayed here.

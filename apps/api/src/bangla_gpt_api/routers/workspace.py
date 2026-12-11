@@ -8,10 +8,11 @@ import asyncio
 import contextlib
 import logging
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Header, HTTPException, Query, Response
 from sqlalchemy import func, select
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -216,16 +217,32 @@ def _ai_job_load(db: Session, job_id: str) -> tuple[AiJob, User] | None:
     """Accept a queued job for running (queued -> generating).
 
     None when the row or its owner vanished between queue and run.
+
+    DB-10 (2026-12-11): the transition is a compare-and-swap
+    (`WHERE status='queued'`), not a read-then-write — a duplicate dispatch
+    can no longer double-run a job (double provider spend), and a terminal
+    row can no longer be resurrected into `generating`.
     """
+    from sqlalchemy import update as core_update
+
+    result = cast(
+        CursorResult[Any],
+        db.execute(
+            core_update(AiJob)
+            .where(AiJob.id == job_id, AiJob.status == "queued")
+            .values(status="generating", attempts=1)
+        ),
+    )
+    if result.rowcount != 1:  # gone, or already claimed/terminal
+        db.rollback()
+        return None
+    db.commit()
     job = db.get(AiJob, job_id)
-    if job is None:  # deleted between queue and run
+    if job is None:  # deleted between claim and load
         return None
     actor = db.get(User, job.user_id)
     if actor is None:
         return None
-    job.status = "generating"
-    job.attempts = 1
-    db.commit()
     return job, actor
 
 

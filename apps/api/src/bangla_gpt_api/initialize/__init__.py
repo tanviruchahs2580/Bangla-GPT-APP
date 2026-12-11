@@ -20,6 +20,9 @@ from bangla_gpt_api.initialize.schedulers import (
     _run_digest_loop as parent_digest_loop,
 )
 from bangla_gpt_api.initialize.schedulers import (
+    _run_retention_loop as retention_sweep_loop,
+)
+from bangla_gpt_api.initialize.schedulers import (
     _run_weakness_loop as weakness_refresh_loop,
 )
 
@@ -29,5 +32,6 @@ __all__ = [
     "configure_observability",
     "configure_observability_with_sentry",
     "parent_digest_loop",
+    "retention_sweep_loop",
     "weakness_refresh_loop",
 ]

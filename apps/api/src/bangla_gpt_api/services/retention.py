@@ -3,7 +3,8 @@
 Single implementation used by BOTH:
 * POST /admin/maintenance/purge (admin-triggered; dry_run=true = report-only
   for compliance evidence, dry_run=false = sweep + audit), and
-* the nightly arq job (jobs.run_retention_sweep -> cron in worker.py).
+* the nightly arq job (jobs.run_retention_job -> cron in worker.py), and
+* the inline lifespan retention loop (scheduler in inline mode).
 
 Everything is counts-only: the report and the audit row may say HOW
 MANY rows expired, never what they contained.
@@ -52,6 +53,8 @@ from bangla_gpt_api.db.models import (
     EmailVerification,
     ParentInvite,
     PasswordReset,
+    QuizAttempt,
+    RevokedToken,
     SchoolInvite,
     StudentInvite,
 )
@@ -162,6 +165,21 @@ def retention_report(
             SchoolInvite.used_at.is_(None),
         )
     ).scalar_one()
+    # DB-07: USED student/school invites were never aged (only parent
+    # invites' used rows were) — they carry the invited email in plaintext
+    # and grew without bound. Same grace rule as parent invites.
+    used_student_invites = db.execute(
+        select(func.count(StudentInvite.id)).where(
+            StudentInvite.expires_at < token_cutoff,
+            StudentInvite.used_at.isnot(None),
+        )
+    ).scalar_one()
+    used_school_invites = db.execute(
+        select(func.count(SchoolInvite.id)).where(
+            SchoolInvite.expires_at < token_cutoff,
+            SchoolInvite.used_at.isnot(None),
+        )
+    ).scalar_one()
     unused_invites = db.execute(
         select(func.count(ParentInvite.id)).where(
             ParentInvite.expires_at < token_cutoff,
@@ -194,6 +212,15 @@ def retention_report(
             AiJob.updated_at < jobs_cutoff,
         )
     ).scalar_one()
+    # DB-07: quiz_attempts (full quiz_json payload) outlived the answer_log
+    # rows that were supposed to bound them. Same 730d window, own timestamp.
+    quiz_attempts = db.execute(
+        select(func.count(QuizAttempt.id)).where(QuizAttempt.created_at < answer_cutoff)
+    ).scalar_one()
+    # SEC-04: expired deny-list rows are swept once past the token grace.
+    revoked_tokens = db.execute(
+        select(func.count(RevokedToken.jti)).where(RevokedToken.expires_at < token_cutoff)
+    ).scalar_one()
     return {
         "conversations_deleted": int(conversations),
         "chat_messages_deleted": int(messages),
@@ -207,6 +234,10 @@ def retention_report(
         "answer_log_deleted": int(answer_log),
         "ai_usage_deleted": int(ai_usage),
         "ai_jobs_deleted": int(ai_jobs),
+        "quiz_attempts_deleted": int(quiz_attempts),
+        "used_student_invites_deleted": int(used_student_invites),
+        "used_school_invites_deleted": int(used_school_invites),
+        "revoked_tokens_deleted": int(revoked_tokens),
     }
 
 
@@ -288,6 +319,33 @@ def run_retention_sweep(
         AnswerLog,
         AnswerLog.id,
         AnswerLog.created_at < answer_cutoff,
+    )
+    # DB-07: after answer_log (per-chunk order mirrors the report counts).
+    _delete_ranked(
+        db,
+        QuizAttempt,
+        QuizAttempt.id,
+        QuizAttempt.created_at < answer_cutoff,
+    )
+    _delete_ranked(
+        db,
+        StudentInvite,
+        StudentInvite.id,
+        (StudentInvite.expires_at < token_cutoff) & (StudentInvite.used_at.isnot(None)),
+    )
+    _delete_ranked(
+        db,
+        SchoolInvite,
+        SchoolInvite.id,
+        (SchoolInvite.expires_at < token_cutoff) & (SchoolInvite.used_at.isnot(None)),
+    )
+    # String PK (jti), like AiJob's UUID: the ranked helper's int cursor
+    # does not apply, so use the id-batch deleter.
+    _delete_by_id_batches(
+        db,
+        RevokedToken,
+        RevokedToken.jti,
+        RevokedToken.expires_at < token_cutoff,
     )
     _delete_ranked(
         db,

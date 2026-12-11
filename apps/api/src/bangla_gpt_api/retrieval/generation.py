@@ -24,9 +24,10 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
+from typing import Any, cast
 
-from sqlalchemy import text
-from sqlalchemy.engine import Engine
+from sqlalchemy import text, update
+from sqlalchemy.engine import CursorResult, Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from bangla_gpt_api.db.models import RagActiveGeneration, RagIndexGeneration
@@ -122,12 +123,40 @@ class GenerationManager:
         update full-transaction isolation at this scale (one row).
         """
         with self._sf() as db:
-            row = db.get(RagIndexGeneration, generation_id)
-            if row is None or row.state != "validated":
+            # DB-09 (2026-12-11): compare-and-swap activation. The previous
+            # read-modify-write let two concurrent activates both end
+            # `active`; now every transition is a conditional UPDATE whose
+            # rowcount is checked, inside one transaction:
+            #   1. retire any OTHER active generation,
+            #   2. claim validated -> active for the target,
+            #   3. swing the pointer only if it still holds the value read
+            #      at transaction start (else a racing activation won).
+            pointer = db.get(RagActiveGeneration, 1)
+            previous_id = pointer.generation_id if pointer is not None else None
+            db.execute(
+                update(RagIndexGeneration)
+                .where(
+                    RagIndexGeneration.state == "active",
+                    RagIndexGeneration.generation_id != generation_id,
+                )
+                .values(state="retained", retired_at=None)
+            )
+            claimed = cast(
+                CursorResult[Any],
+                db.execute(
+                    update(RagIndexGeneration)
+                    .where(
+                        RagIndexGeneration.generation_id == generation_id,
+                        RagIndexGeneration.state == "validated",
+                    )
+                    .values(state="active", activated_at=_utcnow())
+                ),
+            )
+            if claimed.rowcount != 1:
+                db.rollback()
                 raise GenerationStateError(
                     f"generation {generation_id} must be 'validated' to activate"
                 )
-            pointer = db.get(RagActiveGeneration, 1)
             if pointer is None:
                 db.add(
                     RagActiveGeneration(
@@ -135,14 +164,22 @@ class GenerationManager:
                     )
                 )
             else:
-                previous = db.get(RagIndexGeneration, pointer.generation_id)
-                if previous is not None and previous.state == "active":
-                    previous.state = "retained"
-                    previous.retired_at = None
-                pointer.generation_id = generation_id
-                pointer.activated_at = _utcnow()
-            row.state = "active"
-            row.activated_at = _utcnow()
+                swung = cast(
+                    CursorResult[Any],
+                    db.execute(
+                        update(RagActiveGeneration)
+                        .where(
+                            RagActiveGeneration.singleton == 1,
+                            RagActiveGeneration.generation_id == previous_id,
+                        )
+                        .values(generation_id=generation_id, activated_at=_utcnow())
+                    ),
+                )
+                if swung.rowcount != 1:
+                    db.rollback()
+                    raise GenerationStateError(
+                        "activation raced another activation; retry the activation"
+                    )
             db.commit()
             json_log(
                 logger,

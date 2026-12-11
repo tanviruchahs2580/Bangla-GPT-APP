@@ -15,11 +15,12 @@ Two small primitives that the hardening step needs:
 import base64
 import hashlib
 import logging
+from datetime import UTC, datetime
 
 from cryptography.fernet import Fernet, InvalidToken
 from sqlalchemy.orm import Session
 
-from bangla_gpt_api.db.models import AuditLog
+from bangla_gpt_api.db.models import AuditLog, RevokedToken
 from bangla_gpt_api.logging_config import json_log
 
 logger = logging.getLogger(__name__)
@@ -52,7 +53,7 @@ class PiiKeyUnconfigured(RuntimeError):
 
 
 def encrypt_pii_strict(
-    value: str | None, key: str | None, *, allow_plaintext: bool = True
+    value: str | None, key: str | None, *, allow_plaintext: bool = False
 ) -> str | None:
     """``encrypt_pii`` with an explicit consent gate on the plaintext
     fallback.
@@ -97,6 +98,11 @@ def decrypt_pii(stored: str | None, key: str | None) -> str | None:
     except InvalidToken:
         json_log(logger, logging.WARNING, "pii_decrypt_failed")
         return None
+
+
+def is_encrypted_pii(stored: str | None) -> bool:
+    """True when a stored PII value is Fernet ciphertext (audit SEC-08 sweep)."""
+    return stored is not None and stored.startswith(_FERNET_PREFIX)
 
 
 def encrypt_totp_secret(seed: str | None, pii_key: str | None) -> str | None:
@@ -150,6 +156,74 @@ def is_encrypted_totp_secret(stored: str | None) -> bool:
     return stored is not None and stored.startswith(_TOTP_PREFIX)
 
 
+#: SEC-05: the closed audit-action vocabulary. Mirrors the
+#: `ck_audit_log_action` CHECK (migration f0a1b2c3d4e5); a new action lands
+#: in both places in the same change. Every write_audit call site uses a
+#: literal from this set (inventoried 2026-12-11: 18 sites, 12 actions).
+AUDIT_ACTIONS = frozenset(
+    {
+        "account_erase",
+        "cross_tenant_denied",
+        "data_export",
+        "impersonation",
+        "kg_rebuild",
+        "parent_link",
+        "purge",
+        "qp_finalize",
+        "quiz_proxy_submit",
+        "reindex",
+        "role_change",
+        "sessions_revoked",
+    }
+)
+
+#: Detail keys that must never be written to the append-only audit log
+#: (SEC-05): ids and outcome metadata only — never content or PII.
+_AUDIT_DETAIL_FORBIDDEN_KEYS = frozenset(
+    {
+        "code_hash",
+        "content",
+        "email",
+        "message",
+        "password",
+        "password_hash",
+        "phone",
+        "phone_enc",
+        "secret",
+        "token",
+        "token_hash",
+        "totp_secret",
+    }
+)
+
+
+def write_revoked_token(db: Session, *, jti: str, kind: str, expires_at: datetime) -> None:
+    """Park a jti in the durable deny-list (audit SEC-04). Caller commits.
+
+    `kind` mirrors the cache namespace (`revoke` / `imp_revoke`) so the
+    durable check in `get_current_user` keeps the impersonation message
+    split. `expires_at` is stored naive-UTC (the house convention).
+    """
+    if expires_at.tzinfo is not None:
+        expires_at = expires_at.astimezone(UTC).replace(tzinfo=None)
+    existing = db.get(RevokedToken, jti)
+    if existing is not None:
+        existing.kind = kind
+        existing.expires_at = expires_at
+    else:
+        db.add(
+            RevokedToken(
+                jti=jti,
+                kind=kind,
+                expires_at=expires_at,
+                created_at=datetime.now(UTC).replace(tzinfo=None),
+            )
+        )
+    # Sessions here run autoflush=False: flush so a second call in the same
+    # request sees the row (get-or-update above) instead of double-inserting.
+    db.flush()
+
+
 def write_audit(
     db: Session,
     *,
@@ -173,7 +247,21 @@ def write_audit(
     threadpool boundary. Non-impersonated requests never carry the key, so
     their rows are exactly what they were. Ids and outcome metadata only --
     never message content, never PII.
+
+    SEC-05 validation (fail-loud in code, mirrored by the DB CHECK):
+    unknown actions and forbidden detail keys raise ValueError instead of
+    persisting a row the trail cannot trust.
     """
+    if action not in AUDIT_ACTIONS:
+        raise ValueError(
+            f"unknown audit action {action!r}; extend AUDIT_ACTIONS + migration together"
+        )
+    clean_detail = detail or {}
+    if not isinstance(clean_detail, dict) or not all(isinstance(k, str) for k in clean_detail):
+        raise ValueError("audit detail must be a dict with string keys")
+    forbidden = _AUDIT_DETAIL_FORBIDDEN_KEYS.intersection(clean_detail)
+    if forbidden:
+        raise ValueError(f"audit detail carries forbidden key(s): {sorted(forbidden)}")
     db.add(
         AuditLog(
             actor_user_id=actor_user_id,

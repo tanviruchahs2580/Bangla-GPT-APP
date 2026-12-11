@@ -44,8 +44,13 @@ def prod(**overrides) -> Settings:
         "smtp_from": "noreply@example.test",
         "llm_provider": "gemini",
         "gemini_api_key": "k" * 32,
-        "nctb_corpus_dir": "/data/nctb",
+        "nctb_corpus_dir": "",
+        "allow_bundled_sample_corpus_in_production": True,
         "ai_monthly_budget_usd_per_user": 5.0,
+        # Tier-2 boot validators (2026-12-11): keep the untouched fixture
+        # green by satisfying SEC-01/SEC-07/F-09.
+        "llm_data_use_tier": "paid",
+        "password_min_length": 15,
     }
     base.update(overrides)
     return Settings(**base)

@@ -43,14 +43,13 @@ class FakeRedis:
         self.store: dict[str, int] = {}
         self.fail = fail
 
-    def incr(self, name: str) -> int:
+    def eval(self, script, numkeys, name, ttl):  # noqa: ANN001 - fake surface
         if self.fail:
             raise RuntimeError("boom")
         self.store[name] = self.store.get(name, 0) + 1
+        if self.store[name] == 1:
+            self.store[f"ttl:{name}"] = ttl
         return self.store[name]
-
-    def expire(self, name: str, ttl: int) -> None:
-        self.store[f"ttl:{name}"] = ttl
 
 
 def test_redis_limiter_fixed_window(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -82,11 +81,7 @@ def test_redis_fail_open_and_closed(monkeypatch: pytest.MonkeyPatch) -> None:
 
     class DeadClient:
         @staticmethod
-        def incr(name):
-            raise redis.exceptions.ConnectionError("down")
-
-        @staticmethod
-        def expire(name, ttl):
+        def eval(script, numkeys, *args):  # noqa: ANN001 - fake surface
             raise redis.exceptions.ConnectionError("down")
 
     monkeypatch.setattr(open_limiter, "_redis", DeadClient())

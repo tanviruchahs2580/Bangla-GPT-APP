@@ -43,7 +43,11 @@ class VectorIndex:
         top_k: int = 4,
         min_score: float = 0.0,
     ) -> list[Hit]:
-        qv = self.embedder.embed([query])[0]
+        # Audit F-06: asymmetric embedders (neural E5) train queries with a
+        # `query:` prefix distinct from passages; prefer embed_query when
+        # the embedder offers it, else the symmetric embed() lane.
+        embed_query = getattr(self.embedder, "embed_query", None)
+        qv = (embed_query or self.embedder.embed)([query])[0]
         hits: list[Hit] = []
         for chunk, vec in zip(self.chunks, self.vectors, strict=True):
             if not matches_metadata(

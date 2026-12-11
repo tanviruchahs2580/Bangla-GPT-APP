@@ -86,7 +86,7 @@ PASSWORD = "supersecret1"
 SECRET = "test-secret-0123456789abcdef0123456789"
 NOW = datetime.now(UTC).replace(tzinfo=None)
 
-ACTIONS = {"CASCADE", "SET NULL", "NO ACTION"}
+ACTIONS = {"CASCADE", "SET NULL", "NO ACTION", "RESTRICT"}
 
 #: policy map from the migration, loaded by path so the map used by a
 #: deployed migration and the one asserted here cannot drift.
@@ -94,7 +94,12 @@ _spec = importlib.util.spec_from_file_location("fk_policy_migration", MIGRATION)
 assert _spec is not None and _spec.loader is not None
 _migration = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_migration)
-FK_POLICY = _migration.FK_POLICY
+FK_POLICY = dict(_migration.FK_POLICY)
+# DB-09 (migration f0a1b2c3d4e5): the RAG activation pointer gained its FK
+# long after the c4d8 policy rebuild. The registry is extended here (the
+# applied c4d8 migration itself is never edited — DB-06's lesson), so the
+# head-schema assertions below compare against the full current policy.
+FK_POLICY["rag_active_generation"] = {("generation_id",): "RESTRICT"}
 
 #: tables the erasure seed below writes a row into. A table that references
 #: users/students/teachers/parents and is not listed here fails

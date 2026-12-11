@@ -57,7 +57,9 @@ class _RemoteSettings:
     """Formatter-stable stand-in for the Settings object build_embedder reads."""
 
     embedding_model = "test-model"
-    embedding_api_base = "http://embed.test"
+    # https: the factory refuses cleartext HTTP to public hosts (audit
+    # SEC-02/F-05); MockTransport tests never touch the network either way.
+    embedding_api_base = "https://embed.test"
     embedding_api_key = "k"
 
     def __init__(self, corpus_dir: str = "") -> None:
@@ -247,7 +249,7 @@ def test_build_embedder_installs_the_late_dim_check(tmp_path) -> None:
         (),
         {
             "embedding_model": "test-model",
-            "embedding_api_base": "http://embed.test",
+            "embedding_api_base": "https://embed.test",
             "embedding_api_key": "k",
             "nctb_corpus_dir": str(tmp_path),
         },

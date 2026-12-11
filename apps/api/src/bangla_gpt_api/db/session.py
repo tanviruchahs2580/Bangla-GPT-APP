@@ -118,13 +118,41 @@ def make_engine(settings: Settings) -> Engine:
         _apply_sqlite_pragmas(engine, url)
         return engine
     if url.startswith("postgresql"):
-        # Production Postgres: pre-ping + modest pool for 2-4 workers
+        # Production Postgres: pre-ping + modest pool for 2-4 workers.
+        # DB-16 (2026-12-11): 10+20 per process x web(-w2)+worker could
+        # approach PG's default max_connections=100 on its own; 5+10 keeps
+        # the full compose topology near 45. Raise with PgBouncer, not
+        # blindly here.
         kwargs["pool_pre_ping"] = True
-        kwargs["pool_size"] = 10
-        kwargs["max_overflow"] = 20
+        kwargs["pool_size"] = 5
+        kwargs["max_overflow"] = 10
         kwargs["pool_recycle"] = POSTGRES_POOL_RECYCLE_SECONDS
         kwargs["connect_args"] = _postgres_connect_args(settings)
+        engine = create_engine(url, **kwargs)
+        _apply_postgres_timezone(engine)
+        return engine
     return create_engine(url, **kwargs)
+
+
+def _apply_postgres_timezone(engine: Engine) -> None:
+    """Pin every pooled connection to UTC (DB-15).
+
+    All datetimes are naive-UTC by convention (dialects strip tz on
+    store), but server-default timestamps such as
+    `answer_log.created_at DEFAULT CURRENT_TIMESTAMP` are evaluated in the
+    SESSION timezone on Postgres — a non-UTC database timezone silently
+    ages rows differently per deployment. `SET TIME ZONE` per connection
+    (session scope) makes the server default speak the same UTC the ORM
+    writes everywhere else.
+    """
+
+    @event.listens_for(engine, "connect")
+    def _set_tz(dbapi_connection, _record) -> None:
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute("SET TIME ZONE 'UTC'")
+        finally:
+            cursor.close()
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
