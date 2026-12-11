@@ -94,3 +94,22 @@ groups:
             in the log line, never job content). The same period retries up to
             max_tries; a failure that persists across attempts needs the job's
             dependency checked (SMTP for parent_digest, DB volume for retention_sweep).
+
+      # OPS-03: backup loop heartbeat (scripts/backup_loop.py writes the
+      # node-exporter textfile gauges). >2x the daily interval = stale.
+      - alert: BackupStale
+        expr: time() - bgpt_backup_last_success_timestamp > 172800
+        labels:
+          severity: critical
+        annotations:
+          summary: "No successful backup in over 48 hours"
+          description: "Check bgpt-backup-live logs; the loop swallows failures by design, so this alert is the silence-breaker. Verify a restore from the newest snapshot."
+
+      - alert: BackupOffsiteFailing
+        expr: bgpt_backup_offsite_ok == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Offsite backup sync is failing"
+          description: "OFFSITE_SYNC_CMD is returning non-zero; backups exist only on this host until it succeeds. Check the backup loop log and the offsite target."

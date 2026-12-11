@@ -21,10 +21,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: GET /api/health through the production alias
+      - name: GET /api/ready through the production alias
+        # OPS-06: probe readiness (DB+index+cache), not the constant
+        # liveness payload — a DB-down production must page, not pass.
         run: |
           set -euo pipefail
-          url=https://bangla-gpt-app.vercel.app/api/health
+          url=https://bangla-gpt-app.vercel.app/api/ready
           body="$(mktemp)"
           code="$(curl -s -o "$body" -w "%{http_code}" --max-time 20 "$url" || true)"
           echo "$url -> $code"

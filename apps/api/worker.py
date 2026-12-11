@@ -85,6 +85,14 @@ def _start_worker_metrics_server(settings: Any) -> None:
 async def startup(ctx: dict[str, Any]) -> None:
     # Engines/sessions are built inside the worker, never at import time.
     settings = get_settings()
+    # OPS-07: the worker boots under the same production guards as the web
+    # process (a worker with a malformed PII key or weakened grounding must
+    # refuse to start, not silently run jobs). Deferred import + env gate:
+    # importing main must not build the web app inside the worker.
+    os.environ.setdefault("BGPT_SKIP_DEFAULT_APP", "1")
+    from bangla_gpt_api.main import enforce_production_safety
+
+    enforce_production_safety(settings)
     # One copy per path: the web process wires logging (redaction filter)
     # and Sentry in create_app; the worker process emits its own job events.
     configure_observability_with_sentry(settings)

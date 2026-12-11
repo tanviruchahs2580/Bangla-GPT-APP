@@ -176,6 +176,11 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    # SEC-11: the API needs no Linux capabilities (binds unprivileged 8000);
+    # drop them all and forbid privilege gain on exec.
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
     deploy:
       resources:
         limits:
@@ -199,7 +204,13 @@ services:
     image: redis:7-alpine@sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541
     profiles: [core]
     restart: unless-stopped
-    command: ["redis-server", "--save", "", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    # SEC-04: persistence + noeviction. This instance also holds the token
+    # revocation deny-list; evicting those keys resurrects logged-out
+    # tokens, so writes must fail loudly (OOM) rather than evict silently.
+    # The DB deny-list (revoked_tokens) is the durable backstop regardless.
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
     # Not exposed to the host on purpose.
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -209,7 +220,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 96m
+          memory: 320m
           cpus: "0.5"
 
   # S5.4: ARQ cron worker. Run INSTEAD of the in-process loops: set
@@ -243,11 +254,19 @@ services:
       # prometheus registry on this port for the monitoring profile's
       # bangla-gpt-worker scrape. 0 disables the endpoint entirely.
       WORKER_METRICS_PORT: ${WORKER_METRICS_PORT:-9101}
+      # OPS-07: the worker boots under production guards and emits the same
+      # observability as the API — forward the env surface it actually reads.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      PII_ENC_KEY: ${PII_ENC_KEY:-}
+      PII_ALLOW_PLAINTEXT: ${PII_ALLOW_PLAINTEXT:-false}
     volumes:
       - api_data:/data
     depends_on:
       redis:
         condition: service_healthy
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
     deploy:
       resources:
         limits:
@@ -462,3 +481,4 @@ volumes:
   caddy_data:
   caddy_config:
   backup_data:
+  redis_data:

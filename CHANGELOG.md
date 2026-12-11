@@ -57,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- fix(api): enterprise audit remediation - session hardening, schema hardening, durable revocation
 - fix(android): read the web version from the correct package.json path
 - fix(ci): add CodeQL workflow_dispatch for bot-merged release gating
 - fix(ci): retry Trivy only on the vulnerability-DB bootstrap failure
@@ -81,6 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Maintenance
 
+- chore(eval): regenerate baseline_v3 with identity binding
 - chore(android): restore LF endings and the trailing newline in build.gradle
 - chore(docs): refresh generated native review sheet
 - chore(release): regenerate the OpenAPI fixture for 0.15.0; notice the generated maskable icons

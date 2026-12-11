@@ -155,8 +155,13 @@ without SMTP it logs `skipped=smtp_not_configured` instead of failing.
 
 ## 3. Database migrations
 
-Alembic is authoritative for any file/persistent DB (`create_all` only serves
-in-memory test DBs; multi-worker boots tolerate concurrent create races).
+Alembic is authoritative for any file/persistent DB. Since the 2026-12-11
+DB-01 fix the app never runs bare `create_all` over a populated persistent
+production database (it would create head-shaped tables while
+`alembic_version` lags and wedge the chain); an EMPTY persistent production
+DB is bootstrapped at head with the version stamped, non-production and
+in-memory DBs keep the `create_all` convenience, and the image CMD runs
+`alembic upgrade head` once before gunicorn.
 
 ```bash
 cd apps/api
@@ -337,13 +342,14 @@ The release workflow's job summary carries this contract verbatim so a
 skipped job can never be read as missing deployment evidence.
 
 Facts, read from the running host on 2026-11-10 (`docker ps`, `docker inspect
-api-live`; no secret values inspected):
+api-live`; no secret values inspected), refreshed 2026-12-11 by the backend
+enterprise audit (OPS-01/OPS-05):
 
 | Item | Value |
 |---|---|
-| Live API container | `api-live` — image `bangla-gpt-api:0.9.3-5c29d46` (commit `5c29d46`), healthy, published on `0.0.0.0:8000->8000/tcp` |
+| Live API container | `api-live` — image `bangla-gpt-api:0.14.0-5a1071e`, healthy, published on `0.0.0.0:8000`, `WEB_CONCURRENCY=1`, `ENV=production` (was `0.9.3-5c29d46` on 2026-11-10) |
 | `DATABASE_URL` | `sqlite:////data/app.db` — **SQLite**, not Postgres |
-| Kept rollback container | `api-live-preauditv2` (the previous release, image `bangla-gpt-api:audit-final`), stopped, retained on the host |
+| Kept rollback container | `api-live-pre-0130` (immediate predecessor at the 2026-12-11 audit; several older `api-live-pre-*` containers are also retained). **Substitute the CURRENT predecessor name from `docker ps` before using the swap commands below** — the previous table named `api-live-preauditv2`, which is no longer the immediate predecessor |
 | State volumes | `api-live-data` (the SQLite file) and `bgpt-live-backups` (snapshots, §4) |
 | Web | `web-preview` (static build, port 8081) behind the Cloudflare tunnel `api-tunnel` |
 
@@ -352,7 +358,7 @@ one.
 
 ```bash
 docker rm -f api-live
-docker rename api-live-preauditv2 api-live
+docker rename <CURRENT-PREDECESSOR> api-live   # e.g. api-live-pre-0130 at 2026-12-11; confirm with `docker ps`
 docker start api-live
 
 # verify the swap (the same two probes the deploy receipt used):
@@ -380,6 +386,46 @@ curl -fsS https://bangla-gpt-app.vercel.app/api/health   # 200 {"status":"ok"}
 - **Do not** run the compose commands in §7.2 on this host: no compose project
   runs the live API, and `API_TAG=local` / `WEB_TAG=local` cannot be pulled
   from a registry.
+- **Rehearsal (OPS-05, added 2026-12-11):** the rollback direction above has
+  still never been exercised. Rehearse it in a maintenance window: rename the
+  CURRENT predecessor back, probe `/ready` + a login-path request, record the
+  date and probe outputs in this section, then restore the live container.
+  Until that entry exists, treat rollback as documented-but-unproven.
+
+### 7.1a Real-corpus retrieval gate provisioning (OPS-04/F-01)
+
+The eval gate measures the 78-chunk bundled SAMPLE corpus; the served NCTB
+corpus (847/1598 chunks) has no hosted-CI regression gate because the corpus
+is copyrighted and gitignored. To close this (operator action, once):
+
+1. Upload `data/nctb/` (or a derived restricted artifact) to private object
+   storage with a short-lived signed URL mechanism.
+2. Set the GitHub Actions **variable** `CORPUS_ARTIFACT_URL` (never commit the
+   URL or corpus content).
+3. Dispatch `retrieval-eval.yml` with `require_corpus=true`; schedule it
+   (nightly cron already exists) and make it a required check for releases.
+
+Sample substitution into the real-corpus job is forbidden by the workflow
+itself. Until step 2 exists, retrieval-eval runs honestly report
+"DID NOT RUN" — treat any green check from it as no evidence.
+
+### 7.1b Production environment approval (OPS-09)
+
+The `production` GitHub Environment currently has **no approval gate**
+(verified 2026-12-11: no protection rules, no reviewers). It is dormant
+because `DEPLOY_ENABLED` is unset. Before ever setting `DEPLOY_ENABLED`,
+add required reviewers (tags-only deployment branch policy) — e.g. via
+Settings → Environments → production → Required reviewers, or:
+
+```bash
+gh api -X PUT repos/{owner}/{repo}/environments/production \
+  -f 'protection_rules[][type]=required_reviewers' \
+  -f 'protection_rules[][reviewers][][type]=User' \
+  -f 'protection_rules[][reviewers][][id]=<reviewer-user-id>'
+```
+
+Verify with `gh api repos/{owner}/{repo}/environments/production` showing
+the rule, then a test tag run must pause for approval.
 
 ### 7.2 Compose deployment (only when the API is deployed with `docker compose`)
 

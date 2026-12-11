@@ -19,7 +19,7 @@ manifest**; the two apps are independent.
 |---|---|---|
 | API | `apps/api` | Python **FastAPI** ≥ 0.115, SQLAlchemy 2 **sync**, Alembic, pyjwt, argon2-cffi, arq + redis |
 | Web | `apps/web` | React 18, Vite 5, react-router-dom 7, TanStack React Query 5, **plain CSS** (no Tailwind), Capacitor 7 |
-| Corpus | `data/nctb/` | 9 NCTB PDFs → 852 chunks (content gitignored, provenance committed) |
+| Corpus | `data/nctb/` | 9 NCTB PDFs → 847 source chunks / 1598 index chunks (content gitignored, provenance committed; recounted 2026-12-11) |
 | Eval | `apps/api/eval/` | Golden sets v2/v3, redteam set, regression baselines |
 
 ## 2. Runtime — pin it, do not inherit it
@@ -125,7 +125,7 @@ context. Do not introduce a CSS framework or a second state library. TypeScript 
   budget, or add a fallback that fabricates content in order to turn a refusal into an answer.
 - **Vector-only candidates must share Bangla bigrams with the query.** Cosine similarity on the local
   hashing embedder is never standalone evidence — collisions are real.
-- **Prompt identity is recorded on every answer.** `PROMPT_VERSION = "tutor-prompt-v1"` and
+- **Prompt identity is recorded on every answer.** `PROMPT_VERSION = "tutor-prompt-v2"` and
   `PROMPT_SHA256`. A prompt change **must** bump both.
 - **Retrieved evidence, the user question, and attached images are untrusted data**, injected inside
   `<evidence>` / `<attached_image>` delimiters with escaping (`sanitize_evidence`). Keep the
@@ -171,24 +171,26 @@ that are not in the stored rubric, and never adjust scoring to make a particular
 
 ## 10. Database
 
-Alembic migrations in `apps/api/alembic/versions/` — **39 files counted on
-2026-11-18** (`ls apps/api/alembic/versions/*.py | wc -l`; single head
-`c7d9e1f3a5b7`). The previous claim here said 36 too, but the tree held 35 for most of that day: this number
-moves with every migration, so re-count it rather than quoting it. Engine
+Alembic migrations in `apps/api/alembic/versions/` — **40 files counted on
+2026-12-11** (`ls apps/api/alembic/versions/*.py | wc -l`; head
+`f0a1b2c3d4e5`). This number moves with every migration, so re-count it
+rather than quoting it. Engine
 selected by URL scheme in
 `db/session.py`: SQLite locally (`sqlite:///./bangla_gpt.db`), PostgreSQL in production (psycopg3, now with a
 settings-driven `statement_timeout` per pooled connection). The app
 is **SQLAlchemy 2 sync**, not async — do not introduce async sessions.
 
-`db/models.py` holds **44 tables** (`grep -c '__tablename__'
-apps/api/src/bangla_gpt_api/db/models.py`; the claims of 46 and of a
-"41-table schema" elsewhere in this file were both wrong — CI-FIX-007). Read
+`db/models.py` holds **45 tables** (`grep -c '__tablename__'
+apps/api/src/bangla_gpt_api/db/models.py`; recounted 2026-12-11 —
+`revoked_tokens` arrived with migration `f0a1b2c3d4e5`). Read
 the invariant comments. The users role `CHECK` is real now
 (`a3c5e7f9b1d3` created it; an earlier claim here that it was
 comment-only was stale — the migration-chain audit on 2026-11-12 found
-`ck_users_role` in the ORM and both migrations). Remaining comment-only
-invariants are vocabulary tables (quiz status, content sources, audit
-action) — flagged for a future schema-hardening migration. Never edit an
+`ck_users_role` in the ORM and both migrations). The 2026-12-11 hardening
+migration (`f0a1b2c3d4e5`) closed the inventoried vocabulary/bounds gaps
+(quiz status, content sources, audit action, class levels, mastery bounds,
+RAG state/singleton) in ORM + migration together — keep that pairing for
+every new invariant. Never edit an
 applied migration — add a new one, per `~/.zcode/skills/safe-db-migration`.
 
 ## 11. Generated and serialized artifacts — one writer each
@@ -215,7 +217,7 @@ part of the command where the API tools need it).
 
 ```bash
 # API
-cd apps/api && python -m pytest -q            # 265 test files on 2026-11-18 (`find tests -name 'test_*.py' | wc -l`); pytest-randomly runs by default; pyproject pins asyncio_default_fixture_loop_scope after the pytest bump broke CI
+cd apps/api && python -m pytest -q            # 267 test files on 2026-12-11 (`find tests -name 'test_*.py' | wc -l`); pytest-randomly runs by default; pyproject pins asyncio_default_fixture_loop_scope after the pytest bump broke CI
 cd apps/api && ruff check . && ruff format --check .
 cd apps/api && mypy src                      # CI-FIX-007: bare `mypy` does not run at all ("Missing target module, package, files, or command"); CI and pre-commit both use `mypy src`
 lint-imports                                 # the five import-linter contracts (repo-root config)
@@ -299,9 +301,8 @@ version, or the audit-log policy; editing pinned helpline numbers.
 - **`*.db` files are everywhere in the working tree.** 216 of them (measured
   2026-11-10: `find . -name '*.db' -not -path './.git/*' -not -path
   './node_modules/*' | wc -l`), of which 130 sit under `.audit/`,
-  `.qa-work/` and `.audit-work/`; some carry the full 44-table schema
-  (`db/models.py`; the old "41-table" and "~14 files" claims here were both
-  wrong, CI-FIX-007). Row contents were never enumerated — treat any retained
+  `.qa-work/` and `.audit-work/`; some carry the full 45-table schema
+  (`db/models.py`). Row contents were never enumerated — treat any retained
   one as a PII artifact. They are now ignored by `.gitignore` (CI-FIX-008),
   not only by each clone's `.git/info/exclude`, and excluded from the Docker
   build context (CI-FIX-005).

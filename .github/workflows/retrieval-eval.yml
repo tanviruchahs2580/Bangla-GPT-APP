@@ -77,7 +77,7 @@ jobs:
 
       - name: Install package (hash-verified constraints)
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --upgrade "pip==26.3.1" # OPS-08 version pin (2026-12-11)
           python -m pip install --require-hashes -r constraints.txt
           python -m pip install --no-deps -e ".[dev]"
 
