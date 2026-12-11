@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - fix(api): register PG timezone listener tolerantly and pin DB-16 pool
 - fix(ci): boot-time alembic path, error-code parity, visual baselines and review sheet
 - fix(api): tolerance and pins after upstream rebase - PG listener, pool, version parity
+- fix(test): PG erasure fixture drops raw vector table; export branch coverage
 - fix(android): read the web version from the correct package.json path
 - fix(ci): add CodeQL workflow_dispatch for bot-merged release gating
 - fix(ci): retry Trivy only on the vulnerability-DB bootstrap failure

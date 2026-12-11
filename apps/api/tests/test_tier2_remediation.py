@@ -837,10 +837,45 @@ def test_export_student_received_assignments_and_short_tests(tmp_path) -> None:
     )
     db.commit()
 
+    # received-only short test (owned by the teacher): append arc
+    received_test = ShortTest(
+        teacher_id=teacher.id,
+        classroom_id=classroom.id,
+        subject="বিজ্ঞান",
+        chapter="পদার্থ",
+    )
+    db.add(received_test)
+    db.commit()
+
     export = build_data_export(db, learner)
     # received-only + owned-and-received (deduped, listed once)
     assert {a["id"] for a in export.assignments} == {assignment.id, own_assignment.id}
-    assert [t["id"] for t in export.short_tests] == [test_row.id]
+    assert {t["id"] for t in export.short_tests} == {test_row.id, received_test.id}
+    db.close()
+
+
+def test_export_parent_and_profileless_arcs(tmp_path) -> None:
+    """gdpr branch coverage: parent links loop + profile-less user (97.76% floor)."""
+    from bangla_gpt_api.db.models import Parent, ParentStudentLink, Student, User
+    from bangla_gpt_api.services.gdpr import build_data_export
+
+    db = _orm_db(tmp_path)
+    parent_user = User(email="pp2@example.com", password_hash="x", role="parent")
+    student_user = User(email="ss2@example.com", password_hash="x", role="student")
+    bare_user = User(email="bare@example.com", password_hash="x", role="admin")
+    db.add_all([parent_user, student_user, bare_user])
+    db.flush()
+    parent = Parent(name="Ma", user_id=parent_user.id)
+    student = Student(name="Kid", class_level=9, user_id=student_user.id)
+    db.add_all([parent, student])
+    db.flush()
+    db.add(ParentStudentLink(parent_id=parent.id, student_id=student.id))
+    db.commit()
+
+    parent_export = build_data_export(db, parent_user)
+    assert parent_export.parent_links == [{"direction": "links", "student_id": student.id}]
+    bare_export = build_data_export(db, bare_user)
+    assert bare_export.profile == {"type": None}
     db.close()
 
 

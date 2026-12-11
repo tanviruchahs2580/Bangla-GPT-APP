@@ -737,16 +737,16 @@ translation that changes the meaning of the English original.
 | 713 | apps/web/src/i18n.ts:860 | errDirectLinkDisabled | সরাসরি লিংক বন্ধ আছে — শিক্ষার্থীর ইনভাইট কোড ব্যবহার করুন। | |
 | 714 | apps/web/src/i18n.ts:862 | errSessionExpired | সেশনের সময় শেষ — আবার লগইন করুন। | |
 | 715 | apps/web/src/i18n.ts:863 | errFreshAuthRequired | নিরাপত্তার জন্য আবার লগইন করে ডেটা ডাউনলোড করুন। | |
-| 716 | apps/web/src/i18n.ts:865 | mfaTitle | দুই ধাপের যাচাই | |
-| 717 | apps/web/src/i18n.ts:866 | mfaHint | অথেনটিকেটর অ্যাপের ৬ সংখ্যার কোডটি দিন। | |
-| 718 | apps/web/src/i18n.ts:867 | mfaCode | ৬ সংখ্যার কোড | |
-| 719 | apps/web/src/i18n.ts:868 | mfaSubmit | যাচাই করে ঢুকুন | |
-| 720 | apps/web/src/i18n.ts:869 | saSimple | সহজ ব্যাখ্যা | |
-| 721 | apps/web/src/i18n.ts:870 | saExample | উদাহরণ | |
-| 722 | apps/web/src/i18n.ts:871 | saPoints | মূল বিষয় | |
-| 723 | apps/web/src/i18n.ts:872 | saCheck | তুমি বুঝেছ? | |
-| 724 | apps/web/src/i18n.ts:873 | statTotal | মোট | |
-| 725 | apps/web/src/i18n.ts:874 | statQuizzes | কুইজ | |
+| 716 | apps/web/src/i18n.ts:864 | mfaTitle | দুই ধাপের যাচাই | |
+| 717 | apps/web/src/i18n.ts:865 | mfaHint | অথেনটিকেটর অ্যাপের ৬ সংখ্যার কোডটি দিন। | |
+| 718 | apps/web/src/i18n.ts:866 | mfaCode | ৬ সংখ্যার কোড | |
+| 719 | apps/web/src/i18n.ts:867 | mfaSubmit | যাচাই করে ঢুকুন | |
+| 720 | apps/web/src/i18n.ts:868 | saSimple | সহজ ব্যাখ্যা | |
+| 721 | apps/web/src/i18n.ts:869 | saExample | উদাহরণ | |
+| 722 | apps/web/src/i18n.ts:870 | saPoints | মূল বিষয় | |
+| 723 | apps/web/src/i18n.ts:871 | saCheck | তুমি বুঝেছ? | |
+| 724 | apps/web/src/i18n.ts:872 | statTotal | মোট | |
+| 725 | apps/web/src/i18n.ts:873 | statQuizzes | কুইজ | |
 | 726 | apps/web/src/AppShell.tsx:224 | (literal) | ডার্ক মোড | |
 | 727 | apps/web/src/components/NotificationBell.tsx:46 | (literal) | এখন কোনো নোটিফিকেশন নেই | |
 | 728 | apps/web/src/components/SearchBox.tsx:26 | (literal) | কোনো ফলাফল নেই | |

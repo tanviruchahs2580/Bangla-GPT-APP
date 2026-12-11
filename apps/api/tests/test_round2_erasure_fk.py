@@ -72,6 +72,11 @@ def fk_enforced(tmp_path):
             force_admin_password_change=False,
         )
         engine = make_engine(settings)
+        # DB-09 (2026-12-11): rag_vector_chunks is raw-DDL (no ORM class) with
+        # an FK to rag_index_generations on PG — drop_all cannot see the
+        # dependency and fails; remove it first (parity DB is shared).
+        with engine.begin() as conn:
+            conn.exec_driver_sql("DROP TABLE IF EXISTS rag_vector_chunks CASCADE")
         Base.metadata.drop_all(engine)
         Base.metadata.create_all(engine)
         yield TestClient(create_app(settings)), make_session_factory(engine)
