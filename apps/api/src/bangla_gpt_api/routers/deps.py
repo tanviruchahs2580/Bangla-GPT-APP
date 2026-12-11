@@ -222,6 +222,41 @@ def _force_change_allowed(request: Request) -> bool:
 _DEFAULT_SCHOOL_CODE = "BGPT-DEFAULT"
 
 
+def _session_ended(payload: dict) -> HTTPException:
+    if payload.get("imp"):
+        return _unauthorized("Impersonation session has ended", code="session_ended")
+    return _unauthorized("Session ended; please log in again", code="session_ended")
+
+
+def _check_token_not_revoked(ctx: AppContext, db: Session, payload: dict) -> None:
+    """Cache deny-list (strict) + durable DB deny-list (SEC-04)."""
+    jti = payload.get("jti")
+    if not isinstance(jti, str):
+        return
+    try:
+        if payload.get("imp"):
+            revoked = ctx.cache.get_json_strict(f"imp_revoke:{jti}")
+        else:
+            revoked = ctx.cache.get_json_strict(f"revoke:{jti}")
+    except CacheUnavailable as exc:
+        raise revocation_store_unavailable() from exc
+    if revoked is True:
+        raise _session_ended(payload)
+    # The cache entry can be evicted or lost on restart; the DB row cannot.
+    row = db.get(RevokedToken, jti)
+    if row is not None and row.expires_at > datetime.now(UTC).replace(tzinfo=None):
+        raise _session_ended(payload)
+
+
+def _check_absolute_session_cap(payload: dict, settings: Settings) -> None:
+    """SEC-09 absolute lifetime anchored at `auth_time` (see get_current_user)."""
+    auth_time = payload.get("auth_time")
+    if isinstance(auth_time, int) and auth_time > 0:
+        cap_seconds = max(1, int(settings.session_absolute_hours)) * 3600
+        if int(time.time()) - auth_time > cap_seconds:
+            raise _unauthorized("Session expired; please log in again", code="session_expired")
+
+
 def get_current_user(
     request: Request,
     credentials: BearerCredentials,
@@ -247,27 +282,7 @@ def get_current_user(
     # session must not pass — and in production Redis is already a hard
     # dependency (the rate limiter fails closed on the same outage), so
     # this adds no new failure mode. Every other cache read stays soft.
-    jti = payload.get("jti")
-    if isinstance(jti, str):
-        try:
-            if payload.get("imp"):
-                revoked = ctx.cache.get_json_strict(f"imp_revoke:{jti}")
-            else:
-                revoked = ctx.cache.get_json_strict(f"revoke:{jti}")
-        except CacheUnavailable as exc:
-            raise revocation_store_unavailable() from exc
-        if revoked is True:
-            if payload.get("imp"):
-                raise _unauthorized("Impersonation session has ended", code="session_ended")
-            raise _unauthorized("Session ended; please log in again", code="session_ended")
-        # SEC-04: durable deny-list. The cache entry above can be evicted
-        # or lost on restart; the DB row cannot. Refuse any unexpired jti
-        # parked there, whatever the cache currently holds.
-        row = db.get(RevokedToken, jti)
-        if row is not None and row.expires_at > datetime.now(UTC).replace(tzinfo=None):
-            if payload.get("imp"):
-                raise _unauthorized("Impersonation session has ended", code="session_ended")
-            raise _unauthorized("Session ended; please log in again", code="session_ended")
+    _check_token_not_revoked(ctx, db, payload)
     # AUTH-001: MFA step-up tokens (mfa:true, token_type "mfa") are accepted
     # ONLY by POST /auth/mfa/challenge — never as API credentials.
     if payload.get("mfa") is True:
@@ -279,11 +294,7 @@ def get_current_user(
     # stolen token cannot be renewed indefinitely. Legacy tokens without
     # `auth_time` are exempt here — they still expire within one TTL
     # window and gain the anchor at their first renewal.
-    auth_time = payload.get("auth_time")
-    if isinstance(auth_time, int) and auth_time > 0:
-        cap_seconds = max(1, int(ctx.settings.session_absolute_hours)) * 3600
-        if int(time.time()) - auth_time > cap_seconds:
-            raise _unauthorized("Session expired; please log in again", code="session_expired")
+    _check_absolute_session_cap(payload, ctx.settings)
     # SEC-002: a privileged audit row written inside a support session is
     # attributed to the IMPERSONATED account (that is whose data moved), so
     # the row must carry the fact that an admin was driving. The marker

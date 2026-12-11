@@ -442,6 +442,65 @@ def _user_activity_tables(db: Session, user: User) -> dict[str, list[dict]]:
     }
 
 
+def _extend_student_assignments(db: Session, student: Student, assignments: list[dict]) -> None:
+    """DB-08: append assignments addressed to this student (deduped by id)."""
+    received_ids = {
+        r.assignment_id
+        for r in db.execute(
+            select(AssignmentRecipient).where(AssignmentRecipient.student_id == student.id)
+        ).scalars()
+    }
+    if not received_ids:
+        return
+    known = {row["id"] for row in assignments}
+    for row in db.execute(
+        select(Assignment).where(Assignment.id.in_(received_ids)).order_by(Assignment.id)
+    ).scalars():
+        if row.id not in known:
+            assignments.append(
+                {
+                    "id": row.id,
+                    "subject": row.subject,
+                    "chapter": row.chapter,
+                    "num_questions": row.num_questions,
+                    "due_at": _iso(row.due_at),
+                    "attempts": row.attempts,
+                    "created_at": _iso(row.created_at),
+                }
+            )
+
+
+def _extend_student_short_tests(db: Session, student: Student, short_tests: list[dict]) -> None:
+    """DB-08: append short tests for classrooms this student is enrolled in."""
+    enrolled_classroom_ids = [
+        r.classroom_id
+        for r in db.execute(
+            select(ClassStudent).where(ClassStudent.student_id == student.id)
+        ).scalars()
+    ]
+    if not enrolled_classroom_ids:
+        return
+    known_tests = {row["id"] for row in short_tests}
+    for test_row in db.execute(
+        select(ShortTest)
+        .where(ShortTest.classroom_id.in_(enrolled_classroom_ids))
+        .order_by(ShortTest.id)
+    ).scalars():
+        if test_row.id not in known_tests:
+            short_tests.append(
+                {
+                    "id": test_row.id,
+                    "classroom_id": test_row.classroom_id,
+                    "subject": test_row.subject,
+                    "chapter": test_row.chapter,
+                    "num_questions": test_row.num_questions,
+                    "duration_min": test_row.duration_min,
+                    "attempts": test_row.attempts,
+                    "created_at": _iso(test_row.created_at),
+                }
+            )
+
+
 def _profile_content_tables(
     db: Session, user: User, student: Student | None
 ) -> dict[str, list[dict]]:
@@ -535,57 +594,11 @@ def _profile_content_tables(
     ]
     # DB-08: a student subject also receives the assignments/short-tests
     # addressed to them — those rows are held about the child, not only
-    # about the teacher who authored them.
+    # about the teacher who authored them. (Helpers keep this function's
+    # complexity under the guardrails ratchet.)
     if student is not None:
-        received_ids = {
-            r.assignment_id
-            for r in db.execute(
-                select(AssignmentRecipient).where(AssignmentRecipient.student_id == student.id)
-            ).scalars()
-        }
-        if received_ids:
-            known = {row["id"] for row in assignments}
-            for row in db.execute(
-                select(Assignment).where(Assignment.id.in_(received_ids)).order_by(Assignment.id)
-            ).scalars():
-                if row.id not in known:
-                    assignments.append(
-                        {
-                            "id": row.id,
-                            "subject": row.subject,
-                            "chapter": row.chapter,
-                            "num_questions": row.num_questions,
-                            "due_at": _iso(row.due_at),
-                            "attempts": row.attempts,
-                            "created_at": _iso(row.created_at),
-                        }
-                    )
-        enrolled_classroom_ids = [
-            r.classroom_id
-            for r in db.execute(
-                select(ClassStudent).where(ClassStudent.student_id == student.id)
-            ).scalars()
-        ]
-        if enrolled_classroom_ids:
-            known_tests = {row["id"] for row in short_tests}
-            for test_row in db.execute(
-                select(ShortTest)
-                .where(ShortTest.classroom_id.in_(enrolled_classroom_ids))
-                .order_by(ShortTest.id)
-            ).scalars():
-                if test_row.id not in known_tests:
-                    short_tests.append(
-                        {
-                            "id": test_row.id,
-                            "classroom_id": test_row.classroom_id,
-                            "subject": test_row.subject,
-                            "chapter": test_row.chapter,
-                            "num_questions": test_row.num_questions,
-                            "duration_min": test_row.duration_min,
-                            "attempts": test_row.attempts,
-                            "created_at": _iso(test_row.created_at),
-                        }
-                    )
+        _extend_student_assignments(db, student, assignments)
+        _extend_student_short_tests(db, student, short_tests)
     plan_filters = [SupportPlan.teacher_id == user.id]
     if student is not None:
         plan_filters.append(SupportPlan.student_id == student.id)

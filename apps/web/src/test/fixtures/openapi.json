@@ -2855,6 +2855,20 @@
         "title": "MfaDisableIn",
         "type": "object"
       },
+      "MfaDisableOut": {
+        "description": "BE-06: typed body for POST /auth/mfa/disable (was bare dict).",
+        "properties": {
+          "disabled": {
+            "title": "Disabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "disabled"
+        ],
+        "title": "MfaDisableOut",
+        "type": "object"
+      },
       "MfaEnrollOut": {
         "description": "Fresh (unstored) secret + authenticator URI. Nothing is enabled yet.",
         "properties": {
@@ -2901,6 +2915,20 @@
           "password"
         ],
         "title": "MfaVerifyIn",
+        "type": "object"
+      },
+      "MfaVerifyOut": {
+        "description": "BE-06: typed body for POST /auth/mfa/verify (was bare dict).",
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "MfaVerifyOut",
         "type": "object"
       },
       "NoteSourceRef-Input": {
@@ -3228,6 +3256,100 @@
           "suggestion_code"
         ],
         "title": "ParentReportOut",
+        "type": "object"
+      },
+      "PurgeReportOut": {
+        "description": "BE-06: retention-sweep report (services.retention.run_retention_sweep).\n\nField set mirrors retention_report exactly; a new swept table adds a\nfield there and here together.",
+        "properties": {
+          "ai_jobs_deleted": {
+            "title": "Ai Jobs Deleted",
+            "type": "integer"
+          },
+          "ai_usage_deleted": {
+            "title": "Ai Usage Deleted",
+            "type": "integer"
+          },
+          "analytics_events_deleted": {
+            "title": "Analytics Events Deleted",
+            "type": "integer"
+          },
+          "answer_log_deleted": {
+            "title": "Answer Log Deleted",
+            "type": "integer"
+          },
+          "chat_messages_deleted": {
+            "title": "Chat Messages Deleted",
+            "type": "integer"
+          },
+          "conversations_deleted": {
+            "title": "Conversations Deleted",
+            "type": "integer"
+          },
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "email_verifications_deleted": {
+            "title": "Email Verifications Deleted",
+            "type": "integer"
+          },
+          "password_resets_deleted": {
+            "title": "Password Resets Deleted",
+            "type": "integer"
+          },
+          "quiz_attempts_deleted": {
+            "title": "Quiz Attempts Deleted",
+            "type": "integer"
+          },
+          "revoked_tokens_deleted": {
+            "title": "Revoked Tokens Deleted",
+            "type": "integer"
+          },
+          "school_invites_deleted": {
+            "title": "School Invites Deleted",
+            "type": "integer"
+          },
+          "student_invites_deleted": {
+            "title": "Student Invites Deleted",
+            "type": "integer"
+          },
+          "unused_invites_deleted": {
+            "title": "Unused Invites Deleted",
+            "type": "integer"
+          },
+          "used_invites_deleted": {
+            "title": "Used Invites Deleted",
+            "type": "integer"
+          },
+          "used_school_invites_deleted": {
+            "title": "Used School Invites Deleted",
+            "type": "integer"
+          },
+          "used_student_invites_deleted": {
+            "title": "Used Student Invites Deleted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dry_run",
+          "conversations_deleted",
+          "chat_messages_deleted",
+          "password_resets_deleted",
+          "email_verifications_deleted",
+          "used_invites_deleted",
+          "student_invites_deleted",
+          "school_invites_deleted",
+          "unused_invites_deleted",
+          "analytics_events_deleted",
+          "answer_log_deleted",
+          "ai_usage_deleted",
+          "ai_jobs_deleted",
+          "quiz_attempts_deleted",
+          "used_student_invites_deleted",
+          "used_school_invites_deleted",
+          "revoked_tokens_deleted"
+        ],
+        "title": "PurgeReportOut",
         "type": "object"
       },
       "QPDraftIn": {
@@ -5833,6 +5955,41 @@
         "title": "SupportPlanOut",
         "type": "object"
       },
+      "SystemInfoOut": {
+        "description": "BE-06: typed body for GET /admin/system/info (was bare dict).",
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "corpus": {
+            "additionalProperties": true,
+            "title": "Corpus",
+            "type": "object"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "app",
+          "version",
+          "env",
+          "corpus"
+        ],
+        "title": "SystemInfoOut",
+        "type": "object"
+      },
       "TeacherContentOut": {
         "properties": {
           "chapter": {
@@ -6524,7 +6681,7 @@
   "info": {
     "description": "Tutoring answers carry a `confidence` value. It is a heuristic retrieval signal (evidence breadth and source score), never a calibrated probability of a correct answer.",
     "title": "Bangla GPT API",
-    "version": "0.15.0"
+    "version": "0.14.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -7143,9 +7300,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Admin Purge Expired Admin Maintenance Purge Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/PurgeReportOut"
                 }
               }
             },
@@ -7925,9 +8080,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response System Info Admin System Info Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/SystemInfoOut"
                 }
               }
             },
@@ -9073,9 +9226,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Mfa Disable Auth Mfa Disable Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/MfaDisableOut"
                 }
               }
             },
@@ -9237,9 +9388,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Mfa Verify Auth Mfa Verify Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/MfaVerifyOut"
                 }
               }
             },
@@ -19229,7 +19378,7 @@
     },
     "/users/me": {
       "delete": {
-        "description": "GDPR-style self-service account deletion.\n\nRemoves the account and every row owned by it: student/teacher/parent\nprofile and ALL FK-children (Postgres enforces referential integrity --\nSQLite silently does not, so every child table must be cleaned here or\nthe delete aborts mid-transaction on the production engine). The last\nremaining admin cannot delete their own account (409).\n\nF-142: erasure is irreversible, so the CURRENT PASSWORD must be\nre-supplied in the body — a bearer token alone (possibly a stolen\n60-minute one) used to be enough to destroy the account permanently.\nA missing body or wrong password is a coded 401, the same contract as\n/auth/mfa/disable; a body-stripping intermediary therefore fails SAFE\n(no deletion), never open.\n\nRefused from an impersonated session: a support session is 15 minutes\nand read-shaped, the erasure is forever, and the erased student cannot\nbe restored to check what the admin saw.\n\nThe erasure is the most destructive action in the product, so it leaves\nan audit row (actor + target) *before* the account rows go. AuditLog\nsurvives by design — its pointers to the erased account are anonymised\ninside erase_account_everything — which is what makes a DSR review or an\nincident post-mortem possible at all.",
+        "description": "GDPR-style self-service account deletion.\n\nRemoves the account and every row owned by it: student/teacher/parent\nprofile and ALL FK-children (application connections enforce FKs on\nboth engines — db/session.py pragmas — so every child table is cleaned\nhere, with DB CASCADE as backstop). The last remaining admin cannot\ndelete their own account (409).\n\nF-142: erasure is irreversible, so the CURRENT PASSWORD must be\nre-supplied in the body — a bearer token alone (possibly a stolen\n60-minute one) used to be enough to destroy the account permanently.\nA missing body or wrong password is a coded 401, the same contract as\n/auth/mfa/disable; a body-stripping intermediary therefore fails SAFE\n(no deletion), never open.\n\nRefused from an impersonated session: a support session is 15 minutes\nand read-shaped, the erasure is forever, and the erased student cannot\nbe restored to check what the admin saw.\n\nThe erasure is the most destructive action in the product, so it leaves\nan audit row (actor + target) *before* the account rows go. AuditLog\nsurvives by design — its pointers to the erased account are anonymised\ninside erase_account_everything — which is what makes a DSR review or an\nincident post-mortem possible at all.",
         "operationId": "delete_me_users_me_delete",
         "requestBody": {
           "content": {
@@ -19390,7 +19539,7 @@
     },
     "/users/me/export": {
       "get": {
-        "description": "Self-service data portability: everything stored about this account.",
+        "description": "Self-service data portability: everything stored about this account.\n\nSEC-03: the export carries the complete record (conversations, answer\nlog, consent IP), so a bare bearer token is not enough — the password\nauthentication behind this session (`auth_time` claim, set by\n`get_current_user`) must be fresh, mirroring erasure's password\nrequirement. Stale or legacy (claim-less) sessions re-login first.",
         "operationId": "export_me_users_me_export_get",
         "responses": {
           "200": {
