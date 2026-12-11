@@ -80,7 +80,7 @@ def _craft_token(client: TestClient, user_id: int, **claims) -> str:
         "jti": f"tier2-{now}-{len(claims)}-{abs(hash(tuple(sorted(claims.items())))) % 10**8}",
     }
     payload.update(claims)
-    return pyjwt.encode(payload, SECRET, algorithm="HS256")
+    return pyjwt.encode(payload, settings.jwt_secret, algorithm="HS256")
 
 
 # ---------- SEC-09: auth_time + absolute cap ----------

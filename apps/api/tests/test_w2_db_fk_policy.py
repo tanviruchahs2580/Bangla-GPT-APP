@@ -586,7 +586,9 @@ def test_policy_cycle_on_postgres() -> None:
                     ).scalar_one()
                 )
 
-        assert non_default_policies() == 50  # 52 FKs, the two roots are NO ACTION
+        # 54 FKs (52 after DB-09 added rag_active_generation RESTRICT +
+        # rag_vector_chunks CASCADE in f0a1b2c3d4e5); the two roots are NO ACTION.
+        assert non_default_policies() == 52
         down = _alembic("downgrade", "b5d7e9f1a3c7", database_url=url)
         assert down.returncode == 0, down.stdout + down.stderr
         assert non_default_policies() == 0

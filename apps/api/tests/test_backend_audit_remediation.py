@@ -174,8 +174,8 @@ def test_api_image_migrates_before_serving() -> None:
 
     dockerfile = (Path(__file__).resolve().parents[3] / "Dockerfile").read_text(encoding="utf-8")
     cmd_line = next(line for line in dockerfile.splitlines() if line.startswith("CMD"))
-    assert "alembic upgrade head" in cmd_line
-    assert cmd_line.index("alembic upgrade head") < cmd_line.index("gunicorn")
+    assert "alembic -c /app/apps/api/alembic.ini upgrade head" in cmd_line
+    assert cmd_line.index("upgrade head") < cmd_line.index("gunicorn")
 
 
 # ---------- OPS-13: rate-limit INCR+EXPIRE atomicity ----------
