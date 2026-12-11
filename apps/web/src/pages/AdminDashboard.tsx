@@ -13,7 +13,12 @@ import { Button, EmptyState, Field, Modal } from "../components/ui";
 import { t } from "../i18n";
 import { roleLabel } from "../lib/roles";
 import { useDebounced } from "../lib/useDebounced";
-import type { AdminOverview, AdminUsersPage, UserPublic } from "../types";
+import type {
+  AdminOverview,
+  AdminUsersPage,
+  PurgeReportOut,
+  UserPublic,
+} from "../types";
 
 /**
  * F-094 split: the schools/invites, feedback-triage, refusal-audit and
@@ -140,7 +145,7 @@ export default function AdminDashboard() {
     setPurgeMsg(null);
     setPurgeBusy(true);
     try {
-      const res = await post<Record<string, number>>(
+      const res = await post<PurgeReportOut>(
         "/admin/maintenance/purge?confirm=true",
       );
       const parts = Object.entries(res)

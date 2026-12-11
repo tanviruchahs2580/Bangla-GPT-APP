@@ -185,6 +185,27 @@ export interface ConsentStatusOut {
   needs_reconfirm: boolean;
 }
 
+/** Retention-sweep report (POST /admin/maintenance/purge), mirrored field-for-field. */
+export interface PurgeReportOut {
+  dry_run: boolean;
+  conversations_deleted: number;
+  chat_messages_deleted: number;
+  password_resets_deleted: number;
+  email_verifications_deleted: number;
+  used_invites_deleted: number;
+  student_invites_deleted: number;
+  school_invites_deleted: number;
+  unused_invites_deleted: number;
+  analytics_events_deleted: number;
+  answer_log_deleted: number;
+  ai_usage_deleted: number;
+  ai_jobs_deleted: number;
+  quiz_attempts_deleted: number;
+  used_student_invites_deleted: number;
+  used_school_invites_deleted: number;
+  revoked_tokens_deleted: number;
+}
+
 export interface StudentBrief {
   student_id: number;
   name: string;
