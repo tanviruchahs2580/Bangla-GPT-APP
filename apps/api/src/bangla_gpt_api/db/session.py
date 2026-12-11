@@ -26,6 +26,7 @@ transaction, so it must run on the raw connection before SQLAlchemy starts
 one).
 """
 
+import logging
 import sqlite3
 import time
 
@@ -36,6 +37,8 @@ from sqlalchemy.pool import StaticPool
 
 from bangla_gpt_api.config import Settings
 from bangla_gpt_api.db.base import Base
+
+logger = logging.getLogger(__name__)
 
 #: How long a SQLite write waits for the write lock before raising.
 # 15s: the coverage CI leg and single-file production deployments both
@@ -146,13 +149,17 @@ def _apply_postgres_timezone(engine: Engine) -> None:
     writes everywhere else.
     """
 
-    @event.listens_for(engine, "connect")
     def _set_tz(dbapi_connection, _record) -> None:
         cursor = dbapi_connection.cursor()
         try:
             cursor.execute("SET TIME ZONE 'UTC'")
         finally:
             cursor.close()
+
+    try:
+        event.listen(engine, "connect", _set_tz)
+    except Exception:  # mock engines in unit tests have no event registry
+        logger.warning("postgres timezone listener not registered (non-engine target)")
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:

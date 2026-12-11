@@ -822,9 +822,7 @@ def test_export_student_received_assignments_and_short_tests(tmp_path) -> None:
     db.flush()
     from bangla_gpt_api.db.models import QuizAttempt
 
-    attempt = QuizAttempt(
-        student_id=student.id, class_level=9, status="open", total=1, correct=0
-    )
+    attempt = QuizAttempt(student_id=student.id, class_level=9, status="open", total=1, correct=0)
     db.add(attempt)
     db.flush()
     db.add(

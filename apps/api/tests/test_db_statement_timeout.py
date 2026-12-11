@@ -46,11 +46,12 @@ def test_postgres_engine_sets_statement_timeout(captured_create_engine: dict) ->
     connect_args = captured_create_engine["kwargs"]["connect_args"]
     assert connect_args["options"] == "-c statement_timeout=30000"
     assert connect_args["connect_timeout"] == db_session.POSTGRES_CONNECT_TIMEOUT_SECONDS
-    # The rest of the audited pool posture is unchanged.
+    # Pool posture: DB-16 (2026-12-11) deliberately tightened 10+20 -> 5+10
+    # so web(-w2)+worker cannot approach PG's default max_connections=100.
     kwargs = captured_create_engine["kwargs"]
     assert kwargs["pool_pre_ping"] is True
-    assert kwargs["pool_size"] == 10
-    assert kwargs["max_overflow"] == 20
+    assert kwargs["pool_size"] == 5
+    assert kwargs["max_overflow"] == 10
 
 
 def test_postgres_statement_timeout_is_enabled_by_default(
