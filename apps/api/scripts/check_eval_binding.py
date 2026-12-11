@@ -23,13 +23,12 @@ HOW IT BEHAVES
 
 - Baseline declares an identity that matches the code -> exit 0.
 - Baseline declares an identity that does not match     -> exit 1, field by field.
-- Baseline declares no identity (predates this field)   -> exit 0 with a notice.
-
-That last case is deliberate. Failing on it would red CI until the baseline is
-regenerated, and regenerating a baseline is never done in the same change as the
-code it would mask (project rule, AGENTS.md 11). The notice states the gap; the
-regeneration is its own reviewed change. Once that lands this becomes strict
-automatically, with no edit here.
+- Baseline declares no identity (predates this field)   -> exit 1 (audit F-02,
+  2026-12-11). The committed baseline has been regenerated WITH identity, so
+  the legacy pass-through that once exited 0 with a notice is removed: an
+  unattributable baseline must fail the gate, not annotate it. Regenerating a
+  baseline remains its own reviewed change, never bundled with the retrieval
+  or prompt change it would mask (project rule, AGENTS.md 11).
 
 Usage::
 
@@ -86,13 +85,14 @@ def main() -> int:
 
     if not recorded:
         print(
-            f"::notice:: {args.baseline.name} records no identity, so it cannot prove "
+            f"::error:: {args.baseline.name} records no identity, so it cannot prove "
             "which corpus, embedder or prompt its rates describe. It predates "
             "identity binding. Regenerate it as its own reviewed change -- never "
             "in the same change as the retrieval code it would mask."
         )
         print(f"  current identity: {json.dumps(actual, ensure_ascii=True, sort_keys=True)}")
-        return 0
+        print("\n  Regenerate with: python -m bangla_gpt_api.evaluation.cli --write-baseline")
+        return 1
 
     drifted = [
         (field, recorded.get(field, "<absent>"), actual.get(field, "<absent>"))

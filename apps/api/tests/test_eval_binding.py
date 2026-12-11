@@ -47,16 +47,23 @@ def _current_identity() -> dict:
     """Ask the checker for the live identity rather than hardcoding it.
 
     Hardcoding would make these tests pass after an embedder change, which is
-    the exact failure they exist to catch.
+    the exact failure they exist to catch. A probe baseline with no identity
+    makes the checker print the live identity on its error path (F-02: the
+    committed, bound baseline itself now prints only the OK line).
     """
-    done = subprocess.run(
-        [sys.executable, str(CHECKER)],
-        capture_output=True,
-        text=True,
-        cwd=REPO / "apps" / "api",
-    )
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = Path(tmp) / "probe.json"
+        probe.write_text(json.dumps(BASE), encoding="utf-8")
+        done = subprocess.run(
+            [sys.executable, str(CHECKER), "--baseline", str(probe)],
+            capture_output=True,
+            text=True,
+            cwd=REPO / "apps" / "api",
+        )
     assert "current identity: " in done.stdout, done.stdout + done.stderr
-    return json.loads(done.stdout.split("current identity: ", 1)[1].strip())
+    return json.loads(done.stdout.split("current identity: ", 1)[1].strip().splitlines()[0])
 
 
 def _run_checker(baseline: Path) -> subprocess.CompletedProcess:
@@ -170,21 +177,21 @@ def test_checker_rejects_a_drifted_prompt(tmp_path: Path):
     assert "prompt_version: baseline='tutor-prompt-v0'" in done.stdout
 
 
-def test_missing_identity_notices_but_does_not_fail(tmp_path: Path):
-    """A pre-binding baseline is a documented gap, not a build breaker.
+def test_missing_identity_fails_the_gate(tmp_path: Path):
+    """Audit F-02 (2026-12-11): an unattributable baseline fails, loudly.
 
-    Failing here would red CI until the baseline is regenerated, and a baseline
-    is never regenerated in the same change as the code it would mask (project
-    rule). So the checker states the gap and the regeneration is its own
-    reviewed change -- after which this test's sibling above takes over.
+    The legacy pass-through (exit 0 + notice) was removed once the committed
+    baseline was regenerated WITH identity: silent drift must red the gate,
+    not annotate it. Regeneration itself remains its own reviewed change.
     """
     baseline = tmp_path / "legacy.json"
     baseline.write_text(json.dumps(BASE), encoding="utf-8")
 
     done = _run_checker(baseline)
-    assert done.returncode == 0
+    assert done.returncode == 1
     assert "records no identity" in done.stdout
-    assert "::notice::" in done.stdout
+    assert "::error::" in done.stdout
+    assert "--write-baseline" in done.stdout
 
 
 def test_the_committed_baseline_is_either_bound_or_flagged():
@@ -200,7 +207,7 @@ def test_the_committed_baseline_is_either_bound_or_flagged():
 
     if recorded is None:
         done = _run_checker(COMMITTED_BASELINE)
-        assert done.returncode == 0
+        assert done.returncode == 1, "an unbound committed baseline must fail (F-02)"
         assert "records no identity" in done.stdout
     else:
         assert recorded == _current_identity(), (
