@@ -1315,9 +1315,11 @@ jobs:
           docker run -d --name api-smoke --network smoke -p 8080:8000 -e ENV=ci bangla-gpt-api:ci
 
       - name: Wait for health endpoint
+        # 30x2s: the image now runs `alembic upgrade head` before serving
+        # (DB-01, 2026-12-11); measured local boot-to-healthy ~20-25s.
         run: |
           set -e
-          for _ in $(seq 1 15); do
+          for _ in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8080/health | grep -q '"status":"ok"'; then
               echo "Container healthy"; exit 0
             fi

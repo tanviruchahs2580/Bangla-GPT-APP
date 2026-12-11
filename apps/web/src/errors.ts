@@ -129,6 +129,8 @@ const KEY: Record<string, Parameters<typeof t>[0]> = {
   direct_link_disabled: "errDirectLinkDisabled",
   session_ended: "errSessionExpired",
   session_expired: "errSessionExpired",
+  // SEC-03: export requires a recent password authentication.
+  fresh_auth_required: "errFreshAuthRequired",
   // Generation is off until the index, the budget or the provider recovers;
   // the retryable "answers are not being generated" copy is the honest one.
   index_unavailable: "errLlmUnavailable",
@@ -136,6 +138,7 @@ const KEY: Record<string, Parameters<typeof t>[0]> = {
   provider_unavailable: "errLlmUnavailable",
   // Deployment faults behind a service that is expected back.
   database_unavailable: "errServiceUnavailable",
+  cache_unavailable: "errServiceUnavailable",
   provider_misconfigured: "errServiceUnavailable",
   provider_unconfigured: "errServiceUnavailable",
   renew_unavailable: "errServiceUnavailable",

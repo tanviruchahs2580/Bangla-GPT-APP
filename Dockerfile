@@ -117,4 +117,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 # The container migrates once (single sh process, before any worker forks)
 # and refuses to serve if the upgrade fails; the app itself never runs
 # create_all over a populated persistent production database.
-CMD ["sh", "-c", "alembic upgrade head && exec gunicorn bangla_gpt_api.main:app -k uvicorn_worker.UvicornWorker -w ${WEB_CONCURRENCY} -b 0.0.0.0:8000 --timeout 60 --graceful-timeout 30 --max-requests 1000 --max-requests-jitter 100 --access-logfile -"]
+CMD ["sh", "-c", "alembic -c /app/apps/api/alembic.ini upgrade head && exec gunicorn bangla_gpt_api.main:app -k uvicorn_worker.UvicornWorker -w ${WEB_CONCURRENCY} -b 0.0.0.0:8000 --timeout 60 --graceful-timeout 30 --max-requests 1000 --max-requests-jitter 100 --access-logfile -"]

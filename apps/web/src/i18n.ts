@@ -860,6 +860,8 @@ const bn = {
   errDirectLinkDisabled:
     "সরাসরি লিংক বন্ধ আছে — শিক্ষার্থীর ইনভাইট কোড ব্যবহার করুন।",
   errSessionExpired: "সেশনের সময় শেষ — আবার লগইন করুন।",
+  errFreshAuthRequired:
+    "নিরাপত্তার জন্য আবার লগইন করে ডেটা ডাউনলোড করুন।",
   mfaTitle: "দুই ধাপের যাচাই",
   mfaHint: "অথেনটিকেটর অ্যাপের ৬ সংখ্যার কোডটি দিন।",
   mfaCode: "৬ সংখ্যার কোড",
@@ -1677,6 +1679,7 @@ const en: Dict = {
   errDirectLinkDisabled:
     "Direct linking is off — use the student's invite code.",
   errSessionExpired: "Your session has ended — please log in again.",
+  errFreshAuthRequired: "For your security, please sign in again to download your data.",
   mfaTitle: "Two-step verification",
   mfaHint: "Enter the 6-digit code from your authenticator app.",
   mfaCode: "6-digit code",
