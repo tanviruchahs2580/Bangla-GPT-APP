@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Documentation
 
 - docs: canonicalize DPIA as v1.0 ready-for-signature
+- docs: fix repo-relative path in educator labelling protocol
+- docs: regenerate changelog for the enterprise remediation branch
 
 ### Other
 
