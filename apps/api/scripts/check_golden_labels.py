@@ -32,17 +32,20 @@ def validate(payload: dict, *, strict: bool = False) -> list[str]:
         return ["candidates payload has no items"]
     errors: list[str] = []
     seen_ids: set[str] = set()
-    seen_questions: set[str] = set()
+    seen_questions: set[tuple] = set()
     unlabeled = 0
     for item in items:
         label = f"item {item.get('id', '?')}"
         if item.get("id") in seen_ids:
             errors.append(f"{label}: duplicate id")
         seen_ids.add(item.get("id"))
-        question = item.get("question")
-        if question in seen_questions:
+        # The same templated question in two subjects is two items (the
+        # expected corpus differs); only (question, subject, class) repeats
+        # are duplicates.
+        qkey = (item.get("question"), item.get("subject"), item.get("class_level"))
+        if qkey in seen_questions:
             errors.append(f"{label}: duplicate question")
-        seen_questions.add(question)
+        seen_questions.add(qkey)
         if item.get("expect") not in ("answer", "refuse"):
             errors.append(f"{label}: expect must be 'answer' or 'refuse'")
         status = item.get("label_status")

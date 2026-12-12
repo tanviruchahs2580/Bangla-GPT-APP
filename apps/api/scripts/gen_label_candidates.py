@@ -30,7 +30,7 @@ _SUBJECT_SLUGS = {
     "বিজ্ঞান": "science",
     "চারুপাঠ": "bangla",
     "বাংলা ব্যাকরণ ও নির্মিতি": "bangla",
-    "বাংলাদেশ ও বিশ্বপরিচয়": "bangladesh_global_studies",
+    "বাংলাদেশ ও বিশ্বপরিচয়": "bangladesh-global-studies",
     "তথ্য ও যোগাযোগ প্রযুক্তি": "ict",
 }
 
@@ -59,13 +59,14 @@ _NEGATIVES = (
 _MAX_CONSTRUCTS_PER_SOURCE = 12
 
 
-def _item_id(question: str) -> str:
-    return hashlib.sha256(question.encode("utf-8")).hexdigest()[:12]
+def _item_id(question: str, subject: str) -> str:
+    return hashlib.sha256(f"{subject}|{question}".encode()).hexdigest()[:12]
 
 
 def build_candidates(files: dict[Path, str], registry: dict[str, dict]) -> dict:
     """Build the candidates payload from chunk files + the source registry."""
     items: list[dict] = []
+    seen: set[tuple[str, str]] = set()
     total_chunks = 0
     digest = hashlib.sha256()
     subjects_seen: list[str] = []
@@ -92,9 +93,12 @@ def build_candidates(files: dict[Path, str], registry: dict[str, dict]) -> dict:
         ]:
             for template_id, template in _TEMPLATES:
                 question = template.format(c=construct)
+                if (question, slug) in seen:
+                    continue
+                seen.add((question, slug))
                 items.append(
                     {
-                        "id": _item_id(question),
+                        "id": _item_id(question, slug),
                         "question": question,
                         "class_level": 6,
                         "subject": slug,
@@ -111,12 +115,13 @@ def build_candidates(files: dict[Path, str], registry: dict[str, dict]) -> dict:
                     }
                 )
     for i, question in enumerate(_NEGATIVES):
+        subject = subjects_seen[i % len(subjects_seen)] if subjects_seen else "general"
         items.append(
             {
-                "id": _item_id(question),
+                "id": _item_id(question, subject),
                 "question": question,
                 "class_level": 6,
-                "subject": subjects_seen[i % len(subjects_seen)] if subjects_seen else "general",
+                "subject": subject,
                 "expect": "refuse",
                 "chapter": None,
                 "section": None,

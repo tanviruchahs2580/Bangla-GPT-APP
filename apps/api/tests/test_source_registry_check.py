@@ -174,20 +174,27 @@ def test_registry_mode_language_correction_clears_mislabel():
 
 
 def test_real_manifests_surface_known_blockers():
-    """The committed corpus is known-blocked (B1/B2); the checker must say so.
+    """The committed corpus is known-blocked; the checker must say so exactly.
 
-    When a blocker class is resolved by its owner action, update the exact
-    counts below — that edit is the record that the class closed.
+    Registry mode (15 sources: 9 legacy curriculum documents + 6 approved
+    Class 6 textbooks). When a blocker class is resolved by its owner action,
+    update the exact counts below — that edit is the record that it closed.
     """
     root = Path(__file__).resolve().parents[3]
     sources, ledger = chk.load_registry(
         root / "data" / "nctb" / "manifests" / "corpus_manifest.json",
         root / "data" / "nctb" / "manifests" / "acquisition_manifest.jsonl",
     )
-    assert len(sources) == 9
-    blockers = chk.find_blockers(sources, ledger)
+    registry = chk.load_source_registry(
+        root / "data" / "nctb" / "manifests" / "source_registry.json"
+    )
+    assert len(sources) == 15
+    assert len(registry) == 15
+    blockers = chk.find_blockers(sources, ledger, registry)
     assert sum("edition unknown" in b for b in blockers) == 4  # HSC UNKNOWN
-    assert sum("per-class" in b for b in blockers) == 9  # level-range attribution
-    assert sum("language label" in b for b in blockers) == 1  # English labelled bn
-    assert sum("rights" in b for b in blockers) == 0  # ledger notes present
-    assert len(blockers) == 14
+    assert sum("per-class" in b for b in blockers) == 9  # legacy level-range only
+    assert sum("language label" in b for b in blockers) == 0  # registry corrected en
+    assert sum("display rights not confirmed" in b for b in blockers) == 15
+    assert sum("rights storage" in b or "rights indexing" in b for b in blockers) == 0
+    assert sum("no entry in source registry" in b for b in blockers) == 0
+    assert len(blockers) == 28

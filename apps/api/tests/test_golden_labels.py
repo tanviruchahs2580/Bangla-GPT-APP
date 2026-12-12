@@ -131,6 +131,16 @@ def test_validator_rejects_duplicates():
     assert chk.validate(payload, strict=False) != []
 
 
+def test_validator_allows_same_question_in_different_subjects():
+    payload = {
+        "items": [
+            _item(),
+            _item(id="b2", subject="science"),
+        ]
+    }
+    assert chk.validate(payload, strict=False) == []
+
+
 def test_main_exit_codes(tmp_path):
     path = tmp_path / "candidates.json"
     path.write_text(json.dumps({"items": [_item()]}, ensure_ascii=False), encoding="utf-8")
