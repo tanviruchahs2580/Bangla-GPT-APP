@@ -147,6 +147,16 @@ def chunk_rows(
     return rows
 
 
+def _engine_for(database_url: str, settings):
+    """Engine for the operator-supplied URL, from real Settings.
+
+    A stub object previously stood in for Settings here and crashed in
+    make_engine: the real settings carry postgres_statement_timeout_ms and
+    every future field the engine factory reads.
+    """
+    return make_engine(settings.model_copy(update={"database_url": database_url}))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database-url", required=True)
@@ -192,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
     dimension = len(probe)
     print(f"embedder: {embedder.name}  dimension: {dimension}")
 
-    engine = make_engine(type("S", (), {"database_url": args.database_url})())
+    engine = _engine_for(args.database_url, settings)
     manager = GenerationManager(make_session_factory(engine))
     manager.create_building(
         generation_id=generation_id,

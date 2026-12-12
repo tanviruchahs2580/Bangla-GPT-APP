@@ -103,6 +103,13 @@ def test_generation_state_machine_and_atomic_pointer(pg_engine) -> None:
     assert manager.active_generation_id() == "g2"
     assert manager.get("g1").state == "retained"
 
+    # rollback: a retained generation must be re-activatable (pointer flip),
+    # which is the entire stated purpose of the retained state.
+    manager.activate("g1")
+    assert manager.active_generation_id() == "g1"
+    assert manager.get("g1").state == "active"
+    assert manager.get("g2").state == "retained"
+
 
 def test_upsert_is_idempotent_and_search_applies_filters_in_sql(pg_engine) -> None:
     manager = GenerationManager(make_session_factory(pg_engine))
