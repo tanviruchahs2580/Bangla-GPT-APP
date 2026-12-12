@@ -15,7 +15,7 @@ Each item needs three fields set together, or none:
 - `reviewed_at` — ISO date (`YYYY-MM-DD`) of the review.
 
 Set `label_status` to `"labeled"` only when all three are present.
-`scripts/check_golden_labels.py` rejects partial labels in every mode and
+`apps/api/scripts/check_golden_labels.py` rejects partial labels in every mode and
 requires 100% labelled under `--strict`.
 
 ## How to judge
