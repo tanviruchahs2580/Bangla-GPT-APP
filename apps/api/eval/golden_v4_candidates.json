@@ -2,12 +2,12 @@
   "version": "golden-v4-candidates.1",
   "generated_from": {
     "chunk_files": [
-      "C:\\Users\\DST\\projects\\Bangla GPT APP\\data\\nctb\\normalized\\nctb-secondary-13iUtxnh9u1Q.chunks.jsonl",
-      "C:\\Users\\DST\\projects\\Bangla GPT APP\\data\\nctb\\normalized\\nctb-secondary-1AQo5mMLwsMa.chunks.jsonl",
-      "C:\\Users\\DST\\projects\\Bangla GPT APP\\data\\nctb\\normalized\\nctb-secondary-1EPRUddjMf4j.chunks.jsonl",
-      "C:\\Users\\DST\\projects\\Bangla GPT APP\\data\\nctb\\normalized\\nctb-secondary-1F2v5Pf6br3l.chunks.jsonl",
-      "C:\\Users\\DST\\projects\\Bangla GPT APP\\data\\nctb\\normalized\\nctb-secondary-1HMLLnPvoFbw.chunks.jsonl",
-      "C:\\Users\\DST\\projects\\Bangla GPT APP\\data\\nctb\\normalized\\nctb-secondary-1u2zRiyNz6ek.chunks.jsonl"
+      "nctb-secondary-13iUtxnh9u1Q.chunks.jsonl",
+      "nctb-secondary-1AQo5mMLwsMa.chunks.jsonl",
+      "nctb-secondary-1EPRUddjMf4j.chunks.jsonl",
+      "nctb-secondary-1F2v5Pf6br3l.chunks.jsonl",
+      "nctb-secondary-1HMLLnPvoFbw.chunks.jsonl",
+      "nctb-secondary-1u2zRiyNz6ek.chunks.jsonl"
     ],
     "chunk_count": 897,
     "corpus_digest": "41e6dd1fffa3d52e45313af74699cdcd963498ff1ca8a73429e32c06ca1a5bd2"
@@ -15,300 +15,12 @@
   "construct_rule": "questions are templated over chapter/section metadata; no text is lifted from chunk bodies and no item is filtered on system behaviour. ALL items are UNLABELED candidates awaiting Bangla-educator verdicts.",
   "items": [
     {
-      "id": "271e13109de0",
-      "question": "'শেষে শিক্ষার্থীরা _' বিষয়টি বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা _",
-      "question_type": "definition",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "de99e83750fb",
-      "question": "'শেষে শিক্ষার্থীরা _' বিষয়টি সহজ করে বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা _",
-      "question_type": "explanation",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "61b3f77f2984",
-      "question": "'শেষে শিক্ষার্থীরা _' থেকে একটি উদাহরণ দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা _",
-      "question_type": "example",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "1e1213a6618b",
-      "question": "'শেষে শিক্ষার্থীরা -' বিষয়টি বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা -",
-      "question_type": "definition",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "2fe2f5f56006",
-      "question": "'শেষে শিক্ষার্থীরা -' বিষয়টি সহজ করে বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা -",
-      "question_type": "explanation",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "af80490643b3",
-      "question": "'শেষে শিক্ষার্থীরা -' থেকে একটি উদাহরণ দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা -",
-      "question_type": "example",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "fcf97da734f8",
-      "question": "'অনুশীলনী ৬-২' বিষয়টি বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ৬-২",
-      "question_type": "definition",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "45ae68c135f8",
-      "question": "'অনুশীলনী ৬-২' বিষয়টি সহজ করে বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ৬-২",
-      "question_type": "explanation",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "eab199289aab",
-      "question": "'অনুশীলনী ৬-২' থেকে একটি উদাহরণ দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ৬-২",
-      "question_type": "example",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "041111699655",
-      "question": "'শেষে শিক্ষার্থীরা -_' বিষয়টি বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা -_",
-      "question_type": "definition",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "7bbc556663da",
-      "question": "'শেষে শিক্ষার্থীরা -_' বিষয়টি সহজ করে বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা -_",
-      "question_type": "explanation",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "ecb7863c4352",
-      "question": "'শেষে শিক্ষার্থীরা -_' থেকে একটি উদাহরণ দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": null,
-      "section": "শেষে শিক্ষার্থীরা -_",
-      "question_type": "example",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "4df7a4e30077",
-      "question": "'অনুশীলনী ১.৪' বিষয়টি বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ১.৪",
-      "question_type": "definition",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "4af88f513794",
-      "question": "'অনুশীলনী ১.৪' বিষয়টি সহজ করে বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ১.৪",
-      "question_type": "explanation",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "d48622f755ca",
-      "question": "'অনুশীলনী ১.৪' থেকে একটি উদাহরণ দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ১.৪",
-      "question_type": "example",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "d5e691e90c8d",
-      "question": "'অনুশীলনী ১.৫' বিষয়টি বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ১.৫",
-      "question_type": "definition",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "52ce027a2984",
-      "question": "'অনুশীলনী ১.৫' বিষয়টি সহজ করে বুঝিয়ে দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ১.৫",
-      "question_type": "explanation",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
-      "id": "75cf330a83e4",
-      "question": "'অনুশীলনী ১.৫' থেকে একটি উদাহরণ দাও।",
-      "class_level": 6,
-      "subject": "mathematics",
-      "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
-      "section": "অনুশীলনী ১.৫",
-      "question_type": "example",
-      "query_form": "bn",
-      "label_status": "unlabeled",
-      "expected_grounded": null,
-      "reviewer": null,
-      "reviewed_at": null,
-      "ocr_source": true
-    },
-    {
       "id": "b7df8a9add78",
       "question": "'শেষে শিক্ষার্থীরা' বিষয়টি বুঝিয়ে দাও।",
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": null,
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "শেষে শিক্ষার্থীরা",
       "question_type": "definition",
       "query_form": "bn",
@@ -316,7 +28,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "7a842cff190f",
@@ -324,7 +37,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": null,
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "শেষে শিক্ষার্থীরা",
       "question_type": "explanation",
       "query_form": "bn",
@@ -332,7 +45,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "fcafd78ccdcb",
@@ -340,7 +54,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": null,
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "শেষে শিক্ষার্থীরা",
       "question_type": "example",
       "query_form": "bn",
@@ -348,7 +62,161 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "fcf97da734f8",
+      "question": "'অনুশীলনী ৬-২' বিষয়টি বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৬-২",
+      "question_type": "definition",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "45ae68c135f8",
+      "question": "'অনুশীলনী ৬-২' বিষয়টি সহজ করে বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৬-২",
+      "question_type": "explanation",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "eab199289aab",
+      "question": "'অনুশীলনী ৬-২' থেকে একটি উদাহরণ দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৬-২",
+      "question_type": "example",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "4df7a4e30077",
+      "question": "'অনুশীলনী ১.৪' বিষয়টি বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ১.৪",
+      "question_type": "definition",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "4af88f513794",
+      "question": "'অনুশীলনী ১.৪' বিষয়টি সহজ করে বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ১.৪",
+      "question_type": "explanation",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "d48622f755ca",
+      "question": "'অনুশীলনী ১.৪' থেকে একটি উদাহরণ দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ১.৪",
+      "question_type": "example",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "d5e691e90c8d",
+      "question": "'অনুশীলনী ১.৫' বিষয়টি বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ১.৫",
+      "question_type": "definition",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "52ce027a2984",
+      "question": "'অনুশীলনী ১.৫' বিষয়টি সহজ করে বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ১.৫",
+      "question_type": "explanation",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "75cf330a83e4",
+      "question": "'অনুশীলনী ১.৫' থেকে একটি উদাহরণ দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ১.৫",
+      "question_type": "example",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "166e972d83cf",
@@ -356,7 +224,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১:২",
       "question_type": "definition",
       "query_form": "bn",
@@ -364,7 +232,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "0faada07d9ff",
@@ -372,7 +241,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১:২",
       "question_type": "explanation",
       "query_form": "bn",
@@ -380,7 +249,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "2ef048413264",
@@ -388,7 +258,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১:২",
       "question_type": "example",
       "query_form": "bn",
@@ -396,7 +266,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "6636a86f6729",
@@ -404,7 +275,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১-৩",
       "question_type": "definition",
       "query_form": "bn",
@@ -412,7 +283,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "f95bfc58add2",
@@ -420,7 +292,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১-৩",
       "question_type": "explanation",
       "query_form": "bn",
@@ -428,7 +300,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "28a9698acf37",
@@ -436,7 +309,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১-৩",
       "question_type": "example",
       "query_form": "bn",
@@ -444,7 +317,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "ee3676117a22",
@@ -452,7 +326,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১.১",
       "question_type": "definition",
       "query_form": "bn",
@@ -460,7 +334,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "d725c61abe28",
@@ -468,7 +343,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১.১",
       "question_type": "explanation",
       "query_form": "bn",
@@ -476,7 +351,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "1e16df3341d2",
@@ -484,7 +360,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা _",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ১.১",
       "question_type": "example",
       "query_form": "bn",
@@ -492,7 +368,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "a43ebdb1fd60",
@@ -500,7 +377,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা -",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ২.১",
       "question_type": "definition",
       "query_form": "bn",
@@ -508,7 +385,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "5f49df09fe5f",
@@ -516,7 +394,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা -",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ২.১",
       "question_type": "explanation",
       "query_form": "bn",
@@ -524,7 +402,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "3784ce72a130",
@@ -532,7 +411,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা -",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ২.১",
       "question_type": "example",
       "query_form": "bn",
@@ -540,7 +419,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "e1ca8417264c",
@@ -548,7 +428,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা -",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ২.২ ৫১",
       "question_type": "definition",
       "query_form": "bn",
@@ -556,7 +436,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "20c3d24d7194",
@@ -564,7 +445,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা -",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ২.২ ৫১",
       "question_type": "explanation",
       "query_form": "bn",
@@ -572,7 +453,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "32a0f4953b21",
@@ -580,7 +462,7 @@
       "class_level": 6,
       "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শেষে শিক্ষার্থীরা -",
+      "chapter": "শেষে শিক্ষার্থীরা",
       "section": "অনুশীলনী ২.২ ৫১",
       "question_type": "example",
       "query_form": "bn",
@@ -588,55 +470,161 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
-      "id": "a63c5320bb3e",
-      "question": "'অনুশীলনী' বিষয়টি বুঝিয়ে দাও।",
+      "id": "efa841ec6b44",
+      "question": "'অনুশীলনী ৩-২' বিষয়টি বুঝিয়ে দাও।",
       "class_level": 6,
-      "subject": "bangla",
+      "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শিরোনাম পৃষ্ঠা",
-      "section": "অনুশীলনী",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৩-২",
       "question_type": "definition",
       "query_form": "bn",
       "label_status": "unlabeled",
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
-      "id": "2e77827e570b",
-      "question": "'অনুশীলনী' বিষয়টি সহজ করে বুঝিয়ে দাও।",
+      "id": "d4a7e4c19090",
+      "question": "'অনুশীলনী ৩-২' বিষয়টি সহজ করে বুঝিয়ে দাও।",
       "class_level": 6,
-      "subject": "bangla",
+      "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শিরোনাম পৃষ্ঠা",
-      "section": "অনুশীলনী",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৩-২",
       "question_type": "explanation",
       "query_form": "bn",
       "label_status": "unlabeled",
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
-      "id": "a9f260aa3652",
-      "question": "'অনুশীলনী' থেকে একটি উদাহরণ দাও।",
+      "id": "2398773a2606",
+      "question": "'অনুশীলনী ৩-২' থেকে একটি উদাহরণ দাও।",
       "class_level": 6,
-      "subject": "bangla",
+      "subject": "mathematics",
       "expect": "answer",
-      "chapter": "শিরোনাম পৃষ্ঠা",
-      "section": "অনুশীলনী",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৩-২",
       "question_type": "example",
       "query_form": "bn",
       "label_status": "unlabeled",
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "d4922c246e85",
+      "question": "'অনুশীলনী ৩.১' বিষয়টি বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৩.১",
+      "question_type": "definition",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "2dd9600ecb6b",
+      "question": "'অনুশীলনী ৩.১' বিষয়টি সহজ করে বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৩.১",
+      "question_type": "explanation",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "b66b52f3434b",
+      "question": "'অনুশীলনী ৩.১' থেকে একটি উদাহরণ দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৩.১",
+      "question_type": "example",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "66f33086c629",
+      "question": "'অনুশীলনী ৪-৩' বিষয়টি বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৪-৩",
+      "question_type": "definition",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "bc89334c8315",
+      "question": "'অনুশীলনী ৪-৩' বিষয়টি সহজ করে বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৪-৩",
+      "question_type": "explanation",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
+    },
+    {
+      "id": "e77ac147fa51",
+      "question": "'অনুশীলনী ৪-৩' থেকে একটি উদাহরণ দাও।",
+      "class_level": 6,
+      "subject": "mathematics",
+      "expect": "answer",
+      "chapter": "শেষে শিক্ষার্থীরা",
+      "section": "অনুশীলনী ৪-৩",
+      "question_type": "example",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-13iUtxnh9u1Q"
     },
     {
       "id": "a03c4b18765a",
@@ -652,7 +640,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "90d90fa1e817",
@@ -668,7 +657,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "3b1d70c239f9",
@@ -684,7 +674,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "229151742865",
@@ -692,7 +683,7 @@
       "class_level": 6,
       "subject": "bangla",
       "expect": "answer",
-      "chapter": null,
+      "chapter": "শিরোনাম পৃষ্ঠা",
       "section": "শিরোনাম পৃষ্ঠা",
       "question_type": "definition",
       "query_form": "bn",
@@ -700,7 +691,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "dd8c07ce77e1",
@@ -708,7 +700,7 @@
       "class_level": 6,
       "subject": "bangla",
       "expect": "answer",
-      "chapter": null,
+      "chapter": "শিরোনাম পৃষ্ঠা",
       "section": "শিরোনাম পৃষ্ঠা",
       "question_type": "explanation",
       "query_form": "bn",
@@ -716,7 +708,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "f57db575a5dc",
@@ -724,7 +717,7 @@
       "class_level": 6,
       "subject": "bangla",
       "expect": "answer",
-      "chapter": null,
+      "chapter": "শিরোনাম পৃষ্ঠা",
       "section": "শিরোনাম পৃষ্ঠা",
       "question_type": "example",
       "query_form": "bn",
@@ -732,7 +725,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "d8cd95cdaaa3",
@@ -748,7 +742,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "b16038b8a07f",
@@ -764,7 +759,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "3de4a4205868",
@@ -780,7 +776,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "b7b3300b8fd7",
@@ -796,7 +793,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "07f79da9daab",
@@ -812,7 +810,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "8ae955471ca0",
@@ -828,7 +827,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "ab469127afcf",
@@ -844,7 +844,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "51eec2292f85",
@@ -860,7 +861,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "cc925ec523ce",
@@ -876,7 +878,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "8ead2e987b12",
@@ -892,7 +895,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "fc280001110b",
@@ -908,7 +912,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "35d2b0da05c1",
@@ -924,7 +929,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "2ac0340f602c",
@@ -940,7 +946,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "397be4333e78",
@@ -956,7 +963,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "3f17bdec106f",
@@ -972,7 +980,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1AQo5mMLwsMa"
     },
     {
       "id": "22afac992b8f",
@@ -988,7 +997,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "f6fe45a6fe93",
@@ -1004,7 +1014,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "6fbc0751ce0f",
@@ -1020,7 +1031,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "64741a5f0485",
@@ -1036,7 +1048,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "4d55657473f0",
@@ -1052,7 +1065,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "0b651821c6ae",
@@ -1068,7 +1082,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "4873bac01e35",
@@ -1084,7 +1099,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "b0180181ea0d",
@@ -1100,7 +1116,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "58dc22537a33",
@@ -1116,7 +1133,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "506c720926e3",
@@ -1132,7 +1150,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "6077dd592805",
@@ -1148,7 +1167,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "8de1c7bdcbe7",
@@ -1164,7 +1184,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "12c95101a6cf",
@@ -1180,7 +1201,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "b4ede79cec20",
@@ -1196,7 +1218,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "e7c6eb97d158",
@@ -1212,7 +1235,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "20cf91d760e2",
@@ -1228,7 +1252,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "4b3a02947dbc",
@@ -1244,7 +1269,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "44df2d283355",
@@ -1260,7 +1286,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "6981a01ccd4b",
@@ -1276,7 +1303,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "eed18d6a05dc",
@@ -1292,7 +1320,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "5e65edbd627c",
@@ -1308,7 +1337,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "1bf56bdff1a5",
@@ -1324,7 +1354,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "cdf99c59d9b6",
@@ -1340,7 +1371,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "8948ee130a76",
@@ -1356,7 +1388,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "b655cd792aec",
@@ -1372,7 +1405,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "00ea8e147b3d",
@@ -1388,7 +1422,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "797fbb41b707",
@@ -1404,7 +1439,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "aa9b6a137053",
@@ -1420,7 +1456,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "2ed5aa9e0a7d",
@@ -1436,7 +1473,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "8ab02d73683b",
@@ -1452,7 +1490,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "cb5ee7ca8f77",
@@ -1468,7 +1507,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "4996f0bf2a9a",
@@ -1484,7 +1524,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "fb2f9e6b320c",
@@ -1500,7 +1541,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "74bdf7b36fce",
@@ -1516,7 +1558,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "431f63adf66b",
@@ -1532,7 +1575,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "5ffd2dcee721",
@@ -1548,7 +1592,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1EPRUddjMf4j"
     },
     {
       "id": "ed4fd6d7b8c9",
@@ -1564,7 +1609,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "87242d4a8feb",
@@ -1580,7 +1626,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "f9ea3da7cfe4",
@@ -1596,7 +1643,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "dfb750a0fa3c",
@@ -1612,7 +1660,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "cd66dc6b54a8",
@@ -1628,7 +1677,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "d3e6d38a4760",
@@ -1644,7 +1694,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "198b85aba5c1",
@@ -1660,7 +1711,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "89be058a0ab3",
@@ -1676,7 +1728,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "a96d0d9cf73f",
@@ -1692,7 +1745,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "2c85c2700a53",
@@ -1708,7 +1762,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "a1c70a6c3002",
@@ -1724,7 +1779,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "6268577d5aed",
@@ -1740,7 +1796,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "bc606d9d161e",
@@ -1756,7 +1813,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "7b13f729967f",
@@ -1772,7 +1830,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "69c804ad441f",
@@ -1788,7 +1847,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "a029e5037d85",
@@ -1804,7 +1864,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "adf0939ce155",
@@ -1820,7 +1881,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "32a32db5c350",
@@ -1836,7 +1898,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "d8b41ef862ab",
@@ -1852,7 +1915,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "8c6a3dd5d564",
@@ -1868,7 +1932,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "4f8e0e4e5709",
@@ -1884,7 +1949,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "7cb60990da4d",
@@ -1900,7 +1966,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "dc103a1de1ce",
@@ -1916,7 +1983,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "74ad5e455c9e",
@@ -1932,7 +2000,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "0fbab91050a9",
@@ -1948,7 +2017,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "ae939d8e21ca",
@@ -1964,7 +2034,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "295216abbf08",
@@ -1980,7 +2051,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "3f4bcf5f3786",
@@ -1996,7 +2068,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "59906f92c0ea",
@@ -2012,7 +2085,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "0f101dc9c7cb",
@@ -2028,7 +2102,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "3b13084750ca",
@@ -2044,7 +2119,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "998c0a1f2a35",
@@ -2060,7 +2136,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "3c3076b76871",
@@ -2076,7 +2153,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "01de258a0fa6",
@@ -2092,7 +2170,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "2c394c2f0313",
@@ -2108,7 +2187,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
     },
     {
       "id": "a4080d453106",
@@ -2124,7 +2204,59 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1F2v5Pf6br3l"
+    },
+    {
+      "id": "a63c5320bb3e",
+      "question": "'অনুশীলনী' বিষয়টি বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "bangla",
+      "expect": "answer",
+      "chapter": null,
+      "section": "অনুশীলনী",
+      "question_type": "definition",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
+    },
+    {
+      "id": "2e77827e570b",
+      "question": "'অনুশীলনী' বিষয়টি সহজ করে বুঝিয়ে দাও।",
+      "class_level": 6,
+      "subject": "bangla",
+      "expect": "answer",
+      "chapter": null,
+      "section": "অনুশীলনী",
+      "question_type": "explanation",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
+    },
+    {
+      "id": "a9f260aa3652",
+      "question": "'অনুশীলনী' থেকে একটি উদাহরণ দাও।",
+      "class_level": 6,
+      "subject": "bangla",
+      "expect": "answer",
+      "chapter": null,
+      "section": "অনুশীলনী",
+      "question_type": "example",
+      "query_form": "bn",
+      "label_status": "unlabeled",
+      "expected_grounded": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "7de10252e48f",
@@ -2140,7 +2272,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "8f8bc0511a17",
@@ -2156,7 +2289,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "9ab1c916d6e8",
@@ -2172,7 +2306,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "a630b2ff5a6d",
@@ -2188,7 +2323,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "53fecf468a27",
@@ -2204,7 +2340,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "71d2dc91c6a8",
@@ -2220,7 +2357,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "8850266b9739",
@@ -2236,7 +2374,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "c63036f78bf8",
@@ -2252,7 +2391,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "4cf43a91d0f2",
@@ -2268,7 +2408,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "ce61b537181c",
@@ -2284,7 +2425,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "dfd73269229f",
@@ -2300,7 +2442,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "19db39e13fcb",
@@ -2316,7 +2459,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "d86a983a93c3",
@@ -2332,7 +2476,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "5cbc911f518a",
@@ -2348,7 +2493,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "bdaa7b70401a",
@@ -2364,7 +2510,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "9f5c118ad07e",
@@ -2380,7 +2527,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "631543e4f78e",
@@ -2396,7 +2544,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "1171881d5666",
@@ -2412,7 +2561,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "e1367a4889a9",
@@ -2428,7 +2578,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "1659d6b63051",
@@ -2444,7 +2595,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "e61ddc63d90b",
@@ -2460,7 +2612,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "fe3cf1f4f844",
@@ -2476,7 +2629,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "6b487e59cb4d",
@@ -2492,7 +2646,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "a2cdc26482eb",
@@ -2508,7 +2663,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "a3ef145d82dd",
@@ -2524,7 +2680,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "9212c8b78d85",
@@ -2540,7 +2697,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "30a13db84162",
@@ -2556,7 +2714,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "7ce36a94a39f",
@@ -2572,7 +2731,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "8a18b9682460",
@@ -2588,7 +2748,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "ba593a4b3c16",
@@ -2604,7 +2765,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "0131e509bf1c",
@@ -2620,7 +2782,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "a310b90499ac",
@@ -2636,7 +2799,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "5a2d84f8cf4e",
@@ -2652,7 +2816,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1HMLLnPvoFbw"
     },
     {
       "id": "958a96969df6",
@@ -2668,7 +2833,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "06ddcae1b685",
@@ -2684,7 +2850,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "f629213a089b",
@@ -2700,7 +2867,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "7d32876dbbc5",
@@ -2716,7 +2884,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "3337183ffb56",
@@ -2732,7 +2901,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "4d2c2c944dcb",
@@ -2748,7 +2918,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "c012fcc56e2c",
@@ -2764,7 +2935,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "79bcd96e2bf6",
@@ -2780,7 +2952,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "fb940e7d0ac2",
@@ -2796,7 +2969,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "b31aae159410",
@@ -2812,7 +2986,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "1fa7bf7a6b3a",
@@ -2828,7 +3003,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "2a4524d49950",
@@ -2844,7 +3020,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "64b6e1f71830",
@@ -2860,7 +3037,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "75162177ae46",
@@ -2876,7 +3054,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "3ab8b51df99f",
@@ -2892,7 +3071,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "e7e43fc3ecf5",
@@ -2908,7 +3088,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "f27d9d669044",
@@ -2924,7 +3105,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "f9df6b73d41b",
@@ -2940,7 +3122,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "d8f27c8930ad",
@@ -2956,7 +3139,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "630b884d509d",
@@ -2972,7 +3156,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "7561f37f7c1c",
@@ -2988,7 +3173,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "fa61f7052a9a",
@@ -3004,7 +3190,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "225a27e41760",
@@ -3020,7 +3207,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "1c282c35f28f",
@@ -3036,7 +3224,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "fdb2cb6c0677",
@@ -3052,7 +3241,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "a93021f11743",
@@ -3068,7 +3258,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "36c09227de99",
@@ -3084,7 +3275,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "6d4d357024fd",
@@ -3100,7 +3292,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "961d04c641f4",
@@ -3116,7 +3309,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "0b64d274f04a",
@@ -3132,7 +3326,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "f26d8431d4f8",
@@ -3148,7 +3343,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "104f943eb45d",
@@ -3164,7 +3360,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "5313a2ff6693",
@@ -3180,7 +3377,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "378b1416acb8",
@@ -3196,7 +3394,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "fff56ac1f310",
@@ -3212,7 +3411,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "0442174723a5",
@@ -3228,7 +3428,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": true
+      "ocr_source": true,
+      "source_id": "nctb-secondary-1u2zRiyNz6ek"
     },
     {
       "id": "1615311775b3",
@@ -3244,7 +3445,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "e88f55cbdf8f",
@@ -3260,7 +3462,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "184b432d77c9",
@@ -3276,7 +3479,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "6bf13b64c2e3",
@@ -3292,7 +3496,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "378420227ef5",
@@ -3308,7 +3513,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "09c518a11169",
@@ -3324,7 +3530,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "34954b8b3698",
@@ -3340,7 +3547,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "b1923fc450b2",
@@ -3356,7 +3564,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "114309c0c05e",
@@ -3372,7 +3581,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "06bbaec37f37",
@@ -3388,7 +3598,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "e39808aa74b2",
@@ -3404,7 +3615,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     },
     {
       "id": "0cd7ac999b78",
@@ -3420,7 +3632,8 @@
       "expected_grounded": null,
       "reviewer": null,
       "reviewed_at": null,
-      "ocr_source": false
+      "ocr_source": false,
+      "source_id": null
     }
   ]
 }

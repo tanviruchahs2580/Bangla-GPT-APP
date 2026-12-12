@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "built_at": "2026-12-12T16:32:59+00:00",
+  "built_at": "2026-12-12T18:47:27+00:00",
   "edition": {
     "secondary": "প্রকাশকাল ২০১২",
     "hsc": "UNKNOWN",
@@ -9,11 +9,18 @@
     "source_listings": {
       "secondary": "https://nctb.gov.bd/pages/files/6922db5b933eb65569e09a2c",
       "hsc": "https://nctb.gov.bd/pages/files/6922dbc6933eb65569e0c702"
+    },
+    "textbook_portal_2025": {
+      "curriculum_year": "2025",
+      "academic_year": "2025",
+      "source_listings": {
+        "class6_secondary": "https://nctb.cloud/textbooks/2025/secondary/class-6/"
+      }
     }
   },
   "pipeline": {
     "processing_version": "v1",
-    "code_fingerprint": "sha256:151b13189fdb14711a1a156c55599808b6a762be5e6cc6e56587f9308d5aef1b",
+    "code_fingerprint": "sha256:5329afc6da42735b5324572c90cb082fb65a5f44caba2c79479549e3ad924353",
     "extractor": "pypdf-7.2.0",
     "python": "3.12.10-CPython",
     "chunker": {
@@ -481,13 +488,13 @@
   },
   "derived": {
     "quality_report_sha256": "48e5a9566feedf28677f2ed17673c0994f38ea4d4dca85877bf486168e67539c",
-    "retrieval_eval_sha256": "fc1901f456b8045d28c15d5500950a28171539c36e43e189cff0b92f61915e98",
+    "retrieval_eval_sha256": "7bf8e9b0d7054357e42fceb37433493fd78f8b027671eff62e0957c1cb189e3b",
     "index_chunks": 2486,
     "index_id_hash": "cbddfad09c32a5c99ef8073dcd15a7cec27f5f54874b6b75aef80a23e7bad758",
     "embedder": {
       "name": "hash-ngram-local",
       "dim": 384
     },
-    "retrieval_evaluated_at": "2026-12-12T16:34:35+00:00"
+    "retrieval_evaluated_at": "2026-12-12T18:49:05+00:00"
   }
 }
