@@ -196,7 +196,7 @@ Deploy rules that follow:
    hashes/fingerprint describe the 15-source corpus; serving the new code
    against a stale 9-source `data/nctb/` (or vice versa) mismatches derived
    digests and must be treated as a failed deploy, per
-   `scripts/check_corpus_manifest.py`.
+   `apps/api/scripts/check_corpus_manifest.py`.
 2. **Pre-deploy legal gate (I2):** the six Class 6 textbooks carry
    `display_excerpts: "not_confirmed"` in
    `data/nctb/manifests/source_registry.json`. Do not deploy the new corpus
