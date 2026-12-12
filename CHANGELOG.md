@@ -30,7 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - docs: canonicalize DPIA as v1.0 ready-for-signature
 - docs: fix repo-relative path in educator labelling protocol
+- docs: fix repo-relative path in rollout note
 - docs: regenerate changelog after labelling protocol fix
+- docs: regenerate changelog for review fix pass
 - docs: regenerate changelog for the enterprise remediation branch
 - docs: rollout note and corpus counts for Class 6 ingestion
 
