@@ -153,6 +153,50 @@ def test_main_exit_codes(tmp_path):
     assert chk.main([str(tmp_path / "absent.json")]) == 2
 
 
+def test_validator_rejects_bad_reviewed_at_and_missing_id():
+    payload = {"items": [_item(id="", reviewed_at="12 Dec 2026")]}
+    errors = chk.validate(payload, strict=False)
+    assert any("reviewed_at" in e for e in errors)
+    assert any("id" in e for e in errors)
+
+
+def test_validator_non_dict_payload_is_error_not_crash():
+    assert chk.validate(["not-a-dict"], strict=False) != []
+
+
+def test_generator_uses_basenames_and_records_source_id(tmp_path):
+    path = _write_chunks(tmp_path)
+    payload = gen.build_candidates({path: "src-math"}, _registry())
+    assert payload["generated_from"]["chunk_files"] == [path.name]
+    answers = [i for i in payload["items"] if i["expect"] == "answer"]
+    assert answers and all(i.get("source_id") == "src-math" for i in answers)
+
+
+def test_generator_skips_dominant_footer_construct(tmp_path):
+    rows = [_chunk("", chapter="শেষে শিক্ষার্থীরা _")] * 20 + [_chunk("ভগ্নাংশ")] * 5
+    path = tmp_path / "src-math.chunks.jsonl"
+    path.write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n",
+        encoding="utf-8",
+    )
+    payload = gen.build_candidates({path: "src-math"}, _registry())
+    questions = " ".join(i["question"] for i in payload["items"])
+    assert "শেষে শিক্ষার্থীরা" not in questions
+    assert "ভগ্নাংশ" in questions
+
+
+def test_generator_chapter_fallback_construct_keeps_chapter(tmp_path):
+    rows = [_chunk("", chapter="পদার্থ অধ্যায়"), _chunk("বল")]
+    path = tmp_path / "src-math.chunks.jsonl"
+    path.write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n",
+        encoding="utf-8",
+    )
+    payload = gen.build_candidates({path: "src-math"}, _registry())
+    fallback = [i for i in payload["items"] if i["section"] == "পদার্থ অধ্যায়"]
+    assert fallback and fallback[0]["chapter"] == "পদার্থ অধ্যায়"
+
+
 @pytest.mark.parametrize("argv", [["--bogus"]])
 def test_validator_usage_error(argv):
     assert chk.main(argv) == 2

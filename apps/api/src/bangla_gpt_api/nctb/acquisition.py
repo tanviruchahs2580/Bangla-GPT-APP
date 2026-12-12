@@ -4,7 +4,7 @@ Rules implemented (master prompt §8):
 - fixed politeness delay between HTTP requests
 - identifying User-Agent
 - retry with exponential backoff, bounded
-- content-type validation (application/pdf)
+- PDF validation (header or %PDF- magic — Drive serves octet-stream)
 - sha256 hashing + size recording
 - hash-based duplicate detection across artifacts
 - resume capability: already-acquired artifacts are skipped via manifest
@@ -108,8 +108,10 @@ def acquire_artifact(
         append_record(manifest_path, failed)
         return failed
 
-    # Google Drive serves PDFs as application/octet-stream; the %PDF- magic
-    # signature is the decisive check, the header alone is not trusted.
+    # Accept when the header says PDF or the bytes prove it (%PDF- magic):
+    # Drive serves real PDFs as application/octet-stream, and headers lie
+    # in both directions — a non-PDF body with a pdf header was the
+    # pre-existing acceptance this keeps for gov.bd/object-storage sources.
     if "application/pdf" not in content_type.lower() and not body.startswith(b"%PDF-"):
         failed = make_record(
             artifact_source_id=artifact.source_id,

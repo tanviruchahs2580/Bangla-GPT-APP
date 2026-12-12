@@ -222,19 +222,24 @@ def test_real_covers_detect_the_declared_classes() -> None:
     # verbatim ("ষষ্ঠ-দশম শ্রেণি" -> the declared 6-10 range, measured not
     # invented); the other two covers still yield no readable declaration
     # and must stay undetected -- the loader must not invent a class.
-    for source_id in ("nctb-secondary-3ce5065b7a32", "nctb-secondary-e39c58d35764"):
-        payload = json.loads(
-            (REAL_CORPUS / "extracted" / f"{source_id}.pages.json").read_text(encoding="utf-8")
-        )
-        assert detect_source_classes(payload) == (6, 7, 8, 9, 10), source_id
-    for source_id in (
-        "nctb-secondary-be50d8aff8d5",
-        "nctb-secondary-ca0d6bd886b7",
+    # Expectations are conditioned on the cover page's encoding so the test
+    # is reproducible on a corpus extracted without OCR (I4): a bijoy/text
+    # cover page cannot carry the declaration (expect ()), an OCR'd cover
+    # carries the measured per-source declaration below.
+    for source_id, ocr_expected in (
+        ("nctb-secondary-3ce5065b7a32", (6, 7, 8, 9, 10)),
+        ("nctb-secondary-e39c58d35764", (6, 7, 8, 9, 10)),
+        ("nctb-secondary-be50d8aff8d5", ()),
+        ("nctb-secondary-ca0d6bd886b7", ()),
     ):
         payload = json.loads(
             (REAL_CORPUS / "extracted" / f"{source_id}.pages.json").read_text(encoding="utf-8")
         )
-        assert detect_source_classes(payload) == (), source_id
+        detected = detect_source_classes(payload)
+        if payload["pages"] and payload["pages"][0]["encoding"] == "ocr":
+            assert detected == ocr_expected, source_id
+        else:
+            assert detected == (), source_id
 
 
 def test_class6_textbook_subjects_are_mapped() -> None:

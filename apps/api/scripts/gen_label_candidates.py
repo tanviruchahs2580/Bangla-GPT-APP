@@ -86,8 +86,16 @@ def build_candidates(files: dict[Path, str], registry: dict[str, dict]) -> dict:
             construct = (
                 str(row.get("section") or "").strip() or str(row.get("chapter") or "").strip()
             )
+            construct = construct.rstrip("-_ ").strip()
             if construct:
                 constructs[construct] += 1
+        # A construct on >50% of a book's chunks is a running footer ("শেষে
+        # শিক্ষার্থীরা"), not a topic — templating questions on it wastes
+        # reviewer effort. Chapter-fallback constructs merge here too.
+        if constructs:
+            modal, modal_count = constructs.most_common(1)[0]
+            if rows and modal_count >= 20 and modal_count / len(rows) > 0.5:
+                del constructs[modal]
         for construct, _count in sorted(constructs.items(), key=lambda kv: (-kv[1], kv[0]))[
             :_MAX_CONSTRUCTS_PER_SOURCE
         ]:
@@ -112,6 +120,7 @@ def build_candidates(files: dict[Path, str], registry: dict[str, dict]) -> dict:
                         "reviewer": None,
                         "reviewed_at": None,
                         "ocr_source": entry.get("extraction") == "ocr-tesseract-ben",
+                        "source_id": source_id,
                     }
                 )
     for i, question in enumerate(_NEGATIVES):
@@ -132,12 +141,13 @@ def build_candidates(files: dict[Path, str], registry: dict[str, dict]) -> dict:
                 "reviewer": None,
                 "reviewed_at": None,
                 "ocr_source": False,
+                "source_id": None,
             }
         )
     return {
         "version": "golden-v4-candidates.1",
         "generated_from": {
-            "chunk_files": sorted(str(p) for p in files),
+            "chunk_files": sorted(p.name for p in files),
             "chunk_count": total_chunks,
             "corpus_digest": digest.hexdigest(),
         },
@@ -150,10 +160,17 @@ def build_candidates(files: dict[Path, str], registry: dict[str, dict]) -> dict:
     }
 
 
+def _norm(value: object) -> str:
+    return str(value or "").strip().rstrip("-_ ").strip()
+
+
 def row_chapter(rows: list[dict], construct: str) -> str | None:
     for row in rows:
-        if str(row.get("section") or "").strip() == construct:
-            chapter = str(row.get("chapter") or "").strip()
+        section = _norm(row.get("section"))
+        chapter = _norm(row.get("chapter"))
+        if section == construct:
+            return chapter or None
+        if chapter == construct:  # chapter-fallback construct
             return chapter or None
     return None
 

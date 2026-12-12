@@ -226,6 +226,72 @@ def test_append_record_writes_lf_only(tmp_path):
     assert b"\r" not in target.read_bytes()
 
 
+def test_extract_counts_ocr_failures(monkeypatch):
+    from bangla_gpt_api.nctb import extract as extract_mod
+
+    def boom(*a, **k):
+        raise ocr_mod.OcrError("tesseract missing")
+
+    monkeypatch.setattr(extract_mod, "_ocr_text_for_page", boom)
+    pdf = Path("dummy.pdf")
+    with patch("pypdf.PdfReader", return_value=_reader([_FakePage(""), _FakePage("")])):
+        result = extract_mod.extract_pdf(pdf, ocr_fallback=True)
+    assert result.ocr_failures == 2
+
+
+def test_build_corpus_ocr_preflight_fails_loudly(tmp_path, monkeypatch):
+    """--ocr without tools must refuse up front, not degrade per page."""
+    import importlib.util
+    import sys
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "build_nctb_corpus.py"
+    spec = importlib.util.spec_from_file_location("build_nctb_corpus", script)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["build_nctb_corpus"] = mod
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(ocr_mod, "ocr_available", lambda: False)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "build",
+            "--data-dir",
+            str(tmp_path),
+            "--subset",
+            "class6-2025",
+            "--ocr",
+            "--skip-acquire",
+        ],
+    )
+    assert mod.main() == 2
+
+
+def test_edition_block_covers_textbook_portal_sources():
+    from bangla_gpt_api.nctb.corpus import _edition_block
+    from bangla_gpt_api.nctb.manifest import make_record
+    from bangla_gpt_api.nctb.sources import CLASS6_2025_ARTIFACTS
+
+    portal = make_record(
+        artifact_source_id="x",
+        url="https://example.invalid/x.pdf",
+        parent_url=CLASS6_2025_ARTIFACTS[0].parent_page,
+        content_hash="0" * 64,
+        file_name="x.pdf",
+        file_type="application/pdf",
+        file_size=1,
+        level="secondary",
+        subject_bn="গণিত",
+        curriculum_year="2025",
+        status="acquired",
+        edition="2025 academic year (NCTB textbook portal)",
+    )
+    block = _edition_block([portal])
+    assert block["textbook_portal_2025"]["curriculum_year"] == "2025"
+    assert block["secondary"]  # legacy keys preserved
+    legacy = _edition_block([])
+    assert "textbook_portal_2025" not in legacy
+
+
 def test_class6_2025_artifacts_registered():
     from bangla_gpt_api.nctb import CLASS6_2025_ARTIFACTS
     from bangla_gpt_api.nctb.sources import find_artifact

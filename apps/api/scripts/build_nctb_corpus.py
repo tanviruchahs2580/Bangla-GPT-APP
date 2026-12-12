@@ -19,7 +19,7 @@ digests) and scripts/check_corpus_manifest.py (which fails on any drift).
 Subsets:
     ssc-science: Secondary বাংলা/ইংরেজি/গণিত/বিজ্ঞান-শাখা/ICT
     hsc-science: HSC পদার্থ/রসায়ন/জীববিজ্ঞান/উচ্চতর-গণিত
-    all: every officially linked artifact (48)
+    all: every officially linked artifact (54)
 """
 
 from __future__ import annotations
@@ -157,6 +157,20 @@ def main() -> int:
         ),
     )
     args = parser.parse_args()
+
+    if args.ocr:
+        # Fail loudly up front: without pdftoppm/tesseract/ben data every
+        # scan page would degrade to "unusable" one silent failure at a time.
+        from bangla_gpt_api.nctb.ocr import ocr_available
+
+        if not ocr_available():
+            print(
+                "::error::--ocr requested but pdftoppm + tesseract (ben data) are not "
+                "available; refusing to build a silently-empty OCR corpus. "
+                "Set OCR_TESSDATA_DIR or install poppler+tesseract.",
+                file=sys.stderr,
+            )
+            return 2
 
     raw_dir = args.data_dir / "raw"
     manifest_path = args.data_dir / "manifests" / "acquisition_manifest.jsonl"

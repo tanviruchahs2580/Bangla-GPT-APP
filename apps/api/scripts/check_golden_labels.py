@@ -16,6 +16,7 @@ Exit codes: 0 = valid (/ complete under --strict), 1 = errors, 2 = usage/input.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,8 +26,13 @@ DEFAULT_CANDIDATES = REPO_ROOT / "apps" / "api" / "eval" / "golden_v4_candidates
 _LABEL_FIELDS = ("expected_grounded", "reviewer", "reviewed_at")
 
 
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
 def validate(payload: dict, *, strict: bool = False) -> list[str]:
     """Return structural/incompleteness errors for a candidates payload."""
+    if not isinstance(payload, dict):
+        return ["candidates payload must be a JSON object"]
     items = payload.get("items")
     if not isinstance(items, list) or not items:
         return ["candidates payload has no items"]
@@ -35,7 +41,12 @@ def validate(payload: dict, *, strict: bool = False) -> list[str]:
     seen_questions: set[tuple] = set()
     unlabeled = 0
     for item in items:
+        if not isinstance(item, dict):
+            errors.append("item: must be a JSON object")
+            continue
         label = f"item {item.get('id', '?')}"
+        if not str(item.get("id") or "").strip():
+            errors.append(f"{label}: id is required")
         if item.get("id") in seen_ids:
             errors.append(f"{label}: duplicate id")
         seen_ids.add(item.get("id"))
@@ -57,10 +68,12 @@ def validate(payload: dict, *, strict: bool = False) -> list[str]:
                     f"{label}: labeled but missing {', '.join(missing)} "
                     "(a verdict needs expected_grounded + reviewer + reviewed_at)"
                 )
-            elif not isinstance(item.get("expected_grounded"), bool):
+            if not isinstance(item.get("expected_grounded"), bool):
                 errors.append(f"{label}: expected_grounded must be a boolean")
-            elif not str(item.get("reviewer")).strip():
+            if not str(item.get("reviewer") or "").strip():
                 errors.append(f"{label}: reviewer must be a non-empty identifier")
+            if not _DATE_RE.match(str(item.get("reviewed_at") or "")):
+                errors.append(f"{label}: reviewed_at must be YYYY-MM-DD")
         elif status == "unlabeled":
             unlabeled += 1
             if present:

@@ -11,6 +11,7 @@ encoding ``"ocr"``. The fallback is off by default and never faked.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -50,8 +51,6 @@ def _drop_standalone_reph(text: str) -> str:
     reph invariant (zero word-final reph) exists to catch exactly this.
     Word-internal reph (ধর্ম, কর্ম) is untouched.
     """
-    import re
-
     # Tesseract emits র্‌ (reph + ZWNJ presentation form); consume the joiner.
     return re.sub(r"(^|\s)র্[\u200c\u200d]?(?=\s|$)", r"\1", text)
 
@@ -82,6 +81,9 @@ class ExtractionResult:
     #: set when the page loop stopped at a cap — a truncated book must be
     #: distinguishable from a short one downstream (V4 G7).
     truncated_to_pages: int | None = None
+    #: pages where the OCR lane was attempted and failed (tool missing/error);
+    #: counted so a mis-provisioned build host cannot silently degrade.
+    ocr_failures: int = 0
 
     @property
     def ok(self) -> bool:
@@ -159,6 +161,7 @@ def extract_pdf(
                     )
                 except Exception:  # one failed page never kills a book
                     ocr_text = ""
+                    result.ocr_failures += 1
                 if ocr_text.strip() and bangla_char_ratio(ocr_text) > 0.2:
                     raw = ocr_text
                     encoding = "ocr"
