@@ -15,13 +15,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- feat(api): add generated OpenAPI contract inventory and source-registry checker
+- feat(api): subject-scoped label candidates and registry-mode blocker counts
+- feat(nctb): add OCR adapter and register approved Class 6 (2025) textbooks
+
+### Fixed
+
+- fix(nctb): LF-stable acquisition ledger appends
+- fix(nctb): map Class 6 textbook subjects and exempt cited consonants from reph invariant
+- fix(retrieval): make retained generations re-activatable for rollback
+
+### Documentation
+
+- docs: canonicalize DPIA as v1.0 ready-for-signature
+
+### Other
+
+- data(nctb): ingest approved Class 6 (2025) textbooks via OCR pipeline
+
+## v0.16.0 - 2026-12-12
+
+### Added
+
 - feat(web): khata redesign — tutor composer on the first screen, grounded-answer margin, chalkboard dark theme
 - feat(web): show the native build stamp in the footer
 
 ### Fixed
 
+- fix(api): enterprise audit remediation - session hardening, schema hardening, durable revocation
+- fix(api): register PG timezone listener tolerantly and pin DB-16 pool
+- fix(api): tolerance and pins after upstream rebase - PG listener, pool, version parity
+- fix(ci): boot-time alembic path, error-code parity, visual baselines and review sheet
 - fix(deps): clear two CI drifts that block every PR
+- fix(test): PG erasure fixture drops raw vector table; export branch coverage
+- fix(web): keep AdminDashboard within its page-size ceiling after purge typing
 - fix(web): stop native shells registering the PWA service worker
+- fix(web): type the purge response and refresh the OpenAPI fixture version
+
+### Changed
+
+- refactor(api): extract revocation/cap and student-received export helpers
 
 ### Documentation
 
@@ -29,6 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Maintenance
 
+- chore(eval): regenerate baseline_v3 with identity binding
+- chore(release): v0.16.0 - CI pins, compose hardening, audit docs and DPIA/SLO
+- chore: regenerate the CHANGELOG
 - chore: regenerate the CHANGELOG for the khata redesign
 - chore: regenerate the CHANGELOG for v0.15.0
 
@@ -38,6 +74,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Merge pull request #148 from tanviruchahs2580/chore/changelog-0.15.0
 - Merge pull request #173 from tanviruchahs2580/claude/intelligent-mayer-f9gnd5
 - Merge pull request #174 from tanviruchahs2580/dependabot/pip/apps/api/python-dependencies-287756c870
+- Merge pull request #175 from tanviruchahs2580/fix/native-sw-guard-build-stamp
+- Merge pull request #176 from tanviruchahs2580/dependabot/npm_and_yarn/apps/web/multi-4b6a187b28
+- Merge pull request #177 from tanviruchahs2580/dependabot/npm_and_yarn/apps/web/cross-spawn-7.1.2
+- Merge pull request #179 from tanviruchahs2580/dependabot/npm_and_yarn/apps/web/multi-00f335682b
+
 
 ## v0.15.0 - 2026-11-18
 
@@ -57,14 +98,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- fix(api): enterprise audit remediation - session hardening, schema hardening, durable revocation
-- fix(api): register PG timezone listener tolerantly and pin DB-16 pool
-- fix(ci): boot-time alembic path, error-code parity, visual baselines and review sheet
-- fix(api): tolerance and pins after upstream rebase - PG listener, pool, version parity
-- fix(test): PG erasure fixture drops raw vector table; export branch coverage
-- refactor(api): extract revocation/cap and student-received export helpers
-- fix(web): type the purge response and refresh the OpenAPI fixture version
-- fix(web): keep AdminDashboard within its page-size ceiling after purge typing
 - fix(android): read the web version from the correct package.json path
 - fix(ci): add CodeQL workflow_dispatch for bot-merged release gating
 - fix(ci): retry Trivy only on the vulnerability-DB bootstrap failure
@@ -89,7 +122,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Maintenance
 
-- chore(eval): regenerate baseline_v3 with identity binding
 - chore(android): restore LF endings and the trailing newline in build.gradle
 - chore(docs): refresh generated native review sheet
 - chore(release): regenerate the OpenAPI fixture for 0.15.0; notice the generated maskable icons
