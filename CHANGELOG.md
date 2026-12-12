@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - fix(nctb): LF-stable acquisition ledger appends
+- fix(nctb): OCR build preflight, failure counting, edition block, label hardening
 - fix(nctb): map Class 6 textbook subjects and exempt cited consonants from reph invariant
 - fix(retrieval): make retained generations re-activatable for rollback
 
@@ -29,11 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - docs: canonicalize DPIA as v1.0 ready-for-signature
 - docs: fix repo-relative path in educator labelling protocol
+- docs: regenerate changelog after labelling protocol fix
 - docs: regenerate changelog for the enterprise remediation branch
+- docs: rollout note and corpus counts for Class 6 ingestion
 
 ### Other
 
 - data(nctb): ingest approved Class 6 (2025) textbooks via OCR pipeline
+- data(nctb): regenerate manifest/eval/candidates under reviewed code
 
 ## v0.16.0 - 2026-12-12
 
