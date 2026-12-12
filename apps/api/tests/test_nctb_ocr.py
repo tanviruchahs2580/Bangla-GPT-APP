@@ -1,0 +1,214 @@
+"""OCR fallback for image-only NCTB textbook PDFs (Class 6 2025 route).
+
+The 2025 Class 6 PDFs published by NCTB have no text layer at all (verified:
+0 extractable chars in Math/Science). `extract_pdf` must keep its current
+behaviour by default, and only OCR a page when explicitly enabled — with the
+result honestly labelled encoding="ocr", never faked as a text layer.
+"""
+
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from bangla_gpt_api.nctb import ocr as ocr_mod
+
+BANGLA_PAGE = "জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড অনুশীলনী গণিত সংখ্যা"
+
+
+class _FakePage:
+    def __init__(self, text):
+        self._text = text
+
+    def extract_text(self):
+        return self._text
+
+
+def _reader(pages):
+    class FakeReader:
+        pass
+
+    FakeReader.pages = pages
+    return FakeReader()
+
+
+def test_ocr_image_uses_ben_language():
+    seen = {}
+
+    def fake_run(argv, input_bytes=None):
+        seen["argv"] = argv
+        return 0, BANGLA_PAGE.encode("utf-8"), b""
+
+    with patch.object(ocr_mod, "_run_command", fake_run):
+        text = ocr_mod.ocr_image(b"\x89PNG-fake")
+    assert "অনুশীলনী" in text
+    assert any("ben" in arg for arg in seen["argv"])
+
+
+def test_ocr_pdf_page_renders_then_ocrs(tmp_path):
+    pdf = tmp_path / "book.pdf"
+    pdf.write_bytes(b"%PDF-fake")
+    calls = []
+
+    def fake_run(argv, input_bytes=None):
+        calls.append(argv)
+        if "pdftoppm" in argv[0]:
+            prefix = argv[-1]
+            Path(prefix + "-11.png").write_bytes(b"\x89PNG-fake")
+            return 0, b"", b""
+        return 0, BANGLA_PAGE.encode("utf-8"), b""
+
+    with patch.object(ocr_mod, "_run_command", fake_run):
+        text = ocr_mod.ocr_pdf_page(pdf, 11)
+    assert "অনুশীলনী" in text
+    render = calls[0]
+    assert "-f" in render and "11" in render
+    assert "-r" in render  # explicit DPI, not a tool default
+
+
+def test_ocr_pdf_page_raises_when_tools_fail(tmp_path):
+    pdf = tmp_path / "book.pdf"
+    pdf.write_bytes(b"%PDF-fake")
+
+    def failing(argv, input_bytes=None):
+        return 1, b"", b"boom"
+
+    with patch.object(ocr_mod, "_run_command", failing):
+        with pytest.raises(ocr_mod.OcrError):
+            ocr_mod.ocr_pdf_page(pdf, 1)
+
+
+def test_extract_default_does_not_ocr_image_only_pages(monkeypatch):
+    from bangla_gpt_api.nctb import extract as extract_mod
+
+    def boom(*a, **k):  # pragma: no cover - must never be called
+        raise AssertionError("OCR must stay off by default")
+
+    monkeypatch.setattr(extract_mod, "_ocr_text_for_page", boom)
+    pdf = Path("dummy.pdf")
+    with patch("pypdf.PdfReader", return_value=_reader([_FakePage("")])):
+        result = extract_mod.extract_pdf(pdf)
+    assert result.pages[0].encoding == "unusable"
+    assert not result.pages[0].usable
+
+
+def test_extract_ocr_fallback_labels_encoding_and_cleans(monkeypatch):
+    from bangla_gpt_api.nctb import extract as extract_mod
+
+    monkeypatch.setattr(extract_mod, "_ocr_text_for_page", lambda path, n: BANGLA_PAGE)
+    pdf = Path("dummy.pdf")
+    with patch(
+        "pypdf.PdfReader",
+        return_value=_reader([_FakePage(""), _FakePage(BANGLA_PAGE)]),
+    ):
+        result = extract_mod.extract_pdf(pdf, ocr_fallback=True)
+    # OCR ran only for the empty page; the text page kept its unicode lane.
+    assert result.pages[0].encoding == "ocr"
+    assert result.pages[0].usable
+    assert "অনুশীলনী" in result.pages[0].text
+    assert result.pages[1].encoding == "unicode"
+    report = extract_mod.qc_pages(result.pages)
+    assert report["page_encodings"] == {"ocr": 1, "unicode": 1}
+
+
+def test_extract_ocr_failure_leaves_page_unusable_not_raised(monkeypatch):
+    from bangla_gpt_api.nctb import extract as extract_mod
+
+    def boom(*a, **k):
+        raise ocr_mod.OcrError("tesseract missing")
+
+    monkeypatch.setattr(extract_mod, "_ocr_text_for_page", boom)
+    pdf = Path("dummy.pdf")
+    with patch("pypdf.PdfReader", return_value=_reader([_FakePage("")])):
+        result = extract_mod.extract_pdf(pdf, ocr_fallback=True)
+    assert result.ok
+    assert result.pages[0].encoding == "unusable"
+
+
+def test_ocr_lane_drops_standalone_reph_tokens(monkeypatch):
+    """OCR layout noise emits lone র্ tokens; a lone র্ is never a Bangla word.
+
+    The born-digital lane is untouched — this runs only on OCR output.
+    """
+    from bangla_gpt_api.nctb import extract as extract_mod
+
+    # Tesseract emits the presentation form র্‌ (reph + ZWNJ); both must drop.
+    noisy = "অপ্রকৃত ভগ্নাংশ: র্ সাধারণ র্‌ ভগ্নাংশে ধর্ম বজায় থাকে"
+    monkeypatch.setattr(extract_mod, "_ocr_text_for_page", lambda path, n: noisy)
+    pdf = Path("dummy.pdf")
+    with patch("pypdf.PdfReader", return_value=_reader([_FakePage("")])):
+        result = extract_mod.extract_pdf(pdf, ocr_fallback=True)
+    text = result.pages[0].text
+    assert " র্ " not in f" {text} "
+    assert "র্‌" not in text
+    assert "ধর্ম" in text  # legitimate word-internal reph untouched
+    assert result.pages[0].encoding == "ocr"
+
+
+def test_class6_acquisition_stamps_2025_not_2012(tmp_path):
+    """acquire_many must not stamp the 2012 curriculum edition on 2025 books."""
+    from bangla_gpt_api.nctb.acquisition import acquire_many
+    from bangla_gpt_api.nctb.sources import CLASS6_2025_ARTIFACTS
+
+    def fake_fetch(url):
+        return b"%PDF-fake-body-" + url.encode()[-8:], "application/pdf"
+
+    records = acquire_many(
+        list(CLASS6_2025_ARTIFACTS[:1]),
+        tmp_path / "raw",
+        tmp_path / "manifests" / "acquisition_manifest.jsonl",
+        delay_seconds=0,
+        fetcher=fake_fetch,
+    )
+    assert records[0].source_status == "acquired"
+    assert records[0].curriculum_year == "2025"
+    assert records[0].edition != "প্রকাশকাল ২০১২"
+
+
+def test_acquire_accepts_octet_stream_pdf_by_magic(tmp_path):
+    """Google Drive serves PDFs as application/octet-stream; magic decides."""
+    from bangla_gpt_api.nctb.acquisition import acquire_artifact
+    from bangla_gpt_api.nctb.sources import CLASS6_2025_ARTIFACTS
+
+    def fake_fetch(url):
+        return b"%PDF-1.6 fake-body", "application/octet-stream"
+
+    record = acquire_artifact(
+        CLASS6_2025_ARTIFACTS[0],
+        tmp_path / "raw",
+        tmp_path / "acquisition_manifest.jsonl",
+        delay_seconds=0,
+        fetcher=fake_fetch,
+    )
+    assert record.source_status == "acquired"
+    assert (tmp_path / "raw" / record.file_name).exists()
+
+
+def test_acquire_still_rejects_non_pdf_octet_stream(tmp_path):
+    from bangla_gpt_api.nctb.acquisition import acquire_artifact
+    from bangla_gpt_api.nctb.sources import CLASS6_2025_ARTIFACTS
+
+    def fake_fetch(url):
+        return b"<html>not a pdf</html>", "application/octet-stream"
+
+    record = acquire_artifact(
+        CLASS6_2025_ARTIFACTS[0],
+        tmp_path / "raw",
+        tmp_path / "acquisition_manifest.jsonl",
+        delay_seconds=0,
+        fetcher=fake_fetch,
+    )
+    assert record.source_status == "failed"
+
+
+def test_class6_2025_artifacts_registered():
+    from bangla_gpt_api.nctb import CLASS6_2025_ARTIFACTS
+    from bangla_gpt_api.nctb.sources import find_artifact
+
+    assert len(CLASS6_2025_ARTIFACTS) == 6
+    ids = [a.source_id for a in CLASS6_2025_ARTIFACTS]
+    assert len(set(ids)) == 6
+    for artifact in CLASS6_2025_ARTIFACTS:
+        assert artifact.level == "secondary"
+        assert "drive.google.com" in artifact.url
+        assert find_artifact(artifact.file_id[:8]) is artifact

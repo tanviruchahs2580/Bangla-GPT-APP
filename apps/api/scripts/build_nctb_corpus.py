@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 from bangla_gpt_api.data.nctb_loader import attach_detected_classes
-from bangla_gpt_api.nctb import HSC_ARTIFACTS, SECONDARY_ARTIFACTS
+from bangla_gpt_api.nctb import CLASS6_2025_ARTIFACTS, HSC_ARTIFACTS, SECONDARY_ARTIFACTS
 from bangla_gpt_api.nctb.acquisition import acquire_many
 from bangla_gpt_api.nctb.corpus import (
     build_corpus_manifest,
@@ -54,15 +54,19 @@ SUBSETS = {
         "ca39e595",  # জীববিজ্ঞান
         "9c44bb8f",  # উচ্চতর গণিত
     ],
+    # Approved Class 6 (2025) student textbooks — image-only scans; build
+    # with --ocr (see bangla_gpt_api.nctb.ocr).
+    "class6-2025": [a.file_id[:8] for a in CLASS6_2025_ARTIFACTS],
 }
 
 
 def _select(subset: str):
     if subset == "all":
-        return list(SECONDARY_ARTIFACTS) + list(HSC_ARTIFACTS)
+        return list(SECONDARY_ARTIFACTS) + list(HSC_ARTIFACTS) + list(CLASS6_2025_ARTIFACTS)
     prefixes = SUBSETS[subset]
     pool = {a.file_id[:8]: a for a in SECONDARY_ARTIFACTS}
     pool.update({a.file_id[:8]: a for a in HSC_ARTIFACTS})
+    pool.update({a.file_id[:8]: a for a in CLASS6_2025_ARTIFACTS})
     return [pool[p] for p in prefixes]
 
 
@@ -137,6 +141,14 @@ def main() -> int:
         "--max-pages", type=int, default=None, help="limit extraction to first N pages (debug)"
     )
     parser.add_argument(
+        "--ocr",
+        action="store_true",
+        help=(
+            "OCR image-only pages (Class 6 2025 scans) via pdftoppm+tesseract "
+            "ben; results are labelled encoding=ocr in QC/manifest provenance"
+        ),
+    )
+    parser.add_argument(
         "--allow-failing-content-gate",
         action="store_true",
         help=(
@@ -174,6 +186,7 @@ def main() -> int:
             out_normalized,
             report_path,
             max_pages=args.max_pages,
+            ocr_fallback=args.ocr,
         )
         print(
             f"{summary.get('subject_bn', '?')}: usable "

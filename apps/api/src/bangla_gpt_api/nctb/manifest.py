@@ -91,6 +91,7 @@ def make_record(
     curriculum_year: str,
     status: str,
     error: str | None = None,
+    edition: str | None = None,
 ) -> SourceRecord:
     return SourceRecord(
         source_id=artifact_source_id,
@@ -105,7 +106,11 @@ def make_record(
         subject_bn=subject_bn,
         book=subject_bn,
         curriculum_year=curriculum_year,
-        edition=("প্রকাশকাল ২০১২" if level == "secondary" else "UNKNOWN"),
+        # Default preserves the gov.bd listing-page editions exactly; callers
+        # for other listings (e.g. the 2025 textbook portal) pass edition.
+        edition=edition
+        if edition is not None
+        else ("প্রকাশকাল ২০১২" if level == "secondary" else "UNKNOWN"),
         source_status=status,
         error=error,
     )

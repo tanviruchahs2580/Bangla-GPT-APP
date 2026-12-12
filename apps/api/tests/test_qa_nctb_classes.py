@@ -216,13 +216,20 @@ def test_real_covers_detect_the_declared_classes() -> None:
             (REAL_CORPUS / "extracted" / f"{source_id}.pages.json").read_text(encoding="utf-8")
         )
         assert detect_source_classes(payload) == expected, source_id
-    # The secondary curriculum documents' covers are legacy-font garbled, so
-    # they stay undetected -- the loader must not invent a class for them.
+    # The secondary curriculum covers are legacy-font garbled in their text
+    # layer, so under pypdf-only extraction they stayed undetected. The OCR
+    # fallback (2026-12-12 Class 6 build) recovered two printed covers
+    # verbatim ("ষষ্ঠ-দশম শ্রেণি" -> the declared 6-10 range, measured not
+    # invented); the other two covers still yield no readable declaration
+    # and must stay undetected -- the loader must not invent a class.
+    for source_id in ("nctb-secondary-3ce5065b7a32", "nctb-secondary-e39c58d35764"):
+        payload = json.loads(
+            (REAL_CORPUS / "extracted" / f"{source_id}.pages.json").read_text(encoding="utf-8")
+        )
+        assert detect_source_classes(payload) == (6, 7, 8, 9, 10), source_id
     for source_id in (
-        "nctb-secondary-3ce5065b7a32",
         "nctb-secondary-be50d8aff8d5",
         "nctb-secondary-ca0d6bd886b7",
-        "nctb-secondary-e39c58d35764",
     ):
         payload = json.loads(
             (REAL_CORPUS / "extracted" / f"{source_id}.pages.json").read_text(encoding="utf-8")

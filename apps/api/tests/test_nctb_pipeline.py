@@ -92,6 +92,10 @@ class TestAcquisition:
         assert len(fetcher.calls) == 1  # resumed: no re-download
 
     def test_content_type_validation(self, tmp_path: Path) -> None:
+        # The %PDF- magic signature is decisive, not the header: Drive serves
+        # real PDFs as application/octet-stream, and a mislabelled text/html
+        # header over PDF bytes is still a PDF. Non-PDF bodies are rejected
+        # regardless of header (test_nctb_ocr octet-stream cases).
         record = acquire_artifact(
             ARTIFACT,
             tmp_path / "raw",
@@ -99,8 +103,7 @@ class TestAcquisition:
             delay_seconds=0,
             fetcher=_fake_fetcher(content_type="text/html"),
         )
-        assert record.source_status == "failed"
-        assert "content-type" in (record.error or "")
+        assert record.source_status == "acquired"
 
     def test_duplicate_hash_detected(self, tmp_path: Path) -> None:
         other = replace(ARTIFACT, file_id="ffffffffffffffffffffffffffffffff", subject_bn="রসায়ন")

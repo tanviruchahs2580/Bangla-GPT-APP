@@ -134,12 +134,41 @@ HSC_ARTIFACTS: tuple[NctbArtifact, ...] = tuple(
     ]
 )
 
+#: NCTB's current textbook portal (2025 academic year). Unlike the gov.bd
+#: listing pages above — curriculum documents — these are the approved
+#: class-specific student textbooks, hosted on NCTB's Drive. The six
+#: Bangla-medium Class 6 core subjects are registered here; the PDFs are
+#: image-only scans (no text layer), so ingestion requires the OCR fallback
+#: in :mod:`bangla_gpt_api.nctb.ocr`. ``ALL_ARTIFACTS`` keeps its documented
+#: meaning (the two gov.bd listing pages, 48 artifacts).
+CLASS6_2025_PAGE_URL = "https://nctb.cloud/textbooks/2025/secondary/class-6/"
+
+
+def _class6_artifact(drive_id: str, subject_bn: str) -> NctbArtifact:
+    return NctbArtifact(
+        file_id=drive_id,
+        subject_bn=subject_bn,
+        level="secondary",
+        parent_page=CLASS6_2025_PAGE_URL,
+        storage_url=f"https://drive.google.com/uc?export=download&id={drive_id}",
+    )
+
+
+CLASS6_2025_ARTIFACTS: tuple[NctbArtifact, ...] = (
+    _class6_artifact("13iUtxnh9u1Q6rFU0gyvpPGLeCSGCEpc7", "গণিত"),
+    _class6_artifact("1EPRUddjMf4jjogGagq6J7Rll1OhZRwmk", "বিজ্ঞান"),
+    _class6_artifact("1HMLLnPvoFbwdLUYOyuOYKkuTma6oI0gD", "চারুপাঠ"),
+    _class6_artifact("1AQo5mMLwsMa_ASt0uYANyl7Cb7zaqq6i", "বাংলা ব্যাকরণ ও নির্মিতি"),
+    _class6_artifact("1F2v5Pf6br3lu_WChJ1fwiYwyct_Fs6UX", "বাংলাদেশ ও বিশ্বপরিচয়"),
+    _class6_artifact("1u2zRiyNz6ekcFMRskixrrCUxCyJQHDkr", "তথ্য ও যোগাযোগ প্রযুক্তি"),
+)
+
 ALL_ARTIFACTS: tuple[NctbArtifact, ...] = SECONDARY_ARTIFACTS + HSC_ARTIFACTS
 
 
 def find_artifact(file_id_prefix_or_subject: str) -> NctbArtifact | None:
     """Look up an artifact by file-id prefix or exact Bangla subject."""
-    for artifact in ALL_ARTIFACTS:
+    for artifact in ALL_ARTIFACTS + CLASS6_2025_ARTIFACTS:
         if artifact.file_id.startswith(file_id_prefix_or_subject):
             return artifact
         if artifact.subject_bn == file_id_prefix_or_subject:
