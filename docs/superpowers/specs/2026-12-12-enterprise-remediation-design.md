@@ -180,6 +180,39 @@ committing NCTB corpus content; regenerating `baseline_v3.json`; lowering any
 coverage/lint ratchet. Anti-goal: a system that answers more but proves less —
 every phase must keep refusal a correct, measurable outcome.
 
+## 7a. Rollout note (added 2026-12-12 after whole-branch review)
+
+The Phase 0 plan's "no `src/` changes" constraint applied to Phase 0 only.
+Phase 1 (executed under owner delegation the same day) changed serving-plane
+code in disclosed, test-pinned ways — OCR extraction lane (default-off),
+retained-generation rollback, Class 6 subject mapping, acquisition
+validation — and regenerated the committed corpus provenance
+(`corpus_manifest.json`: 9 → 15 sources, 847 → 1,731 source chunks,
+2,486 served index chunks).
+
+Deploy rules that follow:
+
+1. **Deploy code and corpus artifacts atomically.** The new manifest's
+   hashes/fingerprint describe the 15-source corpus; serving the new code
+   against a stale 9-source `data/nctb/` (or vice versa) mismatches derived
+   digests and must be treated as a failed deploy, per
+   `scripts/check_corpus_manifest.py`.
+2. **Pre-deploy legal gate (I2):** the six Class 6 textbooks carry
+   `display_excerpts: "not_confirmed"` in
+   `data/nctb/manifests/source_registry.json`. Do not deploy the new corpus
+   to student-facing serving until legal confirms excerpt display.
+   Report-mode checker exit 0 is not clearance.
+3. Served answers change for Class 6 topics once deployed (real textbook
+   chunks, OCR-extracted; digit fidelity is a known OCR limitation pending
+   educator audit). Two legacy covers also changed class-attribution basis
+   (level-range → detected) via OCR-recovered covers; loader targets are
+   unchanged.
+4. Legacy extracts shifted slightly with the already-pinned pypdf 7.2.0
+   (e.g. usable pages 91 → 93 incl. OCR'd covers) — this is the correct
+   current-pin extraction, recorded here because it was a side effect.
+5. OCR builds now preflight (`--ocr` refuses without pdftoppm/tesseract-ben)
+   and count per-page OCR failures into QC summaries.
+
 ## 8. Review focus (failure inputs the phases must pin with tests)
 
 1. Corpus absent in CI → eval must report NOT RUN, never silent green.

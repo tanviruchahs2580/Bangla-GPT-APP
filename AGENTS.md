@@ -19,7 +19,7 @@ manifest**; the two apps are independent.
 |---|---|---|
 | API | `apps/api` | Python **FastAPI** ≥ 0.115, SQLAlchemy 2 **sync**, Alembic, pyjwt, argon2-cffi, arq + redis |
 | Web | `apps/web` | React 18, Vite 5, react-router-dom 7, TanStack React Query 5, **plain CSS** (no Tailwind), Capacitor 7 |
-| Corpus | `data/nctb/` | 9 NCTB PDFs → 847 source chunks / 1598 index chunks (content gitignored, provenance committed; recounted 2026-12-11) |
+| Corpus | `data/nctb/` | 15 sources (9 curriculum documents + 6 approved Class 6 (2025) textbooks, OCR-extracted) → 1731 source chunks / 2486 index chunks (content gitignored, provenance committed; recounted 2026-12-12) |
 | Eval | `apps/api/eval/` | Golden sets v2/v3, redteam set, regression baselines |
 
 ## 2. Runtime — pin it, do not inherit it
