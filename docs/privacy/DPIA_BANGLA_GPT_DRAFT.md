@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Document** | DPIA_BANGLA_GPT_DRAFT.md |
-| **Status** | **DRAFT — NOT LEGALLY APPROVED.** Engineering DPIA draft; not legal advice, not certification, not a compliance statement. |
-| **Version** | 0.1 (2026-11-18) |
+| **Document** | DPIA_BANGLA_GPT_DRAFT.md (**canonical DPIA** as of 2026-12-12) |
+| **Status** | **READY FOR SIGNATURE — UNSIGNED.** Engineering DPIA; not legal advice, not certification, not a compliance statement. Supersedes the v0.1 draft of 2026-11-18 and the parallel draft formerly at `docs/security/DPIA.md` (banner added there; its 2026-12-11 facts are absorbed in §21). |
+| **Version** | 1.0 (2026-12-12) |
 | **Prepared by** | Engineering (evidence-first workstream E of the mobile-platform-hardening release) |
 | **Reviewers required** | Platform owner; external legal counsel (Bangladesh law); DPO/Chief Data Officer candidate (see §18–19) |
 | **Next review** | On counsel feedback, or at each vendor/contract change, whichever first |
@@ -306,3 +306,25 @@ are school-mediated; DPO/Chief Data Officer determination (Act §23 per the inde
 **What was NOT verified and why:** live vendor payload capture (synthetic-only
 environment); vendor contract terms (owner/vendor action); clause-level text of Act 63 of
 2026 (Bijoy-encoded PDF; counsel task); per-environment infrastructure values (redacted).
+
+## 21. Addendum 2026-12-12 — post-baseline control changes (from Tier-2 remediation records)
+
+Absorbed from the superseded `docs/security/DPIA.md` draft (2026-12-11) so the
+canonical assessment is current at signature. `PARTIALLY VERIFIED`: sourced
+from that draft's evidence claims; re-verify against code at signing.
+
+- **SEC-01 closed (engineering side):** production boot refuses an unset
+  `LLM_DATA_USE_TIER` with a billable provider. The operator/legal
+  acknowledgement itself (§14) remains open.
+- **SEC-02 closed:** opt-in embedding/reranker egress is PII-redacted with
+  HTTPS enforcement; the default lane is a local deterministic embedder.
+- **Retention sweep now runs in both deployment modes** (inline loop added
+  2026-12-11; previously arq-only while the live mode never purged).
+- **Consent IP derivation honours trusted-proxy headers** (2026-12-11);
+  verifiable guardian/school-mediated consent flow itself remains open (§14).
+- Durable + cache JTI revocation, fresh-auth-gated export, append-only audit
+  by convention (DB-level enforcement still open, §14).
+
+**Sign-off (unsigned — human act required):**
+
+Data controller ______________________  Date __________     DPO ______________________  Date __________
