@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-12",
+  "recorded_by": "engineering, under owner delegation 2026-12-12 (legal confirmation of display rights pending)",
+  "sources": [
+    {
+      "source_id": "nctb-hsc-28d03c592c2c",
+      "level": "hsc",
+      "subject_bn": "পদার্থবিদ্যা",
+      "edition": "UNKNOWN",
+      "curriculum_year": "UNKNOWN",
+      "language": "bn",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-hsc",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Curriculum document (not a class-specific textbook); classes derived by level range at load time."
+    },
+    {
+      "source_id": "nctb-hsc-9c44bb8ff649",
+      "level": "hsc",
+      "subject_bn": "উচ্চতর গণিত",
+      "edition": "UNKNOWN",
+      "curriculum_year": "UNKNOWN",
+      "language": "bn",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-hsc",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Curriculum document (not a class-specific textbook); classes derived by level range at load time."
+    },
+    {
+      "source_id": "nctb-hsc-a513203336f6",
+      "level": "hsc",
+      "subject_bn": "রসায়ন",
+      "edition": "UNKNOWN",
+      "curriculum_year": "UNKNOWN",
+      "language": "bn",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-hsc",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Curriculum document (not a class-specific textbook); classes derived by level range at load time."
+    },
+    {
+      "source_id": "nctb-hsc-ca39e5957513",
+      "level": "hsc",
+      "subject_bn": "জীববিজ্ঞান",
+      "edition": "UNKNOWN",
+      "curriculum_year": "UNKNOWN",
+      "language": "bn",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-hsc",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Curriculum document (not a class-specific textbook); classes derived by level range at load time."
+    },
+    {
+      "source_id": "nctb-secondary-13iUtxnh9u1Q",
+      "level": "secondary",
+      "subject_bn": "গণিত",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "curriculum_year": "2025",
+      "language": "bn",
+      "classes": [
+        6
+      ],
+      "class_attribution": "explicit-textbook",
+      "acquisition": "nctb-portal-2025-class6",
+      "extraction": "ocr-tesseract-ben",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Approved Class 6 student textbook (2025 academic year, NCTB textbook portal listing). Image-only PDF; text layer produced by explicit OCR adapter, encoding=ocr."
+    },
+    {
+      "source_id": "nctb-secondary-1AQo5mMLwsMa",
+      "level": "secondary",
+      "subject_bn": "বাংলা ব্যাকরণ ও নির্মিতি",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "curriculum_year": "2025",
+      "language": "bn",
+      "classes": [
+        6
+      ],
+      "class_attribution": "explicit-textbook",
+      "acquisition": "nctb-portal-2025-class6",
+      "extraction": "ocr-tesseract-ben",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Approved Class 6 student textbook (2025 academic year, NCTB textbook portal listing). Image-only PDF; text layer produced by explicit OCR adapter, encoding=ocr."
+    },
+    {
+      "source_id": "nctb-secondary-1EPRUddjMf4j",
+      "level": "secondary",
+      "subject_bn": "বিজ্ঞান",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "curriculum_year": "2025",
+      "language": "bn",
+      "classes": [
+        6
+      ],
+      "class_attribution": "explicit-textbook",
+      "acquisition": "nctb-portal-2025-class6",
+      "extraction": "ocr-tesseract-ben",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Approved Class 6 student textbook (2025 academic year, NCTB textbook portal listing). Image-only PDF; text layer produced by explicit OCR adapter, encoding=ocr."
+    },
+    {
+      "source_id": "nctb-secondary-1F2v5Pf6br3l",
+      "level": "secondary",
+      "subject_bn": "বাংলাদেশ ও বিশ্বপরিচয়",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "curriculum_year": "2025",
+      "language": "bn",
+      "classes": [
+        6
+      ],
+      "class_attribution": "explicit-textbook",
+      "acquisition": "nctb-portal-2025-class6",
+      "extraction": "ocr-tesseract-ben",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Approved Class 6 student textbook (2025 academic year, NCTB textbook portal listing). Image-only PDF; text layer produced by explicit OCR adapter, encoding=ocr."
+    },
+    {
+      "source_id": "nctb-secondary-1HMLLnPvoFbw",
+      "level": "secondary",
+      "subject_bn": "চারুপাঠ",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "curriculum_year": "2025",
+      "language": "bn",
+      "classes": [
+        6
+      ],
+      "class_attribution": "explicit-textbook",
+      "acquisition": "nctb-portal-2025-class6",
+      "extraction": "ocr-tesseract-ben",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Approved Class 6 student textbook (2025 academic year, NCTB textbook portal listing). Image-only PDF; text layer produced by explicit OCR adapter, encoding=ocr."
+    },
+    {
+      "source_id": "nctb-secondary-1u2zRiyNz6ek",
+      "level": "secondary",
+      "subject_bn": "তথ্য ও যোগাযোগ প্রযুক্তি",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "curriculum_year": "2025",
+      "language": "bn",
+      "classes": [
+        6
+      ],
+      "class_attribution": "explicit-textbook",
+      "acquisition": "nctb-portal-2025-class6",
+      "extraction": "ocr-tesseract-ben",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Approved Class 6 student textbook (2025 academic year, NCTB textbook portal listing). Image-only PDF; text layer produced by explicit OCR adapter, encoding=ocr."
+    },
+    {
+      "source_id": "nctb-secondary-3ce5065b7a32",
+      "level": "secondary",
+      "subject_bn": "বাংলা",
+      "edition": "প্রকাশকাল ২০১২",
+      "curriculum_year": "2012",
+      "language": "bn",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-2012",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Curriculum document (not a class-specific textbook); classes derived by level range at load time."
+    },
+    {
+      "source_id": "nctb-secondary-afda21d8556d",
+      "level": "secondary",
+      "subject_bn": "ইংরেজি",
+      "edition": "প্রকাশকাল ২০১২",
+      "curriculum_year": "2012",
+      "language": "en",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-2012",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Ledger labels language=bn; corrected to en here: measured bangla_char_ratio_on_usable=0.0376 (English-medium curriculum document)."
+    },
+    {
+      "source_id": "nctb-secondary-be50d8aff8d5",
+      "level": "secondary",
+      "subject_bn": "গণিত ও উচ্চতর গণিত",
+      "edition": "প্রকাশকাল ২০১২",
+      "curriculum_year": "2012",
+      "language": "bn",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-2012",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Curriculum document (not a class-specific textbook); classes derived by level range at load time."
+    },
+    {
+      "source_id": "nctb-secondary-ca0d6bd886b7",
+      "level": "secondary",
+      "subject_bn": "আইসিটি ও ক্যারিয়ার এডুকেশন",
+      "edition": "প্রকাশকাল ২০১২",
+      "curriculum_year": "2012",
+      "language": "bn",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-2012",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Curriculum document (not a class-specific textbook); classes derived by level range at load time."
+    },
+    {
+      "source_id": "nctb-secondary-e39c58d35764",
+      "level": "secondary",
+      "subject_bn": "বিজ্ঞান শাখার বিষয়সমূহ",
+      "edition": "প্রকাশকাল ২০১২",
+      "curriculum_year": "2012",
+      "language": "bn",
+      "classes": [],
+      "class_attribution": "level-range",
+      "acquisition": "govbd-listing-2012",
+      "extraction": "born-digital-text",
+      "rights": {
+        "storage": "permitted_restricted",
+        "indexing": "permitted_restricted",
+        "display_excerpts": "not_confirmed",
+        "basis": "Official NCTB public download; copyright NCTB/Government of Bangladesh. Use restricted to curriculum-grounded tutoring research/product. (acquisition ledger license_notes)",
+        "display_note": "Excerpt display to students requires explicit legal confirmation; not confirmed as of 2026-12-12."
+      },
+      "notes": "Curriculum document (not a class-specific textbook); classes derived by level range at load time."
+    }
+  ]
+}
