@@ -69,7 +69,10 @@ def load_manifest(path: Path) -> dict[str, SourceRecord]:
 
 def append_record(path: Path, record: SourceRecord) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as fh:
+    # newline="\n": ledger bytes are hashed into the corpus manifest, so the
+    # platform line ending must never leak in (CRLF appends on Windows made
+    # the committed blob's SHA diverge from the manifest's record).
+    with path.open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(record.to_json() + "\n")
 
 

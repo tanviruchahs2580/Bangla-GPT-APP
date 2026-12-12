@@ -201,6 +201,31 @@ def test_acquire_still_rejects_non_pdf_octet_stream(tmp_path):
     assert record.source_status == "failed"
 
 
+def test_append_record_writes_lf_only(tmp_path):
+    """Ledger bytes are hashed into the corpus manifest; CRLF appends on
+    Windows made the committed blob's SHA diverge from the manifest."""
+    from bangla_gpt_api.nctb.manifest import append_record, make_record
+
+    record = make_record(
+        artifact_source_id="nctb-secondary-test",
+        url="https://example.invalid/x.pdf",
+        parent_url="https://example.invalid/",
+        content_hash="0" * 64,
+        file_name="x.pdf",
+        file_type="application/pdf",
+        file_size=3,
+        level="secondary",
+        subject_bn="গণিত",
+        curriculum_year="2025",
+        status="acquired",
+        edition="2025 academic year (NCTB textbook portal)",
+    )
+    target = tmp_path / "acquisition_manifest.jsonl"
+    append_record(target, record)
+    append_record(target, record)
+    assert b"\r" not in target.read_bytes()
+
+
 def test_class6_2025_artifacts_registered():
     from bangla_gpt_api.nctb import CLASS6_2025_ARTIFACTS
     from bangla_gpt_api.nctb.sources import find_artifact

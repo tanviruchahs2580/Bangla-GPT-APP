@@ -33,7 +33,7 @@ def _run_command(argv: list[str], input_bytes: bytes | None = None) -> tuple[int
     """Run one external tool; returns (returncode, stdout, stderr)."""
     # argv is built internally from probed tool paths and integer page/DPI
     # arguments; no shell, no user-controlled command string.
-    proc = subprocess.run(  # noqa: S603
+    proc = subprocess.run(  # noqa: S603 - argv built internally from probed tool paths and integer page/DPI args; no shell, no user input
         argv,
         input=input_bytes,
         capture_output=True,

@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "built_at": "2026-12-12T12:46:53+00:00",
+  "built_at": "2026-12-12T16:32:59+00:00",
   "edition": {
     "secondary": "প্রকাশকাল ২০১২",
     "hsc": "UNKNOWN",
@@ -26,7 +26,7 @@
   },
   "acquisition_manifest": {
     "path": "manifests/acquisition_manifest.jsonl",
-    "sha256": "0968049469687839718f21122c99abbd3b96436b45725ef37bc282f0e032bf71"
+    "sha256": "5ecd163d094ad68541c4efd785dca3b48d3a018f34364c1310da74c4868a6cae"
   },
   "sources": [
     {
@@ -481,13 +481,13 @@
   },
   "derived": {
     "quality_report_sha256": "48e5a9566feedf28677f2ed17673c0994f38ea4d4dca85877bf486168e67539c",
-    "retrieval_eval_sha256": "410d4b38c5827d2e2283aed67a071800ad8fce21bd7d2db4e3f2509c368475f3",
+    "retrieval_eval_sha256": "fc1901f456b8045d28c15d5500950a28171539c36e43e189cff0b92f61915e98",
     "index_chunks": 2486,
     "index_id_hash": "cbddfad09c32a5c99ef8073dcd15a7cec27f5f54874b6b75aef80a23e7bad758",
     "embedder": {
       "name": "hash-ngram-local",
       "dim": 384
     },
-    "retrieval_evaluated_at": "2026-12-12T12:48:35+00:00"
+    "retrieval_evaluated_at": "2026-12-12T16:34:35+00:00"
   }
 }
