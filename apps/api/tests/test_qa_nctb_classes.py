@@ -237,6 +237,17 @@ def test_real_covers_detect_the_declared_classes() -> None:
         assert detect_source_classes(payload) == (), source_id
 
 
+def test_class6_textbook_subjects_are_mapped() -> None:
+    """Class 6 (2025) textbook subjects must reach subject filters (not 'general')."""
+    from bangla_gpt_api.data.nctb_loader import SUBJECT_KEYS
+
+    assert SUBJECT_KEYS["গণিত"] == "mathematics"
+    assert SUBJECT_KEYS["বিজ্ঞান"] == "science"
+    assert SUBJECT_KEYS["চারুপাঠ"] == "bangla"
+    assert SUBJECT_KEYS["বাংলা ব্যাকরণ ও নির্মিতি"] == "bangla"
+    assert SUBJECT_KEYS["বাংলাদেশ ও বিশ্বপরিচয়"] == "bangladesh-global-studies"
+
+
 @pytest.mark.skipif(not REAL_CORPUS_AVAILABLE, reason="real NCTB corpus not present")
 def test_real_corpus_loads_the_same_scope_after_the_fix() -> None:
     """HSC sources use their detected cover classes; the total stays 2599."""

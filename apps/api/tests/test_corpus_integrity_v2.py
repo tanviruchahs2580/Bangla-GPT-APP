@@ -147,6 +147,11 @@ def test_word_final_reph_is_ungrammatical_and_detectable() -> None:
     assert word_final_reph_count("") == 0
     # A bare reph token is still a violation, not a crash.
     assert word_final_reph_count("র্") == 1
+    # A comma-cited consonant is a quoted letter, not a word closing in reph:
+    # the Class 6 grammar book legitimately lists "স্, ন্, র্, ল্ ব্যঞ্জন".
+    assert word_final_reph_count("শব্দের স্, ন্, র্, ল্ ব্যঞ্জন") == 0
+    # ...but a detached reph before ordinary prose still counts.
+    assert word_final_reph_count("চতুথ র্ পর্যায়ে") == 1
 
 
 def test_reph_relocation_does_not_invent_consonants() -> None:
