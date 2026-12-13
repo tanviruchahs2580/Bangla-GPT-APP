@@ -224,6 +224,13 @@ class Settings(BaseSettings):
     # POST {endpoint}/rerank) and degrades to the lexical ordering on any
     # failure. An endpoint without a model (or either without the other)
     # is a configuration error, never a silent downgrade.
+    # Dense-lane backend (retrieval/pgvector_lane.py): "memory" keeps the
+    # in-memory VectorIndex (the served default, rebuilt per worker at
+    # boot); "pgvector" serves exact-cosine hits from the ACTIVE index
+    # generation in PostgreSQL. pgvector mode refuses to boot without a
+    # PostgreSQL URL and an activated generation matching the configured
+    # embedder — there is no silent fallback to the memory lane.
+    rag_vector_backend: str = "memory"  # memory | pgvector
     rag_reranker: str = "lexical"
     rag_reranker_endpoint: str = ""
     rag_reranker_model: str = ""

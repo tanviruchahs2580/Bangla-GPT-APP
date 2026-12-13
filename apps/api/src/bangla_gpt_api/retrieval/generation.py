@@ -189,6 +189,41 @@ class GenerationManager:
                 generation_id=generation_id,
             )
 
+    def retire(self, generation_id: str) -> None:
+        """Move a retained generation to the terminal ``retired`` state.
+
+        Only ``retained`` may retire: an active generation is serving
+        traffic, a validated one is a rollback candidate in waiting, and a
+        retired one is already gone. Vector-row cleanup is the caller's
+        explicit second step (``PgVectorStore.delete_generation``) so the
+        state flip and the destructive delete are never fused into one
+        silent operation.
+        """
+        with self._sf() as db:
+            claimed = cast(
+                CursorResult[Any],
+                db.execute(
+                    update(RagIndexGeneration)
+                    .where(
+                        RagIndexGeneration.generation_id == generation_id,
+                        RagIndexGeneration.state == "retained",
+                    )
+                    .values(state="retired", retired_at=_utcnow())
+                ),
+            )
+            if claimed.rowcount != 1:
+                db.rollback()
+                raise GenerationStateError(
+                    f"generation {generation_id} must be 'retained' to retire"
+                )
+            db.commit()
+            json_log(
+                logger,
+                logging.INFO,
+                "rag_generation_retired",
+                generation_id=generation_id,
+            )
+
     def active_generation_id(self) -> str | None:
         with self._sf() as db:
             pointer = db.get(RagActiveGeneration, 1)

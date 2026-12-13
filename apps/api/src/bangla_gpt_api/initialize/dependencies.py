@@ -373,6 +373,65 @@ def _build_cross_encoder(settings: Settings) -> Any:
     )
 
 
+def _build_pgvector_lane(settings: Settings, chunks: list, embedder: Any) -> Any:
+    """Assemble the pgvector dense lane for the ACTIVE index generation.
+
+    Loud refusals, never a silent fallback to the memory lane: pgvector
+    mode without a PostgreSQL URL, without an activated generation, or
+    with an embedder identity/dimension mismatch against the generation
+    registry all refuse to boot. Assembled here (above retrieval) so the
+    engine/session wiring stays out of the retrieval layer.
+    """
+    from bangla_gpt_api.db.session import make_engine, make_session_factory
+    from bangla_gpt_api.retrieval.generation import GenerationManager, PgVectorStore
+    from bangla_gpt_api.retrieval.pgvector_lane import PgVectorLane
+
+    url = settings.database_url or ""
+    if not url.startswith(("postgresql://", "postgresql+psycopg://")):
+        raise RuntimeError(
+            "Refusing to start: RAG_VECTOR_BACKEND=pgvector requires a "
+            f"PostgreSQL DATABASE_URL (got {url.split('://')[0] or '<empty>'!r}); "
+            "the pgvector lane cannot serve from SQLite."
+        )
+    engine = make_engine(settings)
+    manager = GenerationManager(make_session_factory(engine))
+    generation_id = manager.active_generation_id()
+    if generation_id is None:
+        raise RuntimeError(
+            "Refusing to start: RAG_VECTOR_BACKEND=pgvector but no index "
+            "generation is active (rag_active_generation is empty). Build and "
+            "activate one first (scripts/build_index_generation.py)."
+        )
+    row = manager.get(generation_id)
+    probe_dim = len(embedder.embed(["probe"])[0])
+    if row is None or row.embedder_name != embedder.name or row.dimension != probe_dim:
+        raise RuntimeError(
+            "Refusing to start: active generation "
+            f"{generation_id!r} was built with embedder "
+            f"{getattr(row, 'embedder_name', None)!r}/dim {getattr(row, 'dimension', None)} "
+            f"but the configured embedder is {embedder.name!r}/dim {probe_dim}. "
+            "Rebuild the generation with the configured embedder."
+        )
+    store = PgVectorStore(engine, generation_id)
+    expected = len({c.id for c in chunks})
+    actual = store.count()
+    if actual != expected:
+        raise RuntimeError(
+            "Refusing to start: active generation "
+            f"{generation_id!r} holds {actual} vector rows for {expected} "
+            "loaded chunks; the corpus and the generation disagree. "
+            "Rebuild the generation from the served corpus."
+        )
+    json_log(
+        logger,
+        logging.INFO,
+        "rag_pgvector_lane_active",
+        generation_id=generation_id,
+        chunks=expected,
+    )
+    return PgVectorLane(chunks, embedder, store)
+
+
 def build_retrieval_index(
     settings: Settings,
     cache: Any,
@@ -487,9 +546,24 @@ def build_retrieval_index(
             redacted, _counts = redact_pii(text)
             return redacted
 
-        inner: RankingIndex = _hi_cls(
-            chunks, build_embedder(settings, redact=_embed_redact), **shape_kwargs
-        )
+        embedder = build_embedder(settings, redact=_embed_redact)
+        # Dense-lane backend (config.rag_vector_backend): "memory" is the
+        # served default; "pgvector" binds the lane to the ACTIVE index
+        # generation and refuses loudly on any mismatch (see helper).
+        vector_backend = settings.rag_vector_backend.strip().lower()
+        if vector_backend == "pgvector":
+            if "vector_lane" not in inspect.signature(_hi_cls.__init__).parameters:
+                raise RuntimeError(
+                    "Refusing to start: RAG_VECTOR_BACKEND=pgvector but the "
+                    "retrieval index class does not accept a vector_lane."
+                )
+            shape_kwargs["vector_lane"] = _build_pgvector_lane(settings, chunks, embedder)
+        elif vector_backend != "memory":
+            raise RuntimeError(
+                f"Refusing to start: unknown RAG_VECTOR_BACKEND {vector_backend!r} "
+                "(expected 'memory' or 'pgvector')."
+            )
+        inner: RankingIndex = _hi_cls(chunks, embedder, **shape_kwargs)
     else:
         from bangla_gpt_api.retrieval.bm25 import BM25Index
 
