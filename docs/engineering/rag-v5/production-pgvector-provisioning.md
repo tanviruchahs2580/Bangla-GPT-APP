@@ -40,8 +40,18 @@ python scripts/build_index_generation.py \
 The build is idempotent (same corpus digest → same generation id; interrupted
 builds resume safely), validates chunk count/dimension server-side, and only
 then flips the active pointer (compare-and-swap). `--activate` is omitted
-until the owner approves cutover; serving does not read pgvector until the
-serving lane is wired behind its boot guard (Phase 2).
+until the owner approves cutover.
+
+**Serving lane (landed 2026-12-13, default-off):** `RAG_VECTOR_BACKEND=pgvector`
+binds the dense lane to the active generation (`retrieval/pgvector_lane.py`,
+assembled in `initialize/dependencies.py`). It refuses to boot — loudly, with
+no silent fallback — without a PostgreSQL URL, without an active generation,
+on embedder identity/dimension mismatch, or when the generation's row count
+disagrees with the loaded corpus. Boot smoke on the rehearsal DB (real
+15-source corpus, 2,486 chunks) served hybrid hits including Banglish
+queries. The default remains `memory` until the owner flips it per §5's
+gates; `retained → retired` cleanup is `GenerationManager.retire` plus an
+explicit `PgVectorStore.delete_generation` call by the operator.
 
 ## 4. Rollback
 
