@@ -15,9 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- feat(api): SSE concurrent-streaming load probe and evidence
 - feat(api): add generated OpenAPI contract inventory and source-registry checker
 - feat(api): subject-scoped label candidates and registry-mode blocker counts
 - feat(nctb): add OCR adapter and register approved Class 6 (2025) textbooks
+- feat(retrieval): pgvector dense lane behind RAG_VECTOR_BACKEND, default-off
 
 ### Fixed
 
@@ -32,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: fix repo-relative path in educator labelling protocol
 - docs: fix repo-relative path in rollout note
 - docs: regenerate changelog after labelling protocol fix
+- docs: regenerate changelog at branch tip
 - docs: regenerate changelog for review fix pass
 - docs: regenerate changelog for the enterprise remediation branch
 - docs: rollout note and corpus counts for Class 6 ingestion
