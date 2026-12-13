@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- fix(api): document RAG_VECTOR_BACKEND in .env.example
 - fix(nctb): LF-stable acquisition ledger appends
 - fix(nctb): OCR build preflight, failure counting, edition block, label hardening
 - fix(nctb): map Class 6 textbook subjects and exempt cited consonants from reph invariant
@@ -35,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: fix repo-relative path in rollout note
 - docs: regenerate changelog after labelling protocol fix
 - docs: regenerate changelog at branch tip
+- docs: regenerate changelog for pgvector lane slice
 - docs: regenerate changelog for review fix pass
 - docs: regenerate changelog for the enterprise remediation branch
 - docs: rollout note and corpus counts for Class 6 ingestion
