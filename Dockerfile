@@ -8,7 +8,7 @@
 # To move the base: docker pull python:3.12-slim, read the digest from
 # `docker image inspect --format '{{index .RepoDigests 0}}'`, update this line,
 # and re-run the trivy scan. Never replace the digest with the tag.
-FROM python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 AS runtime
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS runtime
 
 # Single stage, deliberately (DOCK-01/F-089). Every Python artifact is a
 # prebuilt wheel pinned by hash in constraints.txt, and this image installs no
