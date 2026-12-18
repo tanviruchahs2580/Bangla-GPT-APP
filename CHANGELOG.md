@@ -20,10 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - feat(api): subject-scoped label candidates and registry-mode blocker counts
 - feat(nctb): add OCR adapter and register approved Class 6 (2025) textbooks
 - feat(retrieval): pgvector dense lane behind RAG_VECTOR_BACKEND, default-off
+- feat(web): vite 8 and capacitor 8 toolchain upgrade (WP-04/WP-05)
 
 ### Fixed
 
 - fix(api): document RAG_VECTOR_BACKEND in .env.example
+- fix(api): phase-0 remediation hotfixes per master plan WP-01/WP-03
 - fix(nctb): LF-stable acquisition ledger appends
 - fix(nctb): OCR build preflight, failure counting, edition block, label hardening
 - fix(nctb): map Class 6 textbook subjects and exempt cited consonants from reph invariant
@@ -36,9 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: fix repo-relative path in rollout note
 - docs: regenerate changelog after labelling protocol fix
 - docs: regenerate changelog at branch tip
+- docs: regenerate changelog at continuation tip
 - docs: regenerate changelog for pgvector lane slice
 - docs: regenerate changelog for review fix pass
 - docs: regenerate changelog for the enterprise remediation branch
+- docs: remediation ledger, owner gates and phase-0 plan
 - docs: rollout note and corpus counts for Class 6 ingestion
 
 ### Other
