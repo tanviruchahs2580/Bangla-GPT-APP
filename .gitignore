@@ -21,6 +21,9 @@ service-account*.json
 # --- Agent scratch (SDD workspaces/ledgers are local-only) ---
 .superpowers/
 
+# --- UI evidence screenshots (12 MB; CI artifacts, not git history) ---
+docs/uiux_renovation_evidence/
+
 # --- OS metadata ---
 Thumbs.db
 Desktop.ini
