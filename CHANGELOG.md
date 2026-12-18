@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - feat(api): subject-scoped label candidates and registry-mode blocker counts
 - feat(nctb): add OCR adapter and register approved Class 6 (2025) textbooks
 - feat(retrieval): pgvector dense lane behind RAG_VECTOR_BACKEND, default-off
+- feat(web): typescript 6 toolchain (WP-60 step 3)
 - feat(web): vite 8 and capacitor 8 toolchain upgrade (WP-04/WP-05)
 
 ### Fixed
@@ -36,10 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: canonicalize DPIA as v1.0 ready-for-signature
 - docs: fix repo-relative path in educator labelling protocol
 - docs: fix repo-relative path in rollout note
+- docs: ledger WP-60 blockers and typescript 6 evidence
 - docs: regenerate changelog after labelling protocol fix
 - docs: regenerate changelog at branch tip
 - docs: regenerate changelog at continuation tip
 - docs: regenerate changelog for pgvector lane slice
+- docs: regenerate changelog for phase-0 remediation commits
 - docs: regenerate changelog for review fix pass
 - docs: regenerate changelog for the enterprise remediation branch
 - docs: remediation ledger, owner gates and phase-0 plan
