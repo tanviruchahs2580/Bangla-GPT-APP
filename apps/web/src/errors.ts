@@ -134,6 +134,9 @@ const KEY: Record<string, Parameters<typeof t>[0]> = {
   // Generation is off until the index, the budget or the provider recovers;
   // the retryable "answers are not being generated" copy is the honest one.
   index_unavailable: "errLlmUnavailable",
+  // Hot reindex refused under multiple workers (rolling restart required);
+  // the admin surface reads the server message for the instruction.
+  reindex_multi_worker: "errServiceUnavailable",
   ai_budget_exceeded: "errLlmUnavailable",
   provider_unavailable: "errLlmUnavailable",
   // Deployment faults behind a service that is expected back.
