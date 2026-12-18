@@ -38,6 +38,8 @@ FIXTURES = [
     "ﬁle Æsop \u00bd cup",  # NFKC compatibility decompositions
     "শ্রেণি\u00a0৬ ও ৬ষ্ঠ",  # NBSP and Bengali digits
     "গতিবেগ = দূরত্ব / সময়",
+    "\u09a1\u09be\u09bc কথা",  # nukta after vowel sign: repair must match in every form
+    "আ\u09a4\u09cd\u200dমা",  # khanda ta with ZWJ
     "ᬒ",  # a script outside the Bangla block, untouched
 ]
 
@@ -73,10 +75,13 @@ class TestOffsetMap:
         for text in _OFFSET_FIXTURES:
             assert normalize_with_offsets(text).text == normalize_bangla(text), text
 
-    def test_is_nfkc_stable(self) -> None:
+    def test_is_nfc_stable(self) -> None:
+        # The shared form is NFC (not NFKC) since the MP-RAG-19 fix:
+        # compatibility characters such as superscripts are preserved, so
+        # NFKC-stability is precisely the old, wrong contract.
         for text in _OFFSET_FIXTURES:
             normalized = normalize_with_offsets(text).text
-            assert unicodedata.normalize("NFKC", normalized) == normalized, text
+            assert unicodedata.normalize("NFC", normalized) == normalized, text
 
     def test_offsets_are_monotone_and_in_bounds(self) -> None:
         for text in _OFFSET_FIXTURES:

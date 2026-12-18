@@ -22,6 +22,7 @@ from bangla_gpt_api.services.costs import (
     check_ai_budget,
     estimate_cost_usd,
     estimate_tokens,
+    is_priced_model,
     month_cost_usd,
     record_ai_usage,
 )
@@ -57,6 +58,9 @@ def test_estimate_math() -> None:
     assert estimate_cost_usd("mock", 100, 50) == 0.0
     assert estimate_cost_usd("unknown-model", 100, 50) == 0.0
     assert estimate_cost_usd("gpt-4o-mini", 1000, 1000) == pytest.approx(0.00075)
+    # gpt-6-luna standard $0.10/$0.50 per 1M (verified 2026-12-18).
+    assert is_priced_model("gpt-6-luna") is True
+    assert estimate_cost_usd("gpt-6-luna", 1000, 1000) == pytest.approx(0.0006)
 
 
 def test_ask_writes_ledger_row(tmp_path) -> None:

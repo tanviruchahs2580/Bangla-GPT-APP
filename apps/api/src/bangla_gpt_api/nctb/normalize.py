@@ -5,8 +5,8 @@ for indexing/retrieval. Never destroys mathematical/scientific notation:
 normalization is limited to Unicode form, zero-width characters,
 whitespace and optional numeral conversion.
 
-The Unicode form is the shared one from ``retrieval.normalize``: NFKC plus
-zero-width removal, so the ingested text is the same form the query path
+The Unicode form is the shared one from ``retrieval.normalize``: NFC plus
+Bangla repairs plus zero-width removal, so the ingested text is the same form the query path
 produces (F-133). ``normalize_bangla`` adds the whitespace collapse the
 stored chunk text needs; ``normalize_bangla_with_offsets`` additionally
 returns the map back into the original string.
@@ -97,7 +97,7 @@ def de_pua(text: str) -> str:
 
 
 def normalize_bangla(text: str, *, ascii_digits: bool = False) -> str:
-    """NFKC-normalize, drop zero-width characters and collapse whitespace.
+    """Apply the shared normalization, then collapse whitespace.
 
     Private-use symbol glyphs are resolved first (NBT-002) so the stored text
     and the tokenizer both see the character the page actually prints.

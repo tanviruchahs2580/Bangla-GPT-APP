@@ -154,7 +154,7 @@ def test_assemble_downgrades_a_model_refusal():
     assert response.citation_verified is None
 
 
-def test_assemble_keeps_a_normal_answer_grounded():
+def test_assemble_serves_a_normal_answer_unverified_without_evidence():
     service = _service(_Stub())
     response = service._assemble(
         "সাধারণ উত্তর",
@@ -164,7 +164,10 @@ def test_assemble_keeps_a_normal_answer_grounded():
         context_blocks="blocks",
         started=0.0,
     )
-    assert response.grounded is True
+    # No hits means no evidence to verify against: the answer is served
+    # (warn-level policy) but cannot be labelled grounded.
+    assert response.grounded is False
+    assert response.citation_verified is False
     assert response.refused_reason is None
     assert response.answer == "সাধারণ উত্তর"
 

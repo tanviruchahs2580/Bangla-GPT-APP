@@ -125,7 +125,9 @@ class Settings(BaseSettings):
     gemini_fast_model: str = ""
     # OpenAI-compatible provider settings
     openai_api_key: str | None = None
-    openai_model: str = "gpt-4o-mini"
+    # gpt-4o-mini shuts down 2027-01-14; gpt-6-luna is OpenAI's listed
+    # replacement (deprecations page, verified 2026-12-18; see model_registry).
+    openai_model: str = "gpt-6-luna"
     openai_base_url: str | None = None  # None -> official OpenAI endpoint
     # Fallback provider (secondary). E.g., "gemini" when primary is "openai".
     # Empty -> no fallback. When set and primary fails with ProviderError,
@@ -217,7 +219,6 @@ class Settings(BaseSettings):
     rag_w_proximity: float = 0.8
     rag_w_trigram: float = 0.3
     rag_proximity_window: int = 40
-    rag_max_evidence_chars: int = 9000
     # Retrieval engine v2, rerank stage (retrieval/reranker.py): "lexical"
     # keeps the deterministic ranker (the served default); "cross_encoder"
     # decorates it with an endpoint-driven reranker (TEI/Cohere-shaped
@@ -576,6 +577,25 @@ class Settings(BaseSettings):
             name.strip().lower() not in ("", "mock")
             for name in (self.llm_provider, self.llm_fallback_provider)
         )
+
+
+def gunicorn_worker_count(raw: str | None = None) -> int:
+    """Worker count gunicorn would start (mirrors the container CMD).
+
+    Fails safe: anything that is not a positive integer -- unset, empty,
+    unparseable, zero or negative -- is reported as the container default
+    of 2. Clamping to 1 instead would silently switch the SQLite,
+    rate-limit and hot-reindex guards OFF, which is the opposite of what
+    an invalid value should do. `raw` overrides the environment (tests).
+    """
+    import os
+
+    value = os.environ.get("WEB_CONCURRENCY", "") if raw is None else raw
+    try:
+        count = int(value.strip())
+    except (ValueError, AttributeError):
+        return 2
+    return count if count >= 1 else 2
 
 
 @lru_cache

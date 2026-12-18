@@ -12,8 +12,8 @@
   "served_chunks_digest": "4d2409a2ec9adc924e9025bdcf63917e3c42617319278a721f3c15270946e991",
   "embedder_name": "hash-ngram-local",
   "embedding_dimension": 384,
-  "prompt_version": "tutor-prompt-v2",
-  "prompt_sha256": "5ea88a83c2c019b4bb4f01485abf8c7d5155dc2f1b4f344fb8962e795ca37fc8"
+  "prompt_version": "tutor-prompt-v3",
+  "prompt_sha256": "2bd26091936c85e5def7d51b4a6dd107d038ba9718e17bcd62cd0d4c39cf0a9b"
  },
  "metrics": {
   "total": 427,

@@ -62,4 +62,4 @@ def test_fast_provider_unset_means_main_model_serves_all() -> None:
 def test_openai_fast_lane_reuses_main_client() -> None:
     settings = Settings(llm_provider="openai", openai_api_key="dummy-key")
     fast = get_fast_provider(settings)
-    assert fast.model == "gpt-4o-mini"
+    assert fast.model == "gpt-6-luna"  # Settings default (gpt-4o-mini retired 2027-01-14)

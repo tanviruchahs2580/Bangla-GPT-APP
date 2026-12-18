@@ -24,8 +24,12 @@ changes its date is worse than no register.
 
 | Advisory | Package | Severity | Exposure | Control today | Raised | Expires |
 |---|---|---|---|---|---|---|
-| GHSA-67hx-6x53-jw92 (`source-map-js`) | `source-map-js` (transitive, via `vite`) | High | Dev dependency. It only runs in the browser dev server while developing; it is not bundled into `dist/`. A developer running the dev server on a shared or public network is exposed to source-map disclosure of the running app. | `npm audit --audit-level=high --omit=dev` gates the **production** dependency set and passes. The dev server binds to localhost by default. No upstream fix is published. | 2026-10-15 | 2026-11-15 |
-| GHSA-g5qg-72qw-gw5v (`vite` `server.fs.deny` bypass on Windows) | `vite` (dev) | High | Dev dependency, Windows-only path handling. Requires a crafted request to the dev server on Windows. | Same as above: `--omit=dev` gate is green; the dev server is not part of any deployed artifact. | 2026-10-15 | 2026-11-15 |
+| GHSA-238p-pmpm-9mq7 (`katex` prototype pollution) | `katex` via `rehype-katex` / `micromark-extension-math` | Low | Production dependency, but the vulnerable path requires untrusted LaTeX input rendered with `trust: true`; the app renders only server/tutor-generated maths and never enables trust for student-supplied LaTeX. Fix requires major bumps of `rehype-katex`/`remark-math` (WP-63 bundle work). | `npm audit` shows 0 critical / 0 high after the Vite 8 + Capacitor 8 upgrades (2026-12-18); CI gates production-high and all-deps-critical. | 2026-12-18 | 2027-01-17 |
+
+Closed 2026-12-18: the two Vite-5-era High waivers (`source-map-js`,
+`vite` `server.fs.deny`) left the register when Vite moved to 8.4.4 —
+`npm audit` no longer reports them. The `tar` High via `@capacitor/cli` 7
+also cleared with the Capacitor 8 upgrade.
 
 ## Explicitly not waived
 
