@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - fix(nctb): map Class 6 textbook subjects and exempt cited consonants from reph invariant
 - fix(retrieval): make retained generations re-activatable for rollback
 
+### CI/CD
+
+- ci(web): informational TS 7 native type-check step (WP-60)
+
 ### Documentation
 
 - docs: canonicalize DPIA as v1.0 ready-for-signature
@@ -45,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: regenerate changelog for phase-0 remediation commits
 - docs: regenerate changelog for review fix pass
 - docs: regenerate changelog for the enterprise remediation branch
+- docs: regenerate changelog for typescript 6 commit
 - docs: remediation ledger, owner gates and phase-0 plan
 - docs: rollout note and corpus counts for Class 6 ingestion
 
