@@ -24,7 +24,10 @@ changes its date is worse than no register.
 
 | Advisory | Package | Severity | Exposure | Control today | Raised | Expires |
 |---|---|---|---|---|---|---|
-| GHSA-238p-pmpm-9mq7 (`katex` prototype pollution) | `katex` via `rehype-katex` / `micromark-extension-math` | Low | Production dependency, but the vulnerable path requires untrusted LaTeX input rendered with `trust: true`; the app renders only server/tutor-generated maths and never enables trust for student-supplied LaTeX. Fix requires major bumps of `rehype-katex`/`remark-math` (WP-63 bundle work). | `npm audit` shows 0 critical / 0 high after the Vite 8 + Capacitor 8 upgrades (2026-12-18); CI gates production-high and all-deps-critical. | 2026-12-18 | 2027-01-17 |
+Closed 2026-12-18 (same day, by npm `overrides` pinning nested `katex` to
+`^0.19.1` — `npm audit` now reports **0 vulnerabilities**; remove the
+override when upstream ranges widen): GHSA-238p-pmpm-9mq7 (`katex`
+prototype pollution, Low).
 
 Closed 2026-12-18: the two Vite-5-era High waivers (`source-map-js`,
 `vite` `server.fs.deny`) left the register when Vite moved to 8.4.4 —
