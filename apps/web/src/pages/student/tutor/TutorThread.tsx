@@ -37,7 +37,7 @@ export function TutorThread({
   onRate,
   onSaveNote,
 }: {
-  viewportRef: React.RefObject<HTMLDivElement>;
+  viewportRef: React.RefObject<HTMLDivElement | null>;
   /** FE-FIX-014: reports whether the reader is still pinned to the newest
    *  message, so the page can stop following the stream once they scroll up. */
   onViewportScroll?: () => void;

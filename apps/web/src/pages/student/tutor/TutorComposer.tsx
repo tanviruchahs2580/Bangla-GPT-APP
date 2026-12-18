@@ -63,7 +63,7 @@ export function TutorComposer({
   onSend: () => void;
   sending: boolean;
   onStop: () => void;
-  fileRef: React.RefObject<HTMLInputElement>;
+  fileRef: React.RefObject<HTMLInputElement | null>;
   onAttach: (file: File | null) => void;
   onTranscript: (text: string) => void;
   showFootNote: boolean;
