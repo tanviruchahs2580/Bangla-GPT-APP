@@ -192,7 +192,7 @@ export async function handleApiProxy(
   } else {
     arm(UPSTREAM_TOTAL_TIMEOUT_MS);
     responseBody = responseBody.pipeThrough(
-      new TransformStream<Uint8Array, Uint8Array>({
+      new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
         flush: () => disarm(),
       }),
     );
