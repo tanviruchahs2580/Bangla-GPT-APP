@@ -579,6 +579,13 @@ jobs:
       - name: Build (tsc + vite)
         run: npm run build
 
+      # WP-60: TS 7 native type-check is informational until
+      # typescript-eslint supports the 7.x API (expected to stabilise in
+      # 7.1); the committed tsc remains TypeScript 6.
+      - name: Type-check (TS 7 native, informational)
+        continue-on-error: true
+        run: npx -y -p typescript@7.1.2 tsc --noEmit
+
       # F-125/PERF-04: the budgets in lighthouserc.json are the desktop
       # baseline measured in wave 2 (LCP 4 s, CLS 0.1, TBT 3 s, score 0.5,
       # gzip budgets per resource type); before this step nothing gated the
