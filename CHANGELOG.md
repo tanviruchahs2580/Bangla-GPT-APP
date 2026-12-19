@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Documentation
 
 - docs: canonicalize DPIA as v1.0 ready-for-signature
+- docs: fix ledger script path for doc-paths check
 - docs: fix repo-relative path in educator labelling protocol
 - docs: fix repo-relative path in rollout note
 - docs: ledger WP-60 blockers and typescript 6 evidence
@@ -50,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: regenerate changelog at branch tip
 - docs: regenerate changelog at continuation tip
 - docs: regenerate changelog for TS7 CI step
+- docs: regenerate changelog for continuation commits
 - docs: regenerate changelog for pgvector lane slice
 - docs: regenerate changelog for phase-0 remediation commits
 - docs: regenerate changelog for review fix pass
