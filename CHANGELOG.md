@@ -16,10 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - feat(api): SSE concurrent-streaming load probe and evidence
+- feat(api): WP-70 personal-data inventory generator
 - feat(api): add generated OpenAPI contract inventory and source-registry checker
 - feat(api): subject-scoped label candidates and registry-mode blocker counts
 - feat(nctb): add OCR adapter and register approved Class 6 (2025) textbooks
 - feat(retrieval): pgvector dense lane behind RAG_VECTOR_BACKEND, default-off
+- feat(web): react 19 upgrade (WP-60 step 1)
 - feat(web): typescript 6 toolchain (WP-60 step 3)
 - feat(web): vite 8 and capacitor 8 toolchain upgrade (WP-04/WP-05)
 
@@ -31,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - fix(nctb): OCR build preflight, failure counting, edition block, label hardening
 - fix(nctb): map Class 6 textbook subjects and exempt cited consonants from reph invariant
 - fix(retrieval): make retained generations re-activatable for rollback
+- fix(web): pin nested katex via overrides, audit clean (WP-63)
 
 ### CI/CD
 
@@ -42,9 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: fix repo-relative path in educator labelling protocol
 - docs: fix repo-relative path in rollout note
 - docs: ledger WP-60 blockers and typescript 6 evidence
+- docs: ledger continuation decisions (WP-60/63/15/50/70/80)
 - docs: regenerate changelog after labelling protocol fix
 - docs: regenerate changelog at branch tip
 - docs: regenerate changelog at continuation tip
+- docs: regenerate changelog for TS7 CI step
 - docs: regenerate changelog for pgvector lane slice
 - docs: regenerate changelog for phase-0 remediation commits
 - docs: regenerate changelog for review fix pass
@@ -52,6 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: regenerate changelog for typescript 6 commit
 - docs: remediation ledger, owner gates and phase-0 plan
 - docs: rollout note and corpus counts for Class 6 ingestion
+
+### Maintenance
+
+- chore(repo): untrack UI evidence screenshots (WP-15)
 
 ### Other
 
