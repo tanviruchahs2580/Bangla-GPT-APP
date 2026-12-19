@@ -40,7 +40,7 @@ Rulings:
 | WP-63 (KaTeX) | npm `overrides` pins nested katex ^0.19.1; `npm audit` = **0 vulnerabilities**; build + 607 tests green; waiver closed | VERIFIED |
 | WP-15 (screenshots) | 46 files / 12.2 MB untracked from git (local copies intact), path gitignored | VERIFIED |
 | WP-50/51 instrument | `gen_label_candidates.py` → 213 unlabeled candidates (byte-identical regen); `check_golden_labels.py` → 0/213 labeled | VERIFIED instrument; labels BLOCKED (G-11) |
-| WP-70 inventory | `scripts/inventory_personal_data.py` + test: 45 tables, 36 flagged personal-data columns (parents.phone_enc=contact, consent columns present) | VERIFIED artifact; DPIA signature BLOCKED (G-03) |
+| WP-70 inventory | `apps/api/scripts/inventory_personal_data.py` + test: 45 tables, 36 flagged personal-data columns (parents.phone_enc=contact, consent columns present) | VERIFIED artifact; DPIA signature BLOCKED (G-03) |
 | WP-80 smoke | Disposable API (mock/sample) + `load_sse.py --users 3 --concurrency 6 --turns 2`: ok=6 failed=0, first-event p95=120 ms. Mock-only; §7.14 targets NOT claimed | PARTIALLY VERIFIED |
 | WP-30..34, WP-40..43, WP-11, WP-13, WP-14, WP-61, WP-62, WP-64, WP-71, WP-81, WP-82 | Not implemented this round. Sequencing per plan critical path: WP-22 corpus rebuild (G-02/G-07) and WP-51 labelled dev set (G-11) precede retrieval/generation engine work; WP-11/13/14 need hosting (G-01) + constraints/key decisions; WP-81 needs an external pen-test firm. Rushing any of these on a mock/sample base would fake the evidence the plan exists to require | BLOCKED BY OWNER GATE / UPSTREAM |
 
