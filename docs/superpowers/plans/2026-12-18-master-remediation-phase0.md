@@ -51,7 +51,7 @@
 - Modify: `apps/api/src/bangla_gpt_api/services/tutor.py` (`_verification_status` ~529, `retarget_index` ~628, ask path ~1606–1653, stream path ~1933–1956)
 - Modify: `apps/api/src/bangla_gpt_api/routers/admin.py:566-598`
 - Modify: `apps/api/src/bangla_gpt_api/retrieval/neural_embedder.py:41-75`
-- Test: `apps/api/tests/test_mp_grounded_semantics.py` (new), extend reindex/neural tests
+- Test: `apps/api/tests/test_mp_phase0.py` (new; grounded/reindex/neural cases consolidated there), extend reindex/neural tests
 
 **Interfaces:**
 - Produces: `grounded = (not refused) and citation_ok` everywhere an answer is returned; `retarget_index` copies *every* constructor arg (incl. `min_score`, `neighbor_expander`, `evidence_verification_mode`, `trace_store`, `max_concurrent_generations`, `generation_queue_timeout`); `NeuralEmbedder(..., revision=..., query_prefix=..., document_prefix=...)` with `SentenceTransformer(model_id, revision=revision or None)`.
@@ -95,7 +95,7 @@
 - Modify: `apps/api/src/bangla_gpt_api/config.py:128` (`openai_model = "gpt-6-luna"`), `apps/api/src/bangla_gpt_api/services/costs.py:42` (add `gpt-6-luna` pricing row; keep `gpt-4o-mini` row for historical logs), `.env.example` (root) if it pins the old name
 - Create: `apps/api/src/bangla_gpt_api/model_registry.py` (`MODEL_REGISTRY: tuple[ModelEntry, ...]`, `shutdown_within(days, today) -> list[ModelEntry]`)
 - Create: `apps/api/scripts/check_model_registry.py` (exit 1 if any *configured default* shuts down within 60 days of `--today` or `--date` override for tests)
-- Test: `apps/api/tests/test_mp_model_registry.py` (seeded near-shutdown entry fails; current defaults pass; `gpt-4o-mini` entry records 2027-01-14 → `gpt-6-luna`, source URL + verified-on 2026-12-18)
+- Test: `apps/api/tests/test_mp_phase0.py` (registry cases: seeded near-shutdown entry fails; current defaults pass; `gpt-4o-mini` entry records 2027-01-14 → `gpt-6-luna`, source URL + verified-on 2026-12-18)
 
 - [ ] **Step 1:** Write failing registry tests.
 - [ ] **Step 2:** Run; confirm red.
