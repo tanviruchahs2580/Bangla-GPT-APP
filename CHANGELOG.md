@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - fix(api): document RAG_VECTOR_BACKEND in .env.example
 - fix(api): phase-0 remediation hotfixes per master plan WP-01/WP-03
+- fix(ci): gradle 8.13 wrapper for AGP 8.13, format checker
 - fix(ci): guardrails stdlib checker, OCR test fakes, android gradle alignment, e2e poll
 - fix(nctb): LF-stable acquisition ledger appends
 - fix(nctb): OCR build preflight, failure counting, edition block, label hardening
@@ -53,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: regenerate changelog after main merge
 - docs: regenerate changelog at branch tip
 - docs: regenerate changelog at continuation tip
+- docs: regenerate changelog for CI fix pass
 - docs: regenerate changelog for TS7 CI step
 - docs: regenerate changelog for continuation commits
 - docs: regenerate changelog for pgvector lane slice
