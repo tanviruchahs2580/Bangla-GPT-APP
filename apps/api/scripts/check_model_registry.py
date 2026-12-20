@@ -33,10 +33,7 @@ _FIELDS = (
 def _configured_models() -> set[str]:
     configured: set[str] = set()
     defaults: dict[str, str] = {}
-    config_path = (
-        Path(__file__).resolve().parents[1]
-        / "src" / "bangla_gpt_api" / "config.py"
-    )
+    config_path = Path(__file__).resolve().parents[1] / "src" / "bangla_gpt_api" / "config.py"
     if config_path.is_file():
         text = config_path.read_text(encoding="utf-8")
         for _, field in _FIELDS:
@@ -73,7 +70,9 @@ def main() -> int:
                 f"(source: {entry.source_url})"
             )
         return 1
-    print(f"OK: configured defaults {sorted(configured)} have no shutdown within {args.within_days} days of {today.isoformat()}")
+    print(
+        f"OK: configured defaults {sorted(configured)} have no shutdown within {args.within_days} days of {today.isoformat()}"
+    )
     return 0
 
 
