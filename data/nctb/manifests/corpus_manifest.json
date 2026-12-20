@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "built_at": "2026-12-12T18:47:27+00:00",
+  "built_at": "2026-12-20T10:26:12+00:00",
   "edition": {
     "secondary": "প্রকাশকাল ২০১২",
     "hsc": "UNKNOWN",
@@ -20,7 +20,7 @@
   },
   "pipeline": {
     "processing_version": "v1",
-    "code_fingerprint": "sha256:5329afc6da42735b5324572c90cb082fb65a5f44caba2c79479549e3ad924353",
+    "code_fingerprint": "sha256:bc32d49f5757a1708234a336199c76b3f03ed7e43f12bdceffed96abc236baf7",
     "extractor": "pypdf-7.2.0",
     "python": "3.12.10-CPython",
     "chunker": {
@@ -57,7 +57,7 @@
       "chapter_coverage": 0.3864,
       "extractor": "pypdf-7.2.0",
       "extracted_sha256": "3dd40a3d870638831a01b45669c0b3ac859a89ab7a6c9d9dc9f3f19eb6b1110f",
-      "normalized_sha256": "b94beb70b585da1f7ddd305083797a8dd672d1184f2824ac08c7d238b4854a60"
+      "normalized_sha256": "c5902178744952f504906a3a84237db52258058b525bf000869c720f388427d4"
     },
     {
       "source_id": "nctb-hsc-9c44bb8ff649",
@@ -80,7 +80,7 @@
       "chapter_coverage": 0.3438,
       "extractor": "pypdf-7.2.0",
       "extracted_sha256": "df191dfd7d0e306da58233d81f26428bed10a0e821152754146c1708d453a716",
-      "normalized_sha256": "24e32d4c9e38b27a7860f0e1e567dee0a1763619ce1ba72dbae97d45c9cecd2d"
+      "normalized_sha256": "0e4da88ac16a26f3b5ff1294e64094d9c65a5e5373ac0c1684058b9fbb4abd58"
     },
     {
       "source_id": "nctb-hsc-a513203336f6",
@@ -102,8 +102,8 @@
       "chunks_with_chapter": 10,
       "chapter_coverage": 0.1471,
       "extractor": "pypdf-7.2.0",
-      "extracted_sha256": "7ed58c1e97c485a6dc262c63797e78294f3ddf3442d674e42f14245f65ce4bb1",
-      "normalized_sha256": "edefd236cd8f8761a9d463ad8747de1b09bccd66c4c06906e1474a5d73c95e29"
+      "extracted_sha256": "8df81f83af892fff85bab6967d75e034732d3ff2b7111200b895303d0e2b2f9e",
+      "normalized_sha256": "c18b4327e38eca82af90b1147f6d3fc7ecdf4b098b960811a0308ed41b984615"
     },
     {
       "source_id": "nctb-hsc-ca39e5957513",
@@ -126,7 +126,7 @@
       "chapter_coverage": 0.3038,
       "extractor": "pypdf-7.2.0",
       "extracted_sha256": "6b2a2d5db4bcf250b04c81c97b9e04fb161743009a608aa5b61385b842c6badf",
-      "normalized_sha256": "9911a0ff96370a2572a9383b53b76803dd6ea12dd8bed40f05b71f35616eb70c"
+      "normalized_sha256": "b93cd2d489e8e90eb693fe87d133367868e18c10dde27f6d9b97ef98f23c3fef"
     },
     {
       "source_id": "nctb-secondary-13iUtxnh9u1Q",
@@ -143,13 +143,13 @@
       "total_pages": 161,
       "usable_pages": 160,
       "bangla_char_ratio_on_usable": 1.0,
-      "chunks": 209,
+      "chunks": 205,
       "duplicates_removed": 0,
-      "chunks_with_chapter": 206,
-      "chapter_coverage": 0.9856,
+      "chunks_with_chapter": 201,
+      "chapter_coverage": 0.9805,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "f3ec41f9bd4e165ff3b90443833d579d5bc25057aed8a8e825b94ebd0d9c3429",
-      "normalized_sha256": "5d9a290e73266e8b69253afcb04baa861a80183a4c2935dab2a72b852cf0a503"
+      "extracted_sha256": "c1d6e119b3c04f2e78ad05932f0e35e8647533733a1e321d185b552ce14021ee",
+      "normalized_sha256": "50e73bb0adb19efce9848e08efbb02d11102e83735f029f443661e4a68bd3893"
     },
     {
       "source_id": "nctb-secondary-1AQo5mMLwsMa",
@@ -164,15 +164,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-12-12T06:49:17+00:00",
       "total_pages": 110,
-      "usable_pages": 109,
+      "usable_pages": 110,
       "bangla_char_ratio_on_usable": 1.0,
-      "chunks": 151,
+      "chunks": 140,
       "duplicates_removed": 0,
-      "chunks_with_chapter": 148,
-      "chapter_coverage": 0.9801,
+      "chunks_with_chapter": 138,
+      "chapter_coverage": 0.9857,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "4e3a6737d5e21536ce29dc5fb0fd02bc68791ae502a6c602af3200137e61c616",
-      "normalized_sha256": "cb3215a4db03d93b6cfaaaf8ec39f6787d41052184740a8421a01c56eba8570e"
+      "extracted_sha256": "ab6d9a3132784f333efdd828165ef0035af8553f3f1fe940eb384890b7c2222e",
+      "normalized_sha256": "6dd8382715c6f65ff24919d6c5737b9a0f5678b948487864cd7ac055fd168198"
     },
     {
       "source_id": "nctb-secondary-1EPRUddjMf4j",
@@ -189,13 +189,13 @@
       "total_pages": 138,
       "usable_pages": 138,
       "bangla_char_ratio_on_usable": 1.0,
-      "chunks": 219,
+      "chunks": 208,
       "duplicates_removed": 0,
-      "chunks_with_chapter": 216,
-      "chapter_coverage": 0.9863,
+      "chunks_with_chapter": 0,
+      "chapter_coverage": 0.0,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "17f0b7a4f19fee80939b58ece24307802f10b6398d97a2bd3d62771fdcb67113",
-      "normalized_sha256": "2fafbaa220dbdabe717c990f2db4bc7330ec3d64c860829a7b90c96abf1e7f8c"
+      "extracted_sha256": "ebdfe872a5f93c38e2f37f2a0f6edd59f61378aa57aaaac2ba9ef78a5e392e2f",
+      "normalized_sha256": "7b958364e6b2cfdb04d07ea326ffc2a7911bcad0bfa845558382d62e0fc3b1e1"
     },
     {
       "source_id": "nctb-secondary-1F2v5Pf6br3l",
@@ -212,13 +212,13 @@
       "total_pages": 66,
       "usable_pages": 66,
       "bangla_char_ratio_on_usable": 1.0,
-      "chunks": 84,
+      "chunks": 80,
       "duplicates_removed": 0,
-      "chunks_with_chapter": 81,
-      "chapter_coverage": 0.9643,
+      "chunks_with_chapter": 77,
+      "chapter_coverage": 0.9625,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "95e041bbffbe7cd51178b8fa661cc29fc6b5f6aad71b76f8f22c27f16e35df2b",
-      "normalized_sha256": "81a4e3dd36bb2fed27dce3d279a730ff7cd716941291b8088047dfae86119c44"
+      "extracted_sha256": "e013450753e9213f82f53f7b87ad758cd75058abc0559324d83c456c35d9c994",
+      "normalized_sha256": "368aea799d237d67e8237c0e4e49b6b6c9a6997cc300cb9109ddbae5b5e8f015"
     },
     {
       "source_id": "nctb-secondary-1HMLLnPvoFbw",
@@ -235,13 +235,13 @@
       "total_pages": 109,
       "usable_pages": 107,
       "bangla_char_ratio_on_usable": 0.9999,
-      "chunks": 136,
+      "chunks": 130,
       "duplicates_removed": 0,
       "chunks_with_chapter": 0,
       "chapter_coverage": 0.0,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "1f330b35068f721f5c3e301f005fb857d518ffa9087a2716e8aa0f8b5daa0a7d",
-      "normalized_sha256": "8df455bc60db7a05d74cef042706e633f6c104efb649528c480d8169a92831db"
+      "extracted_sha256": "5908542f744899503a59151bf912de1fd015a23780840ccfb0a7004cf8470eb0",
+      "normalized_sha256": "970490cdb54114d99ead12a085502820f502a0f45c3fb78663f595e72481f7e8"
     },
     {
       "source_id": "nctb-secondary-1u2zRiyNz6ek",
@@ -258,13 +258,13 @@
       "total_pages": 74,
       "usable_pages": 74,
       "bangla_char_ratio_on_usable": 1.0,
-      "chunks": 98,
+      "chunks": 92,
       "duplicates_removed": 0,
-      "chunks_with_chapter": 95,
-      "chapter_coverage": 0.9694,
+      "chunks_with_chapter": 89,
+      "chapter_coverage": 0.9674,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "5badb64b4c05fd6788bfc8313fc006005c792c14fbc4735251620f4020de5f74",
-      "normalized_sha256": "0691c5cb9b105ad0ce8420491aacff3bfa92c847fdb3fc60f122ae1b66d42ec4"
+      "extracted_sha256": "a1d1c35137187a9421120841ae9a35b1dec3dc5cce6814ede84681e31b47aab9",
+      "normalized_sha256": "97e1e1e84972e062315960153ca8a87393c976bd9764e0a101eeec2e0356c2ca"
     },
     {
       "source_id": "nctb-secondary-3ce5065b7a32",
@@ -279,15 +279,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:24+00:00",
       "total_pages": 93,
-      "usable_pages": 93,
+      "usable_pages": 92,
       "bangla_char_ratio_on_usable": 1.0,
       "chunks": 130,
       "duplicates_removed": 0,
       "chunks_with_chapter": 0,
       "chapter_coverage": 0.0,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "5e6ceddf09cad32b1e20e16dade419ccff332a32c29c1a1224aabeb8afeff2f6",
-      "normalized_sha256": "55a6f69b2aa467c7eea19179b95957a2d24ce6a01742046836b308846f4e2d0b"
+      "extracted_sha256": "ad776a3342e0713786ab119f1687ad31c958005c7ddf1faece57a125b8303262",
+      "normalized_sha256": "fe2ff8c93ec23ac3e012723860b66fc389f344e6df15a1652b3bd2f1c56c845c"
     },
     {
       "source_id": "nctb-secondary-afda21d8556d",
@@ -302,15 +302,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:26+00:00",
       "total_pages": 93,
-      "usable_pages": 93,
-      "bangla_char_ratio_on_usable": 0.0377,
+      "usable_pages": 92,
+      "bangla_char_ratio_on_usable": 0.0376,
       "chunks": 122,
       "duplicates_removed": 0,
       "chunks_with_chapter": 0,
       "chapter_coverage": 0.0,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "3a0ed5db3b2ef186c87cc2714948284358d9f409c0e6c7072569b17d0e08a732",
-      "normalized_sha256": "d761b8ad4c7f7d539dba71552473ef530486e66e7f93be4935a5dfd49aad745c"
+      "extracted_sha256": "4cd3ce1d8d813fdd1254b4d59f1b542ae092490a35435be7bccba7b74344f7ad",
+      "normalized_sha256": "74e5bd71e1629b8b86e84861f3f7ca47fe2a2d4baa34685108a47a9fa52253ac"
     },
     {
       "source_id": "nctb-secondary-be50d8aff8d5",
@@ -325,15 +325,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:29+00:00",
       "total_pages": 146,
-      "usable_pages": 145,
+      "usable_pages": 144,
       "bangla_char_ratio_on_usable": 0.9984,
       "chunks": 87,
       "duplicates_removed": 0,
       "chunks_with_chapter": 16,
       "chapter_coverage": 0.1839,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "f3536a5fceea37b3722a3b99a8ca57a9719753462f820da790cb84dd7dfe1287",
-      "normalized_sha256": "0a60815aa77dfdda354ecda012066fcd8d36166a39be646115e1bc36c7707f4b"
+      "extracted_sha256": "1cdce83622f32bc919c0615c468c6277a1e711e7c11f6635bb4cc0cb7c90259f",
+      "normalized_sha256": "09d822d7715e81b525417dde68c89e59466624ebceac91ed28230f0e1262475a"
     },
     {
       "source_id": "nctb-secondary-ca0d6bd886b7",
@@ -348,15 +348,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:36+00:00",
       "total_pages": 111,
-      "usable_pages": 111,
+      "usable_pages": 110,
       "bangla_char_ratio_on_usable": 1.0,
       "chunks": 84,
       "duplicates_removed": 0,
       "chunks_with_chapter": 24,
       "chapter_coverage": 0.2857,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "2b92de1799ced8e8df438be168c149099bb66ba5c139942f0eb7b904cc5977a1",
-      "normalized_sha256": "7eeeed249e396a9dcac092ef2be0cc196164a38c57030ec84cda1e1b16ef514a"
+      "extracted_sha256": "58aeeb000a80465e068e38a0fb1c63cf5d5ff48e471bd8d037ddd7869b6ce64b",
+      "normalized_sha256": "f8365dc15d4199bcf845ef75bdaace883b51d3f7cf381e3f7e18267d553460cb"
     },
     {
       "source_id": "nctb-secondary-e39c58d35764",
@@ -371,32 +371,32 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:33+00:00",
       "total_pages": 241,
-      "usable_pages": 241,
+      "usable_pages": 240,
       "bangla_char_ratio_on_usable": 1.0,
       "chunks": 80,
       "duplicates_removed": 0,
       "chunks_with_chapter": 22,
       "chapter_coverage": 0.275,
       "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
-      "extracted_sha256": "69021e7e3a751e479632c0b35014d819ea22c43c3b8da0e339c695a31e874884",
-      "normalized_sha256": "6ff59f8788c27bed2d0c027ab95430487b7dfa1fb7145cc4ecfe2dd66720548f"
+      "extracted_sha256": "8281835519f2761716d04266bc3bc4e262cc558e410153436711798eb9a055f2",
+      "normalized_sha256": "0b83f23698f1876febc919b869448ceb54d0d20943af9481764157233f4a5a49"
     }
   ],
   "totals": {
     "sources": 15,
     "processed_sources": 15,
-    "chunks": 1731,
-    "chunks_with_chapter": 909,
-    "characters_on_usable": 2575261
+    "chunks": 1689,
+    "chunks_with_chapter": 668,
+    "characters_on_usable": 2529279
   },
   "cross_source": {
     "sources": 15,
-    "total_chunks": 1731,
-    "unique_texts": 1448,
-    "duplicate_chunks": 283,
-    "duplicate_texts": 95,
-    "cross_source_texts": 95,
-    "cross_source_duplicate_chunks": 283,
+    "total_chunks": 1689,
+    "unique_texts": 1401,
+    "duplicate_chunks": 288,
+    "duplicate_texts": 97,
+    "cross_source_texts": 97,
+    "cross_source_duplicate_chunks": 288,
     "cross_source_sources": [
       "nctb-hsc-28d03c592c2c",
       "nctb-hsc-9c44bb8ff649",
@@ -430,39 +430,39 @@
         "shared_chunks": 49
       },
       "nctb-secondary-13iUtxnh9u1Q": {
-        "chunks": 209,
+        "chunks": 205,
         "shared_texts": 0,
         "shared_chunks": 0
       },
       "nctb-secondary-1AQo5mMLwsMa": {
-        "chunks": 151,
+        "chunks": 140,
         "shared_texts": 0,
         "shared_chunks": 0
       },
       "nctb-secondary-1EPRUddjMf4j": {
-        "chunks": 219,
+        "chunks": 208,
         "shared_texts": 0,
         "shared_chunks": 0
       },
       "nctb-secondary-1F2v5Pf6br3l": {
-        "chunks": 84,
+        "chunks": 80,
         "shared_texts": 0,
         "shared_chunks": 0
       },
       "nctb-secondary-1HMLLnPvoFbw": {
-        "chunks": 136,
+        "chunks": 130,
         "shared_texts": 0,
         "shared_chunks": 0
       },
       "nctb-secondary-1u2zRiyNz6ek": {
-        "chunks": 98,
+        "chunks": 92,
         "shared_texts": 0,
         "shared_chunks": 0
       },
       "nctb-secondary-3ce5065b7a32": {
         "chunks": 130,
-        "shared_texts": 46,
-        "shared_chunks": 46
+        "shared_texts": 47,
+        "shared_chunks": 47
       },
       "nctb-secondary-afda21d8556d": {
         "chunks": 122,
@@ -471,30 +471,30 @@
       },
       "nctb-secondary-be50d8aff8d5": {
         "chunks": 87,
-        "shared_texts": 46,
-        "shared_chunks": 46
+        "shared_texts": 48,
+        "shared_chunks": 48
       },
       "nctb-secondary-ca0d6bd886b7": {
         "chunks": 84,
-        "shared_texts": 46,
-        "shared_chunks": 46
+        "shared_texts": 48,
+        "shared_chunks": 48
       },
       "nctb-secondary-e39c58d35764": {
         "chunks": 80,
-        "shared_texts": 46,
-        "shared_chunks": 46
+        "shared_texts": 48,
+        "shared_chunks": 48
       }
     }
   },
   "derived": {
-    "quality_report_sha256": "48e5a9566feedf28677f2ed17673c0994f38ea4d4dca85877bf486168e67539c",
-    "retrieval_eval_sha256": "7bf8e9b0d7054357e42fceb37433493fd78f8b027671eff62e0957c1cb189e3b",
-    "index_chunks": 2486,
-    "index_id_hash": "cbddfad09c32a5c99ef8073dcd15a7cec27f5f54874b6b75aef80a23e7bad758",
+    "quality_report_sha256": "e6e984cf6df514e3c27802af894dec800c822bbb3991347a82911ccbbb951c47",
+    "retrieval_eval_sha256": "fdc460e690bbe6b1e4578a1a1898f561667736bad8482f3ad0fb3588d7f4e43c",
+    "index_chunks": 2419,
+    "index_id_hash": "bcc8b5d1b8a5a0190cc9f0fa59b3fdd46b292c8573ff31ca593468d9743647df",
     "embedder": {
       "name": "hash-ngram-local",
       "dim": 384
     },
-    "retrieval_evaluated_at": "2026-12-12T18:49:05+00:00"
+    "retrieval_evaluated_at": "2026-12-20T10:28:41+00:00"
   }
 }
