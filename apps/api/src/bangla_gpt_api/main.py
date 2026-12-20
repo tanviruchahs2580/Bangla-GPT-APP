@@ -292,19 +292,10 @@ def _validate_database(settings: Settings) -> list[str]:
 
 
 def _worker_count(settings: Settings) -> int:
-    """Worker count gunicorn would start (mirrors the container CMD).
+    """Fail-safe gunicorn worker count (see config.gunicorn_worker_count)."""
+    from bangla_gpt_api.config import gunicorn_worker_count
 
-    Fails safe: anything that is not a positive integer -- unset, empty,
-    unparseable, zero or negative -- is reported as the container default of 2.
-    Clamping to 1 instead would silently switch the SQLite and rate-limit
-    guards OFF, which is the opposite of what an invalid value should do.
-    """
-    raw = os.environ.get("WEB_CONCURRENCY", "").strip()
-    try:
-        n = int(raw)
-    except ValueError:
-        return 2
-    return n if n >= 1 else 2
+    return gunicorn_worker_count()
 
 
 def _validate_pii(settings: Settings) -> list[str]:

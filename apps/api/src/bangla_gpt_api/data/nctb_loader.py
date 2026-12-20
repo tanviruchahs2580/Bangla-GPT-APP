@@ -77,6 +77,12 @@ SUBJECT_KEYS = {
     "আইসিটি ও ক্যারিয়ার এডুকেশন": "ict",
     "তথ্য ও যোগাযোগ প্রযুক্তি": "ict",
     "আইসিটি (ষষ্ঠ শ্রেণি)": "ict",
+    # Approved Class 6 (2025) student textbooks (official portal listing):
+    "গণিত": "mathematics",
+    "বিজ্ঞান": "science",
+    "চারুপাঠ": "bangla",
+    "বাংলা ব্যাকরণ ও নির্মিতি": "bangla",
+    "বাংলাদেশ ও বিশ্বপরিচয়": "bangladesh-global-studies",
 }
 
 

@@ -21,15 +21,18 @@ const config: CapacitorConfig = {
   android: {
     // Production API is TLS-only; no cleartext fallback in the WebView.
     allowMixedContent: false,
-    // Android 15 (targetSdk 35) enforces edge-to-edge: the status bar draws
-    // OVER the WebView and covered the app header's upper part (user report
-    // 2026-11-17, screenshot). 'auto' lets the bridge inset the WebView below
-    // the system bars only where edge-to-edge is enforced, so the header is
-    // never overlaid. The stylesheet's env(safe-area-inset-*) rules stay for
-    // the browser/PWA surfaces, where Android's WebView reports 0 insets.
-    adjustMarginsForEdgeToEdge: "auto",
+    // Edge-to-edge geometry is owned by the SystemBars plugin below
+    // (Capacitor 8 removed the legacy adjustMarginsForEdgeToEdge option):
+    // CSS insets handling keeps the header clear of the system bars.
   },
   plugins: {
+    // Capacitor 8 SystemBars: the bridge applies system-bar insets as CSS
+    // env(safe-area-inset-*) values, so the header is never overlaid.
+    SystemBars: {
+      insetsHandling: "css",
+      hidden: false,
+      animation: "NONE",
+    },
     // E5/native-assets workstream (2026-11-18): the splash plugin owns the
     // post-system-splash window. launchAutoHide is the fail-safe — the
     // splash can NEVER trap the user, because it hides itself after
@@ -49,8 +52,8 @@ const config: CapacitorConfig = {
     },
     // The status bar's icon style is synced with the app theme by
     // src/lib/nativeSystemUi.ts (native-only, failure-tolerant). No
-    // overlaysWebView/backgroundColor calls here: 'auto' edge-to-edge
-    // ownership stays with the bridge (see the android block above).
+    // overlaysWebView/backgroundColor calls here: edge-to-edge ownership
+    // stays with the SystemBars plugin above.
   },
 };
 

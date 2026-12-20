@@ -32,6 +32,7 @@ from bangla_gpt_api.nctb.manifest import (
     sha256_hex,
     write_json,
 )
+from bangla_gpt_api.nctb.sources import CLASS6_2025_PAGE_URL
 
 #: Reserved key under which corpus-level (cross-source) duplicate statistics
 #: live inside quality_report.json. Per-source rows describe one book; they
@@ -62,6 +63,7 @@ def process_source(
     report_path: Path,
     *,
     max_pages: int | None = None,
+    ocr_fallback: bool = False,
 ) -> dict:
     source_id = record.source_id
     pdf_path = raw_dir / record.file_name
@@ -78,7 +80,7 @@ def process_source(
         _write_report(report_path, summary)
         return summary
 
-    result = extract_pdf(pdf_path, max_pages=max_pages)
+    result = extract_pdf(pdf_path, max_pages=max_pages, ocr_fallback=ocr_fallback)
     if not result.ok:
         summary["error"] = result.error
         _write_report(report_path, summary)
@@ -95,6 +97,10 @@ def process_source(
     )
 
     qc = qc_pages(result.pages)
+    summary["ocr_failures"] = result.ocr_failures
+    if qc["page_encodings"].get("ocr"):
+        # Provenance honesty: a mixed/OCR extract must not read as born-digital.
+        summary["extractor"] = f"{summary['extractor']}+tesseract-ben-ocr"
     qc["pages_truncated_to"] = result.truncated_to_pages
     chunks = chunk_pages(result.pages, source_id=source_id)
     # RAG-001: dedupe identical passages (reprints/overlapping pages) and
@@ -248,6 +254,32 @@ def record_cross_source_report(report_path: Path, normalized_dir: Path) -> dict:
     return summary
 
 
+def _edition_block(records) -> dict:
+    """Top-level edition block derived from the records actually built.
+
+    The legacy gov.bd listing keys stay for compatibility; when textbook-
+    portal sources are present they get their own entry instead of being
+    silently covered by the 2012 secondary heading.
+    """
+    block: dict = {
+        "secondary": EDITION_SECONDARY,
+        "hsc": EDITION_HSC,
+        "curriculum_year_secondary": "2012",
+        "curriculum_year_hsc": "UNKNOWN",
+        "source_listings": {
+            "secondary": "https://nctb.gov.bd/pages/files/6922db5b933eb65569e09a2c",
+            "hsc": "https://nctb.gov.bd/pages/files/6922dbc6933eb65569e0c702",
+        },
+    }
+    if any(getattr(r, "parent_url", "") == CLASS6_2025_PAGE_URL for r in records):
+        block["textbook_portal_2025"] = {
+            "curriculum_year": "2025",
+            "academic_year": "2025",
+            "source_listings": {"class6_secondary": CLASS6_2025_PAGE_URL},
+        }
+    return block
+
+
 def build_corpus_manifest(
     data_dir: Path,
     records: dict[str, SourceRecord],
@@ -318,16 +350,7 @@ def build_corpus_manifest(
     manifest = {
         "manifest_version": CORPUS_MANIFEST_VERSION,
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "edition": {
-            "secondary": EDITION_SECONDARY,
-            "hsc": EDITION_HSC,
-            "curriculum_year_secondary": "2012",
-            "curriculum_year_hsc": "UNKNOWN",
-            "source_listings": {
-                "secondary": "https://nctb.gov.bd/pages/files/6922db5b933eb65569e09a2c",
-                "hsc": "https://nctb.gov.bd/pages/files/6922dbc6933eb65569e0c702",
-            },
-        },
+        "edition": _edition_block(records.values()),
         "pipeline": {
             "processing_version": "v1",
             "code_fingerprint": pipeline_code_fingerprint(),

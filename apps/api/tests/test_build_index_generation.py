@@ -33,6 +33,26 @@ load_chunks = _mod.load_chunks
 validate_database_url = _mod.validate_database_url
 
 
+def test_engine_for_uses_real_settings_with_url_override(monkeypatch):
+    """Regression: a stub settings object lacked postgres_statement_timeout_ms
+    and crashed make_engine on the staging lane (found in local rehearsal)."""
+    from bangla_gpt_api.config import Settings
+
+    captured = {}
+
+    def fake_make_engine(settings):
+        captured["settings"] = settings
+        return object()
+
+    monkeypatch.setattr(_mod, "make_engine", fake_make_engine)
+    base = Settings(_env_file=None, env="test", jwt_secret="x" * 48, database_url="sqlite://")
+    url = "postgresql+psycopg://postgres:rehearsal@localhost:55432/db"
+    _mod._engine_for(url, base)
+    settings = captured["settings"]
+    assert settings.database_url == url
+    assert hasattr(settings, "postgres_statement_timeout_ms")
+
+
 def _write_corpus(tmp_path: Path, sources: dict[str, list[dict]]) -> Path:
     manifest = {
         "sources": [

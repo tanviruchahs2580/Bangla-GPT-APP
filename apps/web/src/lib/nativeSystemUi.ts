@@ -9,9 +9,8 @@ import { currentTheme, onThemeChange } from "./theme";
 //
 // Ownership discipline (matches capacitor.config.ts): this module only sets
 // the ICON STYLE. It never calls setOverlaysWebView or setBackgroundColor —
-// edge-to-edge geometry stays owned by the bridge's
-// adjustMarginsForEdgeToEdge: "auto" and the CSS safe-area rules; a second
-// inset strategy would reintroduce the double-inset class of bug.
+// edge-to-edge geometry stays owned by the SystemBars plugin's CSS insets
+// handling; a second inset strategy would reintroduce the double-inset bug.
 
 export async function initNativeSystemUi(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;

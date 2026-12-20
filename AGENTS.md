@@ -19,7 +19,7 @@ manifest**; the two apps are independent.
 |---|---|---|
 | API | `apps/api` | Python **FastAPI** ≥ 0.115, SQLAlchemy 2 **sync**, Alembic, pyjwt, argon2-cffi, arq + redis |
 | Web | `apps/web` | React 18, Vite 5, react-router-dom 7, TanStack React Query 5, **plain CSS** (no Tailwind), Capacitor 7 |
-| Corpus | `data/nctb/` | 9 NCTB PDFs → 847 source chunks / 1598 index chunks (content gitignored, provenance committed; recounted 2026-12-11) |
+| Corpus | `data/nctb/` | 15 sources (9 curriculum documents + 6 approved Class 6 (2025) textbooks, OCR-extracted) → 1731 source chunks / 2486 index chunks (content gitignored, provenance committed; recounted 2026-12-12) |
 | Eval | `apps/api/eval/` | Golden sets v2/v3, redteam set, regression baselines |
 
 ## 2. Runtime — pin it, do not inherit it
@@ -292,8 +292,9 @@ version, or the audit-log policy; editing pinned helpline numbers.
   exposed, and no rotation is needed.** Do not propose a history rewrite for this — it would touch 35
   branches and 14 tags for 1.3 MB of test data. Recurrence is already prevented by the `*.db*` `.gitignore`
   rules. **Do not re-escalate this on the strength of the `.gitignore` comment alone.**
-- **No DPIA.** `docs/data_minimization.md`, `docs/dpa_template.md`, `docs/security/threat-model.md`,
-  `docs/ai/risk-register.md`, `docs/ai/system-card.md` exist — none is a DPIA. This is the governance gap
+- **DPIA unsigned.** The canonical DPIA is `docs/privacy/DPIA_BANGLA_GPT_DRAFT.md` v1.0
+  (READY_FOR_SIGNATURE since 2026-12-12; the former `docs/security/DPIA.md` draft is superseded
+  and banner-marked). It is not signed — data-controller/DPO signature remains the governance gap
   for a children's-data product.
 - **No embedding model is configured by default.** `embedding_model` defaults to `""`, so the shipped lane
   is the deterministic local `HashingEmbedder` (384-dim). Choosing a real model + dimension is an operator

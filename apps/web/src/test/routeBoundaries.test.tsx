@@ -10,6 +10,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
+import type { JSX } from "react";
+
 import { RouteErrorBoundary } from "../components/AppErrorBoundary";
 import { t } from "../i18n";
 

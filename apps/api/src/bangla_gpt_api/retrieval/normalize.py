@@ -19,6 +19,7 @@ citation point into the source page instead of a normalized copy.
 
 from __future__ import annotations
 
+import re as _re
 import unicodedata
 from dataclasses import dataclass
 
@@ -56,14 +57,30 @@ def strip_zero_width(text: str) -> str:
     return "".join(char for char in text if char not in ZERO_WIDTH_CHARS)
 
 
-def normalize_nfkc(text: str) -> str:
-    """The shared normalization: NFKC plus zero-width removal.
+_NUKTA_AFTER_VOWEL = _re.compile(r"([\u0995-\u09b9\u09ce])([\u09be-\u09cc\u09d7])\u09bc")
 
-    NFKC (not NFC) is the form both sides use: it folds the mobile-keyboard
-    compatibility variants and precomposed/decomposed Bangla the query side
-    always folded anyway.
+
+def _repair_nukta_order(text: str) -> str:
+    """Move a nukta that follows a dependent vowel sign onto the consonant."""
+    return _NUKTA_AFTER_VOWEL.sub(r"\1" + "\u09bc" + r"\2", text)
+
+
+def normalize_nfkc(text: str) -> str:
+    """The shared normalization: NFC plus Bangla repairs plus zero-width removal.
+
+    The name is historical. Compatibility normalization (NFKC) is NOT used:
+    it rewrites superscripts, subscripts and vulgar fractions (`x²` -> `x2`,
+    `CO₂` -> `CO2`, `½` -> `1⁄2`), destroying science/maths meaning in stored
+    evidence and student questions. NFC composes Bangla two-part vowel signs
+    and decomposes composition-excluded nukta letters without touching
+    compatibility characters. Order matters: the khanda-ta repair must run
+    before zero-width stripping, which would drop the ZWJ it keys on.
     """
-    return strip_zero_width(unicodedata.normalize("NFKC", text))
+    normalized = unicodedata.normalize("NFC", text)
+    normalized = normalized.replace("\u09a4\u09cd\u200d", "\u09ce")  # khanda ta
+    normalized = _repair_nukta_order(normalized)
+    normalized = strip_zero_width(normalized)
+    return unicodedata.normalize("NFC", normalized)
 
 
 def collapse_whitespace(text: str) -> str:
@@ -106,17 +123,18 @@ def _is_combining(char: str) -> bool:
 def normalize_with_offsets(text: str, *, ascii_digits: bool = False) -> NormalizedText:
     """Normalize and keep the map from output characters to the input.
 
-    NFKC is applied per *cluster* (a base character plus its combining
-    marks). Canonical composition cannot cross a cluster boundary — a
-    combining mark always composes with its own base — so concatenating the
-    per-cluster results is byte-identical to normalizing the whole string;
-    ``test_w2_corpus_normalize`` asserts exactly that on mixed fixtures.
+    NFC plus the Bangla repairs (nukta order per cluster; khanda-ta fused
+    when its ZWJ arrives) are applied per *cluster* (a base character plus
+    its combining marks), so this form matches :func:`normalize_nfkc`
+    byte-for-byte; ``test_w2_corpus_normalize`` asserts exactly that on
+    mixed fixtures, including the repair vectors.
 
     A cluster's input range is split across its output characters in
     proportion, so a length-preserving cluster maps 1:1 while a
-    compatibility decomposition (one input character becoming several, e.g.
-    ``ড়`` -> ``ড`` + nukta) still points every output character at the same
-    source character.
+    decomposition (one input character becoming several, e.g. ``ড়`` ->
+    ``ড`` + nukta) still points every output character at the same source
+    character. Mapping is exact at cluster granularity: a nukta/vowel swap
+    inside a cluster maps at cluster level, not per character.
     """
     out: list[str] = []
     offsets: list[tuple[int, int]] = []
@@ -135,12 +153,24 @@ def normalize_with_offsets(text: str, *, ascii_digits: bool = False) -> Normaliz
             index = run_end
             continue
         if char in ZERO_WIDTH_CHARS:
+            # Khanda ta: ত + virama + ZWJ composes to ৎ. The ZWJ would
+            # normally be stripped, so fuse here; the fused character maps
+            # to the whole three-codepoint source range.
+            if (
+                char == "\u200d"
+                and pending_space is None
+                and len(out) >= 2
+                and out[-2] == "\u09a4"
+                and out[-1] == "\u09cd"
+            ):
+                out[-2:] = ["\u09ce"]
+                offsets[-2:] = [(offsets[-2][0], index + 1)]
             index += 1
             continue
         cluster_end = index + 1
         while cluster_end < total and _is_combining(text[cluster_end]):
             cluster_end += 1
-        cluster = unicodedata.normalize("NFKC", text[index:cluster_end])
+        cluster = _repair_nukta_order(unicodedata.normalize("NFC", text[index:cluster_end]))
         if pending_space is not None and out:
             out.append(" ")
             offsets.append(pending_space)

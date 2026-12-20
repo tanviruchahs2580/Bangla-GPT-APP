@@ -1,5 +1,11 @@
 # Data Protection Impact Assessment — Bangla GPT
 
+> **SUPERSEDED (2026-12-12).** The canonical DPIA is
+> `docs/privacy/DPIA_BANGLA_GPT_DRAFT.md` v1.0 (READY_FOR_SIGNATURE,
+> unsigned). This draft is retained for history; its §9 open decisions and
+> 2026-12-11 control facts are carried into canonical §14/§21. Do not sign
+> this copy.
+
 **Status: DRAFT v1 (2026-12-11) — UNSIGNED.** Prepared by the backend
 enterprise audit (Tier-2 remediation). This draft does not constitute legal
 approval. Open owner decisions are listed in §9; the assessment must be

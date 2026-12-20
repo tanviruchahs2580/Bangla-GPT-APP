@@ -12,9 +12,10 @@ describe("capacitor.config.ts", () => {
   });
 
   it("insets the WebView below the Android system bars (edge-to-edge)", () => {
-    // 'auto': apply margins only where edge-to-edge is enforced, so the
-    // header is never overlaid by the status bar and the browser/PWA
-    // surfaces (where env() insets are handled in CSS) are unaffected.
-    expect(config.android?.adjustMarginsForEdgeToEdge).toBe("auto");
+    // Capacitor 8: the legacy adjustMarginsForEdgeToEdge option is gone;
+    // the SystemBars core plugin owns insets via CSS safe-area values, so
+    // the header is never overlaid by the status bar.
+    expect(config.plugins?.SystemBars?.insetsHandling).toBe("css");
+    expect(config.plugins?.SystemBars?.hidden).toBe(false);
   });
 });

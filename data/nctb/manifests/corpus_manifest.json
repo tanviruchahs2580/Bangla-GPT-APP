@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "built_at": "2026-11-13T14:14:59+00:00",
+  "built_at": "2026-12-20T10:26:12+00:00",
   "edition": {
     "secondary": "প্রকাশকাল ২০১২",
     "hsc": "UNKNOWN",
@@ -9,12 +9,19 @@
     "source_listings": {
       "secondary": "https://nctb.gov.bd/pages/files/6922db5b933eb65569e09a2c",
       "hsc": "https://nctb.gov.bd/pages/files/6922dbc6933eb65569e0c702"
+    },
+    "textbook_portal_2025": {
+      "curriculum_year": "2025",
+      "academic_year": "2025",
+      "source_listings": {
+        "class6_secondary": "https://nctb.cloud/textbooks/2025/secondary/class-6/"
+      }
     }
   },
   "pipeline": {
     "processing_version": "v1",
-    "code_fingerprint": "sha256:7f52b02c342ae786d22331c0091fb56611577da8f8213ba39c83ffd455770ad8",
-    "extractor": "pypdf-6.21.4",
+    "code_fingerprint": "sha256:bc32d49f5757a1708234a336199c76b3f03ed7e43f12bdceffed96abc236baf7",
+    "extractor": "pypdf-7.2.0",
     "python": "3.12.10-CPython",
     "chunker": {
       "unit": "tokens",
@@ -26,7 +33,7 @@
   },
   "acquisition_manifest": {
     "path": "manifests/acquisition_manifest.jsonl",
-    "sha256": "d927361ae3357c5fb0b3223d687be6ad60b437d83bcc8d3cca8f57a5c60f411a"
+    "sha256": "5ecd163d094ad68541c4efd785dca3b48d3a018f34364c1310da74c4868a6cae"
   },
   "sources": [
     {
@@ -44,13 +51,13 @@
       "total_pages": 52,
       "usable_pages": 52,
       "bangla_char_ratio_on_usable": 0.8446,
-      "chunks": 89,
+      "chunks": 88,
       "duplicates_removed": 0,
       "chunks_with_chapter": 34,
-      "chapter_coverage": 0.382,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "349cd8d3cbba9dfa946d9aecffa4b5f01708dfd26da331f25adce1d3f9ad7c02",
-      "normalized_sha256": "0b47b794d991d52afc25f2a1bf6701c3ae7a69703b91b08cc6ec1083e7c69b8e"
+      "chapter_coverage": 0.3864,
+      "extractor": "pypdf-7.2.0",
+      "extracted_sha256": "3dd40a3d870638831a01b45669c0b3ac859a89ab7a6c9d9dc9f3f19eb6b1110f",
+      "normalized_sha256": "c5902178744952f504906a3a84237db52258058b525bf000869c720f388427d4"
     },
     {
       "source_id": "nctb-hsc-9c44bb8ff649",
@@ -67,13 +74,13 @@
       "total_pages": 52,
       "usable_pages": 52,
       "bangla_char_ratio_on_usable": 0.734,
-      "chunks": 97,
+      "chunks": 96,
       "duplicates_removed": 0,
       "chunks_with_chapter": 33,
-      "chapter_coverage": 0.3402,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "2fae4cb8374bc844c7b06b887599c99ae2100ae40106f957efb8e7a7d26eee72",
-      "normalized_sha256": "03dd5c790342663664aa58f0a4d98e72369fbb72ed14f8bb0c7949e15afa0e63"
+      "chapter_coverage": 0.3438,
+      "extractor": "pypdf-7.2.0",
+      "extracted_sha256": "df191dfd7d0e306da58233d81f26428bed10a0e821152754146c1708d453a716",
+      "normalized_sha256": "0e4da88ac16a26f3b5ff1294e64094d9c65a5e5373ac0c1684058b9fbb4abd58"
     },
     {
       "source_id": "nctb-hsc-a513203336f6",
@@ -90,13 +97,13 @@
       "total_pages": 45,
       "usable_pages": 45,
       "bangla_char_ratio_on_usable": 0.9316,
-      "chunks": 69,
+      "chunks": 68,
       "duplicates_removed": 0,
       "chunks_with_chapter": 10,
-      "chapter_coverage": 0.1449,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "fb588f4719292794fa63d3ac836c7c5b9d0993d63c14c33f547ce53b9c1e6a97",
-      "normalized_sha256": "f370b976002c27bc8198eb5d7bbedc7ff42871305621470f00f42a1809013ae5"
+      "chapter_coverage": 0.1471,
+      "extractor": "pypdf-7.2.0",
+      "extracted_sha256": "8df81f83af892fff85bab6967d75e034732d3ff2b7111200b895303d0e2b2f9e",
+      "normalized_sha256": "c18b4327e38eca82af90b1147f6d3fc7ecdf4b098b960811a0308ed41b984615"
     },
     {
       "source_id": "nctb-hsc-ca39e5957513",
@@ -113,13 +120,151 @@
       "total_pages": 46,
       "usable_pages": 46,
       "bangla_char_ratio_on_usable": 0.8501,
-      "chunks": 80,
+      "chunks": 79,
       "duplicates_removed": 0,
       "chunks_with_chapter": 24,
-      "chapter_coverage": 0.3,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "8d4c293781ca858b7ff889e373262bf4cfae7de64ebdf7eb9f8f18c923c40a02",
-      "normalized_sha256": "d894ed96d9f51cc1d88e211c978d15fa006d9dba58c03bbe34cb9d9b3a0642c3"
+      "chapter_coverage": 0.3038,
+      "extractor": "pypdf-7.2.0",
+      "extracted_sha256": "6b2a2d5db4bcf250b04c81c97b9e04fb161743009a608aa5b61385b842c6badf",
+      "normalized_sha256": "b93cd2d489e8e90eb693fe87d133367868e18c10dde27f6d9b97ef98f23c3fef"
+    },
+    {
+      "source_id": "nctb-secondary-13iUtxnh9u1Q",
+      "file_name": "nctb-secondary-13iUtxnh9u1Q.pdf",
+      "content_hash": "519ce78bce6e46b169de60d59118425a798cda5695233023a37ee2dd5ccd9851",
+      "file_size": 16639121,
+      "source_status": "acquired",
+      "level": "secondary",
+      "subject_bn": "গণিত",
+      "curriculum_year": "2025",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "processing_version": "v1",
+      "retrieved_at": "2026-12-12T06:48:53+00:00",
+      "total_pages": 161,
+      "usable_pages": 160,
+      "bangla_char_ratio_on_usable": 1.0,
+      "chunks": 205,
+      "duplicates_removed": 0,
+      "chunks_with_chapter": 201,
+      "chapter_coverage": 0.9805,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "c1d6e119b3c04f2e78ad05932f0e35e8647533733a1e321d185b552ce14021ee",
+      "normalized_sha256": "50e73bb0adb19efce9848e08efbb02d11102e83735f029f443661e4a68bd3893"
+    },
+    {
+      "source_id": "nctb-secondary-1AQo5mMLwsMa",
+      "file_name": "nctb-secondary-1AQo5mMLwsMa.pdf",
+      "content_hash": "f6a53bf6925b9f75ba9f81ee804f7ac717082dc703f044763e924fbb949756c1",
+      "file_size": 39205316,
+      "source_status": "acquired",
+      "level": "secondary",
+      "subject_bn": "বাংলা ব্যাকরণ ও নির্মিতি",
+      "curriculum_year": "2025",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "processing_version": "v1",
+      "retrieved_at": "2026-12-12T06:49:17+00:00",
+      "total_pages": 110,
+      "usable_pages": 110,
+      "bangla_char_ratio_on_usable": 1.0,
+      "chunks": 140,
+      "duplicates_removed": 0,
+      "chunks_with_chapter": 138,
+      "chapter_coverage": 0.9857,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "ab6d9a3132784f333efdd828165ef0035af8553f3f1fe940eb384890b7c2222e",
+      "normalized_sha256": "6dd8382715c6f65ff24919d6c5737b9a0f5678b948487864cd7ac055fd168198"
+    },
+    {
+      "source_id": "nctb-secondary-1EPRUddjMf4j",
+      "file_name": "nctb-secondary-1EPRUddjMf4j.pdf",
+      "content_hash": "aee7f73f21c883b3d6df57b61909b5a3e14572ebbb30441b82407b7ce94894b0",
+      "file_size": 18214068,
+      "source_status": "acquired",
+      "level": "secondary",
+      "subject_bn": "বিজ্ঞান",
+      "curriculum_year": "2025",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "processing_version": "v1",
+      "retrieved_at": "2026-12-12T06:48:59+00:00",
+      "total_pages": 138,
+      "usable_pages": 138,
+      "bangla_char_ratio_on_usable": 1.0,
+      "chunks": 208,
+      "duplicates_removed": 0,
+      "chunks_with_chapter": 0,
+      "chapter_coverage": 0.0,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "ebdfe872a5f93c38e2f37f2a0f6edd59f61378aa57aaaac2ba9ef78a5e392e2f",
+      "normalized_sha256": "7b958364e6b2cfdb04d07ea326ffc2a7911bcad0bfa845558382d62e0fc3b1e1"
+    },
+    {
+      "source_id": "nctb-secondary-1F2v5Pf6br3l",
+      "file_name": "nctb-secondary-1F2v5Pf6br3l.pdf",
+      "content_hash": "c86fb7e4ae6e0c0ee70ae3bf767bffa7aaabbc3d895cb3ad3406348c91cdb9f9",
+      "file_size": 3941465,
+      "source_status": "acquired",
+      "level": "secondary",
+      "subject_bn": "বাংলাদেশ ও বিশ্বপরিচয়",
+      "curriculum_year": "2025",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "processing_version": "v1",
+      "retrieved_at": "2026-12-12T06:49:21+00:00",
+      "total_pages": 66,
+      "usable_pages": 66,
+      "bangla_char_ratio_on_usable": 1.0,
+      "chunks": 80,
+      "duplicates_removed": 0,
+      "chunks_with_chapter": 77,
+      "chapter_coverage": 0.9625,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "e013450753e9213f82f53f7b87ad758cd75058abc0559324d83c456c35d9c994",
+      "normalized_sha256": "368aea799d237d67e8237c0e4e49b6b6c9a6997cc300cb9109ddbae5b5e8f015"
+    },
+    {
+      "source_id": "nctb-secondary-1HMLLnPvoFbw",
+      "file_name": "nctb-secondary-1HMLLnPvoFbw.pdf",
+      "content_hash": "735de7b58617e6b1b2f4822c3b110385907b777f7b3a834a94f331c284610f51",
+      "file_size": 20934211,
+      "source_status": "acquired",
+      "level": "secondary",
+      "subject_bn": "চারুপাঠ",
+      "curriculum_year": "2025",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "processing_version": "v1",
+      "retrieved_at": "2026-12-12T06:49:09+00:00",
+      "total_pages": 109,
+      "usable_pages": 107,
+      "bangla_char_ratio_on_usable": 0.9999,
+      "chunks": 130,
+      "duplicates_removed": 0,
+      "chunks_with_chapter": 0,
+      "chapter_coverage": 0.0,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "5908542f744899503a59151bf912de1fd015a23780840ccfb0a7004cf8470eb0",
+      "normalized_sha256": "970490cdb54114d99ead12a085502820f502a0f45c3fb78663f595e72481f7e8"
+    },
+    {
+      "source_id": "nctb-secondary-1u2zRiyNz6ek",
+      "file_name": "nctb-secondary-1u2zRiyNz6ek.pdf",
+      "content_hash": "d96cff1f262111962442d177a0a09a38b63a2e239e49318e329ae73b63b63af3",
+      "file_size": 12174304,
+      "source_status": "acquired",
+      "level": "secondary",
+      "subject_bn": "তথ্য ও যোগাযোগ প্রযুক্তি",
+      "curriculum_year": "2025",
+      "edition": "2025 academic year (NCTB textbook portal)",
+      "processing_version": "v1",
+      "retrieved_at": "2026-12-12T06:49:26+00:00",
+      "total_pages": 74,
+      "usable_pages": 74,
+      "bangla_char_ratio_on_usable": 1.0,
+      "chunks": 92,
+      "duplicates_removed": 0,
+      "chunks_with_chapter": 89,
+      "chapter_coverage": 0.9674,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "a1d1c35137187a9421120841ae9a35b1dec3dc5cce6814ede84681e31b47aab9",
+      "normalized_sha256": "97e1e1e84972e062315960153ca8a87393c976bd9764e0a101eeec2e0356c2ca"
     },
     {
       "source_id": "nctb-secondary-3ce5065b7a32",
@@ -134,15 +279,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:24+00:00",
       "total_pages": 93,
-      "usable_pages": 91,
+      "usable_pages": 92,
       "bangla_char_ratio_on_usable": 1.0,
-      "chunks": 132,
+      "chunks": 130,
       "duplicates_removed": 0,
       "chunks_with_chapter": 0,
       "chapter_coverage": 0.0,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "e0f7f1509764940ef521c46581246409886992fa5d86d83e9f36b40df869f1ab",
-      "normalized_sha256": "e904b45592f377959557f5c877f32878c27bbc4a6c7a3b96863879140271f267"
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "ad776a3342e0713786ab119f1687ad31c958005c7ddf1faece57a125b8303262",
+      "normalized_sha256": "fe2ff8c93ec23ac3e012723860b66fc389f344e6df15a1652b3bd2f1c56c845c"
     },
     {
       "source_id": "nctb-secondary-afda21d8556d",
@@ -157,15 +302,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:26+00:00",
       "total_pages": 93,
-      "usable_pages": 91,
+      "usable_pages": 92,
       "bangla_char_ratio_on_usable": 0.0376,
-      "chunks": 123,
+      "chunks": 122,
       "duplicates_removed": 0,
       "chunks_with_chapter": 0,
       "chapter_coverage": 0.0,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "e40f06696e9872c57fdd55cd579e6a65c6a19e1aab91254110c7b6cc12d60802",
-      "normalized_sha256": "72224326b113d29fc3224b549ead5e8b366cc5bb4dd6be7adab05583151a4f43"
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "4cd3ce1d8d813fdd1254b4d59f1b542ae092490a35435be7bccba7b74344f7ad",
+      "normalized_sha256": "74e5bd71e1629b8b86e84861f3f7ca47fe2a2d4baa34685108a47a9fa52253ac"
     },
     {
       "source_id": "nctb-secondary-be50d8aff8d5",
@@ -180,15 +325,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:29+00:00",
       "total_pages": 146,
-      "usable_pages": 143,
+      "usable_pages": 144,
       "bangla_char_ratio_on_usable": 0.9984,
-      "chunks": 89,
+      "chunks": 87,
       "duplicates_removed": 0,
       "chunks_with_chapter": 16,
-      "chapter_coverage": 0.1798,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "6b651bce51fbc17cfa800d055773a5384e085459280a0dc25cbee8be47dd515b",
-      "normalized_sha256": "eb9851a72a78cea800f5703a1727c2a650cf5954500c0a88a772751e5a0da4d7"
+      "chapter_coverage": 0.1839,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "1cdce83622f32bc919c0615c468c6277a1e711e7c11f6635bb4cc0cb7c90259f",
+      "normalized_sha256": "09d822d7715e81b525417dde68c89e59466624ebceac91ed28230f0e1262475a"
     },
     {
       "source_id": "nctb-secondary-ca0d6bd886b7",
@@ -203,15 +348,15 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:36+00:00",
       "total_pages": 111,
-      "usable_pages": 109,
+      "usable_pages": 110,
       "bangla_char_ratio_on_usable": 1.0,
-      "chunks": 86,
+      "chunks": 84,
       "duplicates_removed": 0,
       "chunks_with_chapter": 24,
-      "chapter_coverage": 0.2791,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "95fde0635a774c036dd52cb4f3b9133bee0d621fb3148caa4863a53fbb573a85",
-      "normalized_sha256": "4d7b1772f41137c37ef683c674fe81bfbf3890a0453c40ef7bb09b59022fd43b"
+      "chapter_coverage": 0.2857,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "58aeeb000a80465e068e38a0fb1c63cf5d5ff48e471bd8d037ddd7869b6ce64b",
+      "normalized_sha256": "f8365dc15d4199bcf845ef75bdaace883b51d3f7cf381e3f7e18267d553460cb"
     },
     {
       "source_id": "nctb-secondary-e39c58d35764",
@@ -226,32 +371,32 @@
       "processing_version": "v1",
       "retrieved_at": "2026-08-25T14:31:33+00:00",
       "total_pages": 241,
-      "usable_pages": 239,
+      "usable_pages": 240,
       "bangla_char_ratio_on_usable": 1.0,
-      "chunks": 82,
+      "chunks": 80,
       "duplicates_removed": 0,
       "chunks_with_chapter": 22,
-      "chapter_coverage": 0.2683,
-      "extractor": "pypdf-6.21.4",
-      "extracted_sha256": "da13ecf0f54e1c910c64f62c4d9d849edacc8eb67814cad2450f0e0eab46026d",
-      "normalized_sha256": "413f97779883c4fc47615274cc53ee38e8e095022dfd216ef8810347014ab5d1"
+      "chapter_coverage": 0.275,
+      "extractor": "pypdf-7.2.0+tesseract-ben-ocr",
+      "extracted_sha256": "8281835519f2761716d04266bc3bc4e262cc558e410153436711798eb9a055f2",
+      "normalized_sha256": "0b83f23698f1876febc919b869448ceb54d0d20943af9481764157233f4a5a49"
     }
   ],
   "totals": {
-    "sources": 9,
-    "processed_sources": 9,
-    "chunks": 847,
-    "chunks_with_chapter": 163,
-    "characters_on_usable": 1627831
+    "sources": 15,
+    "processed_sources": 15,
+    "chunks": 1689,
+    "chunks_with_chapter": 668,
+    "characters_on_usable": 2529279
   },
   "cross_source": {
-    "sources": 9,
-    "total_chunks": 847,
-    "unique_texts": 555,
-    "duplicate_chunks": 292,
-    "duplicate_texts": 100,
-    "cross_source_texts": 100,
-    "cross_source_duplicate_chunks": 292,
+    "sources": 15,
+    "total_chunks": 1689,
+    "unique_texts": 1401,
+    "duplicate_chunks": 288,
+    "duplicate_texts": 97,
+    "cross_source_texts": 97,
+    "cross_source_duplicate_chunks": 288,
     "cross_source_sources": [
       "nctb-hsc-28d03c592c2c",
       "nctb-hsc-9c44bb8ff649",
@@ -265,61 +410,91 @@
     ],
     "per_source": {
       "nctb-hsc-28d03c592c2c": {
-        "chunks": 89,
-        "shared_texts": 49,
-        "shared_chunks": 49
-      },
-      "nctb-hsc-9c44bb8ff649": {
-        "chunks": 97,
+        "chunks": 88,
         "shared_texts": 48,
         "shared_chunks": 48
       },
+      "nctb-hsc-9c44bb8ff649": {
+        "chunks": 96,
+        "shared_texts": 47,
+        "shared_chunks": 47
+      },
       "nctb-hsc-a513203336f6": {
-        "chunks": 69,
-        "shared_texts": 50,
-        "shared_chunks": 50
+        "chunks": 68,
+        "shared_texts": 49,
+        "shared_chunks": 49
       },
       "nctb-hsc-ca39e5957513": {
-        "chunks": 80,
+        "chunks": 79,
         "shared_texts": 49,
         "shared_chunks": 49
+      },
+      "nctb-secondary-13iUtxnh9u1Q": {
+        "chunks": 205,
+        "shared_texts": 0,
+        "shared_chunks": 0
+      },
+      "nctb-secondary-1AQo5mMLwsMa": {
+        "chunks": 140,
+        "shared_texts": 0,
+        "shared_chunks": 0
+      },
+      "nctb-secondary-1EPRUddjMf4j": {
+        "chunks": 208,
+        "shared_texts": 0,
+        "shared_chunks": 0
+      },
+      "nctb-secondary-1F2v5Pf6br3l": {
+        "chunks": 80,
+        "shared_texts": 0,
+        "shared_chunks": 0
+      },
+      "nctb-secondary-1HMLLnPvoFbw": {
+        "chunks": 130,
+        "shared_texts": 0,
+        "shared_chunks": 0
+      },
+      "nctb-secondary-1u2zRiyNz6ek": {
+        "chunks": 92,
+        "shared_texts": 0,
+        "shared_chunks": 0
       },
       "nctb-secondary-3ce5065b7a32": {
-        "chunks": 132,
-        "shared_texts": 49,
-        "shared_chunks": 49
+        "chunks": 130,
+        "shared_texts": 47,
+        "shared_chunks": 47
       },
       "nctb-secondary-afda21d8556d": {
-        "chunks": 123,
+        "chunks": 122,
         "shared_texts": 1,
         "shared_chunks": 1
       },
       "nctb-secondary-be50d8aff8d5": {
-        "chunks": 89,
-        "shared_texts": 46,
-        "shared_chunks": 46
+        "chunks": 87,
+        "shared_texts": 48,
+        "shared_chunks": 48
       },
       "nctb-secondary-ca0d6bd886b7": {
-        "chunks": 86,
-        "shared_texts": 50,
-        "shared_chunks": 50
+        "chunks": 84,
+        "shared_texts": 48,
+        "shared_chunks": 48
       },
       "nctb-secondary-e39c58d35764": {
-        "chunks": 82,
-        "shared_texts": 50,
-        "shared_chunks": 50
+        "chunks": 80,
+        "shared_texts": 48,
+        "shared_chunks": 48
       }
     }
   },
   "derived": {
-    "quality_report_sha256": "f601f3bc16bcf55af22d5965698f88b4dd0cc4d36f1bfcc0728f829648bef784",
-    "retrieval_eval_sha256": "295406d06a485dacbb505f5d7b99cecdf2314d4a83f5e5cb6025543e2270d1b2",
-    "index_chunks": 1598,
-    "index_id_hash": "ee7e2f3ba3c9528a80294e8a5d10ac5ff6ad6251adcc8199f3a217152b5ae1fc",
+    "quality_report_sha256": "e6e984cf6df514e3c27802af894dec800c822bbb3991347a82911ccbbb951c47",
+    "retrieval_eval_sha256": "fdc460e690bbe6b1e4578a1a1898f561667736bad8482f3ad0fb3588d7f4e43c",
+    "index_chunks": 2419,
+    "index_id_hash": "bcc8b5d1b8a5a0190cc9f0fa59b3fdd46b292c8573ff31ca593468d9743647df",
     "embedder": {
       "name": "hash-ngram-local",
       "dim": 384
     },
-    "retrieval_evaluated_at": "2026-11-13T14:18:29+00:00"
+    "retrieval_evaluated_at": "2026-12-20T10:28:41+00:00"
   }
 }

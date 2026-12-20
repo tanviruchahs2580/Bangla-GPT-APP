@@ -148,5 +148,5 @@ def test_fabricated_provider_answer_is_flagged_in_the_response() -> None:
     index = BM25Index([Chunk(id="c1-c6", meta=_meta(), text=EVIDENCE)])
     tutor = TutorService(index=index, provider=FabricatingProvider(), term_stats=index.term_stats)
     response = asyncio.run(tutor.ask("কোষ কী?", 6, "science"))
-    assert response.grounded is True  # warn-level policy: the answer is served
-    assert response.citation_verified is False  # but the verdict is honest
+    assert response.grounded is False  # served, but labelled unverified
+    assert response.citation_verified is False  # and the verdict is honest

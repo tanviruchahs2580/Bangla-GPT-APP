@@ -45,7 +45,7 @@ class NeuralEmbedder:
         dim: int,
         revision: str = "",
         backend: _NeuralBackend | None = None,
-        e5_prefixes: bool = True,
+        e5_prefixes: bool = False,
         batch_size: int = 32,
     ) -> None:
         if not model_id:
@@ -72,7 +72,10 @@ class NeuralEmbedder:
                     "EMBEDDING_PROVIDER=neural needs the sentence-transformers"
                     " dependency installed (non-default lane)"
                 ) from exc
-            self._backend = SentenceTransformer(model_id)
+            if revision:
+                self._backend = SentenceTransformer(model_id, revision=revision)
+            else:
+                self._backend = SentenceTransformer(model_id)
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         return self._encode(list(texts), is_query=False)

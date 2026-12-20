@@ -9,6 +9,28 @@ abuse from the safety layer.
 """
 
 import re
+import unicodedata
+
+# Compatibility characters the fold must not rewrite: superscripts,
+# subscripts and vulgar fractions carry science/maths meaning in the
+# student text that egresses to the model. They are swapped to private-use
+# placeholders around the NFKC fold and restored after redaction.
+_PROTECTED_RE = re.compile(r"[\u00b2\u00b3\u00b9\u2070-\u209f\u00bc-\u00be\u2150-\u215f]")
+
+
+def _fold_for_detection(text: str) -> tuple[str, dict[str, str]]:
+    """NFKC-fold a copy (fullwidth/math digits and letters become ASCII so
+    phone/email patterns can match them), protecting the characters above."""
+    saved: dict[str, str] = {}
+
+    def _swap(match: re.Match[str]) -> str:
+        key = chr(0xE000 + len(saved))
+        saved[key] = match.group(0)
+        return key
+
+    protected = _PROTECTED_RE.sub(_swap, text)
+    return unicodedata.normalize("NFKC", protected), saved
+
 
 # Bangladesh mobile (PRIV-001): the operator prefix 01[3-9] plus 8 digits,
 # accepting the country code and the separators a guardian actually types --
@@ -84,9 +106,16 @@ def redact_pii(text: str) -> tuple[str, dict[str, int]]:
 
         return pattern.sub(_repl, source)
 
-    out = text
+    # Detection runs on the NFKC-folded copy (fullwidth-digit phones and
+    # math-alphanumeric emails evade the ASCII patterns otherwise); the
+    # sent text is that folded copy with protected characters restored, so
+    # redaction never rewrites a superscript or fraction.
+    folded, saved = _fold_for_detection(text)
+    out = folded
     for label, pattern in _PATTERNS:
         out = _sub(pattern, label, out)
+    for key, char in saved.items():
+        out = out.replace(key, char)
     return out, counts
 
 

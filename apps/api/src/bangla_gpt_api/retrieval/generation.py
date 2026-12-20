@@ -128,7 +128,8 @@ class GenerationManager:
             # `active`; now every transition is a conditional UPDATE whose
             # rowcount is checked, inside one transaction:
             #   1. retire any OTHER active generation,
-            #   2. claim validated -> active for the target,
+            #   2. claim validated|retained -> active for the target (retained
+            #      is the rollback state: re-activating it is a pointer flip),
             #   3. swing the pointer only if it still holds the value read
             #      at transaction start (else a racing activation won).
             pointer = db.get(RagActiveGeneration, 1)
@@ -147,7 +148,7 @@ class GenerationManager:
                     update(RagIndexGeneration)
                     .where(
                         RagIndexGeneration.generation_id == generation_id,
-                        RagIndexGeneration.state == "validated",
+                        RagIndexGeneration.state.in_(["validated", "retained"]),
                     )
                     .values(state="active", activated_at=_utcnow())
                 ),
@@ -155,7 +156,7 @@ class GenerationManager:
             if claimed.rowcount != 1:
                 db.rollback()
                 raise GenerationStateError(
-                    f"generation {generation_id} must be 'validated' to activate"
+                    f"generation {generation_id} must be 'validated' or 'retained' to activate"
                 )
             if pointer is None:
                 db.add(
@@ -185,6 +186,41 @@ class GenerationManager:
                 logger,
                 logging.INFO,
                 "rag_generation_activated",
+                generation_id=generation_id,
+            )
+
+    def retire(self, generation_id: str) -> None:
+        """Move a retained generation to the terminal ``retired`` state.
+
+        Only ``retained`` may retire: an active generation is serving
+        traffic, a validated one is a rollback candidate in waiting, and a
+        retired one is already gone. Vector-row cleanup is the caller's
+        explicit second step (``PgVectorStore.delete_generation``) so the
+        state flip and the destructive delete are never fused into one
+        silent operation.
+        """
+        with self._sf() as db:
+            claimed = cast(
+                CursorResult[Any],
+                db.execute(
+                    update(RagIndexGeneration)
+                    .where(
+                        RagIndexGeneration.generation_id == generation_id,
+                        RagIndexGeneration.state == "retained",
+                    )
+                    .values(state="retired", retired_at=_utcnow())
+                ),
+            )
+            if claimed.rowcount != 1:
+                db.rollback()
+                raise GenerationStateError(
+                    f"generation {generation_id} must be 'retained' to retire"
+                )
+            db.commit()
+            json_log(
+                logger,
+                logging.INFO,
+                "rag_generation_retired",
                 generation_id=generation_id,
             )
 

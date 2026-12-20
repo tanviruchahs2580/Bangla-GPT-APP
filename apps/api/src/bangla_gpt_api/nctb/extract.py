@@ -3,11 +3,15 @@
 Uses pypdf (pure Python). NCTB Bangla PDFs frequently use custom CID
 fonts; when text comes out unusable the QC report flags pages as
 suspicious instead of silently indexing garbage (master §11/§75).
-OCR is an explicitly separate future adapter — never faked here.
+Image-only scans (the 2025 Class 6 textbooks) have no text layer at all;
+with ``ocr_fallback=True`` those pages — and only those — go through the
+explicit OCR adapter in :mod:`bangla_gpt_api.nctb.ocr` and are labelled
+encoding ``"ocr"``. The fallback is off by default and never faked.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -39,11 +43,30 @@ def _clean_page_text(text: str) -> str:
     return relocate_reph(reattach_detached_reph(de_pua(text)))
 
 
+def _drop_standalone_reph(text: str) -> str:
+    """Drop lone র্ tokens (OCR layout noise) from OCR output only.
+
+    Tesseract emits isolated র্ glyphs from bullets, table rules and column
+    artifacts. A lone র্ is never a legitimate Bangla word, and the corpus
+    reph invariant (zero word-final reph) exists to catch exactly this.
+    Word-internal reph (ধর্ম, কর্ম) is untouched.
+    """
+    # Tesseract emits র্‌ (reph + ZWNJ presentation form); consume the joiner.
+    return re.sub(r"(^|\s)র্[\u200c\u200d]?(?=\s|$)", r"\1", text)
+
+
+def _ocr_text_for_page(pdf_path: Path, page_number: int) -> str:
+    """OCR one page via the explicit adapter (seam for tests)."""
+    from bangla_gpt_api.nctb.ocr import ocr_pdf_page
+
+    return ocr_pdf_page(pdf_path, page_number)
+
+
 @dataclass
 class PageText:
     page_number: int  # 1-based physical page
     text: str
-    encoding: str = "unicode"  # unicode | bijoy-converted | unusable
+    encoding: str = "unicode"  # unicode | bijoy-converted | ocr | unusable
 
     @property
     def usable(self) -> bool:
@@ -58,6 +81,9 @@ class ExtractionResult:
     #: set when the page loop stopped at a cap — a truncated book must be
     #: distinguishable from a short one downstream (V4 G7).
     truncated_to_pages: int | None = None
+    #: pages where the OCR lane was attempted and failed (tool missing/error);
+    #: counted so a mis-provisioned build host cannot silently degrade.
+    ocr_failures: int = 0
 
     @property
     def ok(self) -> bool:
@@ -76,11 +102,48 @@ MAX_INPUT_BYTES = 64 * 1024 * 1024
 DEFAULT_MAX_PAGES = 2000
 
 
+def _extract_page(reader, path: Path, index: int, *, ocr_fallback: bool, result) -> tuple[str, str]:
+    """Extract and classify one page (split out of extract_pdf's ratchet)."""
+    try:
+        raw = reader.pages[index].extract_text() or ""
+    except Exception:  # a single unreadable page must not kill the book
+        raw = ""
+    encoding = "unusable"
+    if raw.strip():
+        if is_likely_legacy_bijoy(raw):
+            try:
+                raw = convert_bijoy_text(raw)
+                encoding = "bijoy-converted"
+            except Exception:  # one bad page never kills a book
+                encoding = "unusable"
+        elif bangla_char_ratio(raw) > 0.2:
+            encoding = "unicode"
+        raw = _clean_page_text(raw)
+    if (
+        ocr_fallback
+        and encoding == "unusable"
+        and not (raw.strip() and not looks_like_garbage(raw))
+    ):
+        # Image-only (or garbage-layer) page: OCR is the explicit,
+        # opt-in lane. Failure leaves the page unusable — the book
+        # never dies and no text is invented.
+        try:
+            ocr_text = _drop_standalone_reph(_clean_page_text(_ocr_text_for_page(path, index + 1)))
+        except Exception:  # one failed page never kills a book
+            ocr_text = ""
+            result.ocr_failures += 1
+        if ocr_text.strip() and bangla_char_ratio(ocr_text) > 0.2:
+            raw = ocr_text
+            encoding = "ocr"
+    return raw, encoding
+
+
 def extract_pdf(
     path: Path,
     *,
     max_pages: int | None = None,
     max_input_bytes: int = MAX_INPUT_BYTES,
+    ocr_fallback: bool = False,
 ) -> ExtractionResult:
     """Extract page texts; legacy Bijoy pages are converted to Unicode.
 
@@ -105,21 +168,9 @@ def extract_pdf(
         if default_cap_applied:
             limit = DEFAULT_MAX_PAGES
         for index in range(limit):
-            try:
-                raw = reader.pages[index].extract_text() or ""
-            except Exception:  # a single unreadable page must not kill the book
-                raw = ""
-            encoding = "unusable"
-            if raw.strip():
-                if is_likely_legacy_bijoy(raw):
-                    try:
-                        raw = convert_bijoy_text(raw)
-                        encoding = "bijoy-converted"
-                    except Exception:  # one bad page never kills a book
-                        encoding = "unusable"
-                elif bangla_char_ratio(raw) > 0.2:
-                    encoding = "unicode"
-                raw = _clean_page_text(raw)
+            raw, encoding = _extract_page(
+                reader, path, index, ocr_fallback=ocr_fallback, result=result
+            )
             result.pages.append(PageText(page_number=index + 1, text=raw, encoding=encoding))
         if limit < total:
             result.truncated_to_pages = limit

@@ -216,18 +216,41 @@ def test_real_covers_detect_the_declared_classes() -> None:
             (REAL_CORPUS / "extracted" / f"{source_id}.pages.json").read_text(encoding="utf-8")
         )
         assert detect_source_classes(payload) == expected, source_id
-    # The secondary curriculum documents' covers are legacy-font garbled, so
-    # they stay undetected -- the loader must not invent a class for them.
-    for source_id in (
-        "nctb-secondary-3ce5065b7a32",
-        "nctb-secondary-be50d8aff8d5",
-        "nctb-secondary-ca0d6bd886b7",
-        "nctb-secondary-e39c58d35764",
+    # The secondary curriculum covers are legacy-font garbled in their text
+    # layer, so under pypdf-only extraction they stayed undetected. The OCR
+    # fallback (2026-12-12 Class 6 build) recovered two printed covers
+    # verbatim ("ষষ্ঠ-দশম শ্রেণি" -> the declared 6-10 range, measured not
+    # invented); the other two covers still yield no readable declaration
+    # and must stay undetected -- the loader must not invent a class.
+    # Expectations are conditioned on the cover page's encoding so the test
+    # is reproducible on a corpus extracted without OCR (I4): a bijoy/text
+    # cover page cannot carry the declaration (expect ()), an OCR'd cover
+    # carries the measured per-source declaration below.
+    for source_id, ocr_expected in (
+        ("nctb-secondary-3ce5065b7a32", (6, 7, 8, 9, 10)),
+        ("nctb-secondary-e39c58d35764", (6, 7, 8, 9, 10)),
+        ("nctb-secondary-be50d8aff8d5", ()),
+        ("nctb-secondary-ca0d6bd886b7", ()),
     ):
         payload = json.loads(
             (REAL_CORPUS / "extracted" / f"{source_id}.pages.json").read_text(encoding="utf-8")
         )
-        assert detect_source_classes(payload) == (), source_id
+        detected = detect_source_classes(payload)
+        if payload["pages"] and payload["pages"][0]["encoding"] == "ocr":
+            assert detected == ocr_expected, source_id
+        else:
+            assert detected == (), source_id
+
+
+def test_class6_textbook_subjects_are_mapped() -> None:
+    """Class 6 (2025) textbook subjects must reach subject filters (not 'general')."""
+    from bangla_gpt_api.data.nctb_loader import SUBJECT_KEYS
+
+    assert SUBJECT_KEYS["গণিত"] == "mathematics"
+    assert SUBJECT_KEYS["বিজ্ঞান"] == "science"
+    assert SUBJECT_KEYS["চারুপাঠ"] == "bangla"
+    assert SUBJECT_KEYS["বাংলা ব্যাকরণ ও নির্মিতি"] == "bangla"
+    assert SUBJECT_KEYS["বাংলাদেশ ও বিশ্বপরিচয়"] == "bangladesh-global-studies"
 
 
 @pytest.mark.skipif(not REAL_CORPUS_AVAILABLE, reason="real NCTB corpus not present")

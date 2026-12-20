@@ -538,6 +538,9 @@ jobs:
       - name: Dependency audit (npm audit, prod deps)
         run: npm audit --audit-level=high --omit=dev
 
+      - name: Dependency audit (npm audit, all deps critical)
+        run: npm audit --audit-level=critical
+
       # H-03: thresholds are enforced in vite.config.ts (lines 68,
       # functions 60, branches 60, statements 70) — a run that drops below
       # them exits 1, so frontend coverage can no longer regress silently
@@ -575,6 +578,13 @@ jobs:
 
       - name: Build (tsc + vite)
         run: npm run build
+
+      # WP-60: TS 7 native type-check is informational until
+      # typescript-eslint supports the 7.x API (expected to stabilise in
+      # 7.1); the committed tsc remains TypeScript 6.
+      - name: Type-check (TS 7 native, informational)
+        continue-on-error: true
+        run: npx -y -p typescript@7.1.2 tsc --noEmit
 
       # F-125/PERF-04: the budgets in lighthouserc.json are the desktop
       # baseline measured in wave 2 (LCP 4 s, CLS 0.1, TBT 3 s, score 0.5,
@@ -641,6 +651,12 @@ jobs:
         # it and a fresh `pip-compile` are not checked: that comparison is not
         # reproducible against a live index and it failed on valid locks.
         run: python3 apps/api/scripts/check_lockfile.py
+
+      - name: Model registry has no imminent shutdown
+        run: python3 apps/api/scripts/check_model_registry.py
+
+      - name: Dependency waivers unexpired
+        run: python3 apps/api/scripts/check_waiver_expiry.py
 
       - name: Proxy-trust contract holds
         # TRUST_PROXY_HEADERS=true is only safe behind a proxy that OVERWRITES

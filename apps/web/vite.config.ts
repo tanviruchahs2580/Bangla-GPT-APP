@@ -15,7 +15,10 @@ const API_PROXY_TARGET = process.env.VITE_PROXY_TARGET ?? "http://127.0.0.1:8000
  * because that is what the student's connection pays.
  */
 const CHUNK_BUDGETS: Array<{ match: RegExp; bytes: number; label: string }> = [
-  { match: /^assets\/index-.*\.js$/, bytes: 125_000, label: "app entry" },
+  // Measured raise 2026-12-18: React 19.3.1 entry = 139,572 B gzip (React 18
+  // measured 117,966 B). 145,000 keeps headroom ~4% and stays under the
+  // WP-63 initial-JS ceiling of 170 KB; further growth still fails the build.
+  { match: /^assets\/index-.*\.js$/, bytes: 145_000, label: "app entry" },
   {
     match: /^assets\/safeMarkdown-.*\.js$/,
     bytes: 135_000,

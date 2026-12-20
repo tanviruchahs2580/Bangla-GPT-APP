@@ -563,7 +563,7 @@ def admin_purge_expired(
     return PurgeReportOut(**report)
 
 
-@router.post("/admin/reindex", response_model=ReindexOut, responses=coded(503))
+@router.post("/admin/reindex", response_model=ReindexOut, responses=coded(409, 503))
 def admin_reindex(app_ctx: Ctx, admin: AdminUser, db: DbSession) -> ReindexOut:
     """Hot rebuild of the retrieval index from the configured corpus (F-18).
 
@@ -586,13 +586,39 @@ def admin_reindex(app_ctx: Ctx, admin: AdminUser, db: DbSession) -> ReindexOut:
             status_code=503,
             detail={"code": "index_unavailable", "message": "Curriculum index unavailable"},
         )
+    # A hot reindex only rebuilds the worker serving this request; with more
+    # than one gunicorn worker the others would keep serving the stale
+    # corpus (split brain). Refuse loudly and point at a rolling restart,
+    # which rebuilds every worker from the same corpus. The count fails
+    # safe (unset/malformed -> container default 2, as in main.py's boot
+    # guards): treating a malformed value as single-worker would silently
+    # re-enable the split brain this refusal exists to prevent.
+    from bangla_gpt_api.config import gunicorn_worker_count
+
+    if gunicorn_worker_count() > 1:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "reindex_multi_worker",
+                "message": (
+                    "Hot reindex is unavailable with multiple workers; "
+                    "perform a rolling restart so every worker rebuilds "
+                    "the index from the corpus."
+                ),
+            },
+        )
     started = time.perf_counter()
     with app_ctx.reindex_lock:
         new_index, term_stats, corpus_record, _neighbor_expander = build_retrieval_index(
             app_ctx.settings, app_ctx.cache
         )
+        # The fresh build's neighbour expander rides the retarget: copying
+        # the previous tutor's expander would expand against the old corpus.
         retargeted = app_ctx.tutor.retarget_index(
-            new_index, term_stats, corpus_digest=corpus_record["digest"]
+            new_index,
+            term_stats,
+            corpus_digest=corpus_record["digest"],
+            neighbor_expander=_neighbor_expander,
         )
         app_ctx.index = new_index
         app_ctx.tutor = retargeted

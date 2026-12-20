@@ -215,10 +215,15 @@ class HybridIndex:
         k1: float = 1.5,
         b: float = 0.75,
         cross_encoder: Any | None = None,
+        vector_lane: Any | None = None,
     ) -> None:
         self.chunks = chunks
         self.bm25 = BM25Index(chunks, k1=k1, b=b)
-        self.vector = VectorIndex(chunks, embedder)
+        # Dense lane: in-memory VectorIndex by default; an externally
+        # assembled lane (pgvector, see retrieval/pgvector_lane.py) replaces
+        # it behind the same search contract. Assembled one layer up so
+        # retrieval never imports the database wiring.
+        self.vector = vector_lane if vector_lane is not None else VectorIndex(chunks, embedder)
         self.rrf_k = rrf_k
         self._candidate_factor = max(candidate_factor, 1)
         self._proximity_window = max(proximity_window, 1)

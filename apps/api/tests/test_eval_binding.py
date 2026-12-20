@@ -129,7 +129,9 @@ def test_identity_names_the_corpus_actually_measured():
     # V5.5: rule ৪ now pins the exact non-answer sentence (the live ask
     # matrix caught a paraphrase dodging the refusal marker); the bump is
     # gated by the eval CLI, the 24-question gate and the redteam pass.
-    assert identity["prompt_version"] == "tutor-prompt-v2"
+    # tutor-prompt-v3 (WP-03): rules renumbered ১–৮ in order, লেখবে→লিখবে,
+    # example section conditional. Bumping this pin is the deliberate act.
+    assert identity["prompt_version"] == "tutor-prompt-v3"
     assert len(identity["prompt_sha256"]) == 64, "sha256 hex digest"
     assert identity["served_chunks_digest"]
 

@@ -103,6 +103,83 @@ def test_generation_state_machine_and_atomic_pointer(pg_engine) -> None:
     assert manager.active_generation_id() == "g2"
     assert manager.get("g1").state == "retained"
 
+    # rollback: a retained generation must be re-activatable (pointer flip),
+    # which is the entire stated purpose of the retained state.
+    manager.activate("g1")
+    assert manager.active_generation_id() == "g1"
+    assert manager.get("g1").state == "active"
+    assert manager.get("g2").state == "retained"
+
+
+def test_retire_only_from_retained(pg_engine) -> None:
+    manager = GenerationManager(make_session_factory(pg_engine))
+    for gid in ("r1", "r2"):
+        manager.create_building(
+            generation_id=gid, corpus_digest="d", embedder_name="hashing", dimension=DIM
+        )
+        manager.mark_validated(gid, chunk_count=1)
+    manager.activate("r1")
+    with pytest.raises(GenerationStateError):
+        manager.retire("r1")  # active generations are never retired under traffic
+    manager.activate("r2")  # r1 -> retained
+    manager.retire("r1")
+    row = manager.get("r1")
+    assert row is not None and row.state == "retired" and row.retired_at is not None
+    with pytest.raises(GenerationStateError):
+        manager.retire("r1")  # already retired: no double transition
+    with pytest.raises(GenerationStateError):
+        manager.activate("r1")  # retired is terminal, unlike retained
+
+
+def test_pgvector_lane_serves_real_hits(pg_engine) -> None:
+    """End-to-end: HashingEmbedder vectors in pgvector, lane maps them to Hits."""
+    from bangla_gpt_api.curriculum.models import Chunk, CurriculumMeta
+    from bangla_gpt_api.retrieval.embedding import HashingEmbedder
+    from bangla_gpt_api.retrieval.pgvector_lane import PgVectorLane
+    from bangla_gpt_api.retrieval.vector import vector_text
+
+    embedder = HashingEmbedder()
+    chunks = [
+        Chunk(
+            id="lane-c1",
+            text="ভগ্নাংশের যোগ বিয়োগ",
+            meta=CurriculumMeta(
+                curriculum_year=2025,
+                class_level=6,
+                subject="mathematics",
+                book="গণিত",
+                source="src1",
+                chapter="ভগ্নাংশ",
+            ),
+        ),
+        Chunk(
+            id="lane-c2",
+            text="জ্যামিতির উপপাদ্য প্রমাণ",
+            meta=CurriculumMeta(
+                curriculum_year=2025,
+                class_level=6,
+                subject="mathematics",
+                book="গণিত",
+                source="src1",
+                chapter="জ্যামিতি",
+            ),
+        ),
+    ]
+    manager = GenerationManager(make_session_factory(pg_engine))
+    manager.create_building(
+        generation_id="lane-g1", corpus_digest="d", embedder_name=embedder.name, dimension=DIM
+    )
+    store = PgVectorStore(pg_engine, "lane-g1")
+    rows = [
+        (c.id, c.meta.source, c.meta.class_level, c.meta.subject, c.meta.chapter, v)
+        for c, v in zip(chunks, embedder.embed([vector_text(c) for c in chunks]), strict=True)
+    ]
+    assert store.upsert(rows) == 2
+    lane = PgVectorLane(chunks, embedder, store)
+    hits = lane.search("ভগ্নাংশের যোগ", subject="mathematics", top_k=2)
+    assert hits and hits[0].chunk.id == "lane-c1"
+    assert hits[0].chunk.meta.subject == "mathematics"
+
 
 def test_upsert_is_idempotent_and_search_applies_filters_in_sql(pg_engine) -> None:
     manager = GenerationManager(make_session_factory(pg_engine))

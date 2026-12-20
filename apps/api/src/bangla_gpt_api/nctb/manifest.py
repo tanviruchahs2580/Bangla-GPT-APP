@@ -69,7 +69,10 @@ def load_manifest(path: Path) -> dict[str, SourceRecord]:
 
 def append_record(path: Path, record: SourceRecord) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as fh:
+    # newline="\n": ledger bytes are hashed into the corpus manifest, so the
+    # platform line ending must never leak in (CRLF appends on Windows made
+    # the committed blob's SHA diverge from the manifest's record).
+    with path.open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(record.to_json() + "\n")
 
 
@@ -91,6 +94,7 @@ def make_record(
     curriculum_year: str,
     status: str,
     error: str | None = None,
+    edition: str | None = None,
 ) -> SourceRecord:
     return SourceRecord(
         source_id=artifact_source_id,
@@ -105,7 +109,11 @@ def make_record(
         subject_bn=subject_bn,
         book=subject_bn,
         curriculum_year=curriculum_year,
-        edition=("প্রকাশকাল ২০১২" if level == "secondary" else "UNKNOWN"),
+        # Default preserves the gov.bd listing-page editions exactly; callers
+        # for other listings (e.g. the 2025 textbook portal) pass edition.
+        edition=edition
+        if edition is not None
+        else ("প্রকাশকাল ২০১২" if level == "secondary" else "UNKNOWN"),
         source_status=status,
         error=error,
     )

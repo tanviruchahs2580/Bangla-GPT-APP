@@ -4,7 +4,7 @@ Rules implemented (master prompt §8):
 - fixed politeness delay between HTTP requests
 - identifying User-Agent
 - retry with exponential backoff, bounded
-- content-type validation (application/pdf)
+- PDF validation (header or %PDF- magic — Drive serves octet-stream)
 - sha256 hashing + size recording
 - hash-based duplicate detection across artifacts
 - resume capability: already-acquired artifacts are skipped via manifest
@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 from bangla_gpt_api.nctb.manifest import SourceRecord, append_record, load_manifest, make_record
-from bangla_gpt_api.nctb.sources import NctbArtifact
+from bangla_gpt_api.nctb.sources import CLASS6_2025_PAGE_URL, NctbArtifact
 
 USER_AGENT = "BanglaGptResearch/1.0 (+curriculum tutoring research; contact: repo issues)"
 DEFAULT_DELAY_SECONDS = 2.0
@@ -70,6 +70,7 @@ def acquire_artifact(
     *,
     delay_seconds: float = DEFAULT_DELAY_SECONDS,
     curriculum_year: str = "UNKNOWN",
+    edition: str | None = None,
     seen_hashes: dict[str, str] | None = None,
     fetcher=fetch_url,
 ) -> SourceRecord:
@@ -102,11 +103,16 @@ def acquire_artifact(
             curriculum_year=curriculum_year,
             status="failed",
             error=str(exc),
+            edition=edition,
         )
         append_record(manifest_path, failed)
         return failed
 
-    if "application/pdf" not in content_type.lower():
+    # Accept when the header says PDF or the bytes prove it (%PDF- magic):
+    # Drive serves real PDFs as application/octet-stream, and headers lie
+    # in both directions — a non-PDF body with a pdf header was the
+    # pre-existing acceptance this keeps for gov.bd/object-storage sources.
+    if "application/pdf" not in content_type.lower() and not body.startswith(b"%PDF-"):
         failed = make_record(
             artifact_source_id=artifact.source_id,
             url=artifact.url,
@@ -120,6 +126,7 @@ def acquire_artifact(
             curriculum_year=curriculum_year,
             status="failed",
             error=f"Unexpected content-type: {content_type!r}",
+            edition=edition,
         )
         append_record(manifest_path, failed)
         return failed
@@ -158,6 +165,7 @@ def acquire_artifact(
         curriculum_year=curriculum_year,
         status=status,
         error=error,
+        edition=edition,
     )
     append_record(manifest_path, record)
     return record
@@ -174,7 +182,13 @@ def acquire_many(
     seen_hashes: dict[str, str] = {}
     records: list[SourceRecord] = []
     for artifact in artifacts:
-        year = "2012" if artifact.level == "secondary" else "UNKNOWN"
+        if artifact.parent_page == CLASS6_2025_PAGE_URL:
+            # Approved Class 6 textbooks, 2025 academic year (portal listing).
+            year, edition = "2025", "2025 academic year (NCTB textbook portal)"
+        elif artifact.level == "secondary":
+            year, edition = "2012", None  # gov.bd listing heading, as before
+        else:
+            year, edition = "UNKNOWN", None
         records.append(
             acquire_artifact(
                 artifact,
@@ -182,6 +196,7 @@ def acquire_many(
                 manifest_path,
                 delay_seconds=delay_seconds,
                 curriculum_year=year,
+                edition=edition,
                 seen_hashes=seen_hashes,
                 fetcher=fetcher,
             )

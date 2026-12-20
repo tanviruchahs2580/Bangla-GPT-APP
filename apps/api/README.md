@@ -10,8 +10,10 @@ what is specific to this package.
 
 ## What it is
 
-A FastAPI application, 116 paths / 134 operations, deployed as a single
-container behind a TLS-terminating proxy. It is not served directly to the
+A FastAPI application, 121 paths / 140 operations (the served OpenAPI
+schema; regenerable inventory in
+[`docs/API_CONTRACT_INVENTORY.md`](../../docs/API_CONTRACT_INVENTORY.md)),
+deployed as a single container behind a TLS-terminating proxy. It is not served directly to the
 internet: it holds personal data about children, so the reverse proxy is the
 boundary and HSTS is the proxy's job.
 
@@ -54,9 +56,13 @@ artifact to hash. Keep that two-step shape.
 - **The app boots with `ENV=test` and a mock provider**, which is why the test
   suite is fast. Production guards (`main.enforce_production_safety`) refuse
   the insecure configuration and name every problem at once.
-- **`docs/API.md` documents 30 of 134 operations** and is not generated from
-  the OpenAPI schema. It is a known gap, not a reliable reference; read
-  `/docs` on a development instance.
+- **`docs/API.md` is a hand-written, partial narrative** and is not generated
+  from the OpenAPI schema. It is a known gap, not a reliable reference. The
+  complete generated operation list is
+  [`docs/API_CONTRACT_INVENTORY.md`](../../docs/API_CONTRACT_INVENTORY.md)
+  (regenerate with `python scripts/gen_api_inventory.py` from `apps/api`;
+  `apps/api/scripts/gen_api_inventory.py --check` fails on drift); read
+  `/docs` on a development instance for the interactive schema.
 - **Retries and the worker timeout are coupled.** The per-attempt LLM timeout
   is derived from `LLM_TIMEOUT_SECONDS` and `LLM_MAX_RETRIES` so the whole
   chain fits inside gunicorn's `--timeout 60`. Raising them together makes the

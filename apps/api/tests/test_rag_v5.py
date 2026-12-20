@@ -61,6 +61,7 @@ def test_neural_embedder_identity_and_prefixes() -> None:
         dim=384,
         revision="v1",
         backend=backend,
+        e5_prefixes=True,  # E5-family models opt in; the default is no prefix
     )
     assert emb.name == "neural:intfloat/multilingual-e5-small@v1"
     docs = emb.embed(["কোষ হলো গঠনগত একক"])

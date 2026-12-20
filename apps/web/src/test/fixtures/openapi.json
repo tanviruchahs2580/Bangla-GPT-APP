@@ -7413,6 +7413,16 @@
             },
             "description": "Authenticated but not permitted"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedDetail"
+                }
+              }
+            },
+            "description": "Business-rule rejection"
+          },
           "429": {
             "content": {
               "application/json": {

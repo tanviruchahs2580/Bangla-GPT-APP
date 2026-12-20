@@ -90,7 +90,8 @@ def _login(client: TestClient, email: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_admin_reindex_swaps_a_fresh_index(admin_client: TestClient) -> None:
+def test_admin_reindex_swaps_a_fresh_index(admin_client: TestClient, monkeypatch) -> None:  # noqa: ANN001
+    monkeypatch.setenv("WEB_CONCURRENCY", "1")  # hot reindex is single-worker only
     headers = _login(admin_client, "root@example.com")
     before = admin_client.get("/search", params={"q": "কোষ"}, headers=headers)
     assert before.status_code == 200
@@ -103,6 +104,20 @@ def test_admin_reindex_swaps_a_fresh_index(admin_client: TestClient) -> None:
     # the swapped index still serves queries
     after = admin_client.get("/search", params={"q": "কোষ"}, headers=headers)
     assert after.status_code == 200 and after.json()["hits"], "post-reindex search must work"
+
+
+def test_admin_reindex_refused_under_multiple_workers(
+    admin_client: TestClient, monkeypatch
+) -> None:  # noqa: ANN001
+    headers = _login(admin_client, "root@example.com")
+    for value in ("2", "4", "", "bad", "0"):
+        if value == "":
+            monkeypatch.delenv("WEB_CONCURRENCY", raising=False)
+        else:
+            monkeypatch.setenv("WEB_CONCURRENCY", value)
+        res = admin_client.post("/admin/reindex", headers=headers)
+        assert res.status_code == 409, (value, res.text)
+        assert res.json()["detail"]["code"] == "reindex_multi_worker"
 
 
 def test_admin_reindex_is_admin_only(admin_client: TestClient) -> None:

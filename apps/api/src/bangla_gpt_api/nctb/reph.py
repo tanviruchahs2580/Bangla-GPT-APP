@@ -168,8 +168,23 @@ def word_final_reph_count(text: str) -> int:
 
     The count is the audit's own measurement, so a build can assert it is zero
     and a test can prove the invariant rather than trusting a sample.
+
+    One measured exception: a standalone র্ immediately cited with list
+    punctuation (``স্, ন্, র্, ল্`` in the Class 6 grammar book) is a quoted
+    consonant, not a word closing in reph, and is not counted. A detached
+    reph before ordinary prose still counts.
     """
-    return sum(1 for word in _BANGLA_WORD.findall(text) if word.endswith(REPH))
+    count = 0
+    for match in _BANGLA_WORD.finditer(text):
+        word = match.group()
+        if not word.endswith(REPH):
+            continue
+        if word == REPH:
+            rest = text[match.end() :].lstrip("\u200c\u200d")
+            if rest[:1] in (",", "।"):
+                continue
+        count += 1
+    return count
 
 
 def reattach_detached_reph(text: str) -> str:

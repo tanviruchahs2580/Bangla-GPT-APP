@@ -40,6 +40,8 @@ MODEL_COSTS_USD_PER_1K: dict[str, tuple[float, float]] = {
     "gemini-2.5-flash-lite": (0.000075, 0.0003),
     "gemini-2.5-flash": (0.0003, 0.0025),
     "gpt-4o-mini": (0.00015, 0.0006),
+    # Standard rates $0.10 / $0.50 per 1M tokens (developers.openai.com/api/docs/pricing, 2026-12-18).
+    "gpt-6-luna": (0.0001, 0.0005),
 }
 
 #: Suffix appended to a ledger row's ``model`` when ``MODEL_COSTS_USD_PER_1K``

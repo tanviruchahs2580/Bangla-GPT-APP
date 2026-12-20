@@ -265,7 +265,6 @@ def build_embedder(settings: object, *, redact: "Callable[[str], str] | None" = 
         _verify_embedder_identity(settings, embedder)
         return embedder
     model = str(getattr(settings, "embedding_model", "") or "").strip()
-    embedder = HashingEmbedder()
     if not model:
         embedder = HashingEmbedder()
     else:
