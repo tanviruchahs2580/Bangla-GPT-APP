@@ -303,6 +303,46 @@ def test_edition_block_covers_textbook_portal_sources():
     assert "textbook_portal_2025" not in legacy
 
 
+def test_process_source_missing_raw_file_reports_and_appends(tmp_path):
+    """process_source's missing-raw path: honest error summary, report
+    written on first use and appended (not clobbered) on the second."""
+    import json
+
+    from bangla_gpt_api.nctb.corpus import process_source
+    from bangla_gpt_api.nctb.manifest import SourceRecord
+
+    def record(source_id: str) -> SourceRecord:
+        return SourceRecord(
+            source_id=source_id,
+            source_url="https://example.invalid/book.pdf",
+            parent_url="https://example.invalid/",
+            retrieved_at="2026-12-20T00:00:00+00:00",
+            content_hash="0" * 64,
+            file_name=f"{source_id}.pdf",
+            file_type="pdf",
+            file_size=1,
+            level="secondary",
+            subject_bn="গণিত",
+            book="গণিত",
+            curriculum_year="2025",
+            edition="2025 academic year (NCTB textbook portal)",
+        )
+
+    report_path = tmp_path / "reports" / "quality.json"
+    raw_dir = tmp_path / "raw"
+    first = process_source(
+        record("missing-one"), raw_dir, tmp_path / "ex", tmp_path / "no", report_path
+    )
+    assert first["error"] == "raw file missing"
+    second = process_source(
+        record("missing-two"), raw_dir, tmp_path / "ex", tmp_path / "no", report_path
+    )
+    assert second["error"] == "raw file missing"
+    reports = json.loads(report_path.read_text(encoding="utf-8"))
+    assert set(reports) == {"missing-one", "missing-two"}
+    assert reports["missing-one"]["error"] == "raw file missing"
+
+
 def test_class6_2025_artifacts_registered():
     from bangla_gpt_api.nctb import CLASS6_2025_ARTIFACTS
     from bangla_gpt_api.nctb.sources import find_artifact
