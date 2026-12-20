@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - feat(api): WP-70 personal-data inventory generator
 - feat(api): add generated OpenAPI contract inventory and source-registry checker
 - feat(api): subject-scoped label candidates and registry-mode blocker counts
+- feat(corpus): rebuild NCTB corpus on NFC pipeline (WP-22 core, G-07)
 - feat(nctb): add OCR adapter and register approved Class 6 (2025) textbooks
 - feat(retrieval): pgvector dense lane behind RAG_VECTOR_BACKEND, default-off
 - feat(web): react 19 upgrade (WP-60 step 1)
@@ -49,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: fix ledger script path for doc-paths check
 - docs: fix repo-relative path in educator labelling protocol
 - docs: fix repo-relative path in rollout note
+- docs: ledger WP-22 corpus rebuild evidence
 - docs: ledger WP-60 blockers and typescript 6 evidence
 - docs: ledger continuation decisions (WP-60/63/15/50/70/80)
 - docs: regenerate changelog (ledger path fix)
@@ -60,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: regenerate changelog for TS7 CI step
 - docs: regenerate changelog for continuation commits
 - docs: regenerate changelog for coverage fix
+- docs: regenerate changelog for fixture/complexity fix
 - docs: regenerate changelog for gradle wrapper fix
 - docs: regenerate changelog for pgvector lane slice
 - docs: regenerate changelog for phase-0 remediation commits
