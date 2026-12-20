@@ -1493,6 +1493,11 @@ test("SAD-01 the school dashboard equals the per-row data recomputed in the spec
 
   // The four headline stats are the API's own numbers...
   const statGrid = page.locator(".stat-grid").first();
+  // The grid renders only after the overview fetch resolves; poll instead
+  // of reading whatever happens to be painted when the test gets here.
+  await expect
+    .poll(async () => (await statGrid.locator(".stat-value").allTextContents()).length)
+    .toBeGreaterThanOrEqual(4);
   const values = (await statGrid.locator(".stat-value").allTextContents()).map(
     (v) => v.trim(),
   );

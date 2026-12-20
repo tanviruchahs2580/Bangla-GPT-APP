@@ -196,7 +196,7 @@ def test_shutdown_within_boundaries_and_past() -> None:
     ]
 
 
-def test_checker_scripts_exit_codes() -> None:
+def test_checker_scripts_exit_codes(tmp_path) -> None:  # noqa: ANN001
     import subprocess
     import sys
     from pathlib import Path
@@ -209,8 +209,38 @@ def test_checker_scripts_exit_codes() -> None:
         timeout=120,
     )
     assert ok.returncode == 0, ok.stdout + ok.stderr
+    # Expired-waiver behaviour is proven against a temp register, so the
+    # test does not depend on the live register containing an expired row.
+    register = tmp_path / "waivers.md"
+    register.write_text(
+        "| Advisory | Package | Severity | Exposure | Control today | Raised | Expires |\n"
+        "|---|---|---|---|---|---|---|\n"
+        "| GHSA-test-0001 | pkg | Low | x | y | 2026-12-18 | 2027-01-17 |\n",
+        encoding="utf-8",
+    )
+    fresh = subprocess.run(
+        [
+            sys.executable,
+            str(scripts / "check_waiver_expiry.py"),
+            "--today",
+            "2026-12-18",
+            "--register",
+            str(register),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert fresh.returncode == 0, fresh.stdout + fresh.stderr
     stale = subprocess.run(
-        [sys.executable, str(scripts / "check_waiver_expiry.py"), "--today", "2027-02-01"],
+        [
+            sys.executable,
+            str(scripts / "check_waiver_expiry.py"),
+            "--today",
+            "2027-02-01",
+            "--register",
+            str(register),
+        ],
         capture_output=True,
         text=True,
         timeout=120,

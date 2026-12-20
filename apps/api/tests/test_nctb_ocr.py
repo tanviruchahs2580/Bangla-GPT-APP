@@ -39,7 +39,12 @@ def test_ocr_image_uses_ben_language():
         seen["argv"] = argv
         return 0, BANGLA_PAGE.encode("utf-8"), b""
 
-    with patch.object(ocr_mod, "_run_command", fake_run):
+    # Tool discovery is faked too: these tests pin argv construction, and
+    # CI runners have no tesseract/poppler installed.
+    with (
+        patch.object(ocr_mod, "_run_command", fake_run),
+        patch.object(ocr_mod, "_find_tool", lambda name: f"/fake/{name}"),
+    ):
         text = ocr_mod.ocr_image(b"\x89PNG-fake")
     assert "অনুশীলনী" in text
     assert any("ben" in arg for arg in seen["argv"])
@@ -58,7 +63,10 @@ def test_ocr_pdf_page_renders_then_ocrs(tmp_path):
             return 0, b"", b""
         return 0, BANGLA_PAGE.encode("utf-8"), b""
 
-    with patch.object(ocr_mod, "_run_command", fake_run):
+    with (
+        patch.object(ocr_mod, "_run_command", fake_run),
+        patch.object(ocr_mod, "_find_tool", lambda name: f"/fake/{name}"),
+    ):
         text = ocr_mod.ocr_pdf_page(pdf, 11)
     assert "অনুশীলনী" in text
     render = calls[0]
@@ -73,7 +81,10 @@ def test_ocr_pdf_page_raises_when_tools_fail(tmp_path):
     def failing(argv, input_bytes=None):
         return 1, b"", b"boom"
 
-    with patch.object(ocr_mod, "_run_command", failing):
+    with (
+        patch.object(ocr_mod, "_run_command", failing),
+        patch.object(ocr_mod, "_find_tool", lambda name: f"/fake/{name}"),
+    ):
         with pytest.raises(ocr_mod.OcrError):
             ocr_mod.ocr_pdf_page(pdf, 1)
 
