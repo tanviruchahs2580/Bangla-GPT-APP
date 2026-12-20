@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - docs: fix repo-relative path in rollout note
 - docs: ledger WP-60 blockers and typescript 6 evidence
 - docs: ledger continuation decisions (WP-60/63/15/50/70/80)
+- docs: regenerate changelog (ledger path fix)
 - docs: regenerate changelog after labelling protocol fix
 - docs: regenerate changelog at branch tip
 - docs: regenerate changelog at continuation tip
@@ -66,8 +67,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Other
 
+- Merge pull request #182 from tanviruchahs2580/dependabot/docker/python-3.13-slim
 - data(nctb): ingest approved Class 6 (2025) textbooks via OCR pipeline
 - data(nctb): regenerate manifest/eval/candidates under reviewed code
+- merge: origin/main (python 3.13-slim docker bump) into remediation branch
 
 ## v0.16.0 - 2026-12-12
 
