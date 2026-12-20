@@ -102,6 +102,42 @@ MAX_INPUT_BYTES = 64 * 1024 * 1024
 DEFAULT_MAX_PAGES = 2000
 
 
+def _extract_page(reader, path: Path, index: int, *, ocr_fallback: bool, result) -> tuple[str, str]:
+    """Extract and classify one page (split out of extract_pdf's ratchet)."""
+    try:
+        raw = reader.pages[index].extract_text() or ""
+    except Exception:  # a single unreadable page must not kill the book
+        raw = ""
+    encoding = "unusable"
+    if raw.strip():
+        if is_likely_legacy_bijoy(raw):
+            try:
+                raw = convert_bijoy_text(raw)
+                encoding = "bijoy-converted"
+            except Exception:  # one bad page never kills a book
+                encoding = "unusable"
+        elif bangla_char_ratio(raw) > 0.2:
+            encoding = "unicode"
+        raw = _clean_page_text(raw)
+    if (
+        ocr_fallback
+        and encoding == "unusable"
+        and not (raw.strip() and not looks_like_garbage(raw))
+    ):
+        # Image-only (or garbage-layer) page: OCR is the explicit,
+        # opt-in lane. Failure leaves the page unusable — the book
+        # never dies and no text is invented.
+        try:
+            ocr_text = _drop_standalone_reph(_clean_page_text(_ocr_text_for_page(path, index + 1)))
+        except Exception:  # one failed page never kills a book
+            ocr_text = ""
+            result.ocr_failures += 1
+        if ocr_text.strip() and bangla_char_ratio(ocr_text) > 0.2:
+            raw = ocr_text
+            encoding = "ocr"
+    return raw, encoding
+
+
 def extract_pdf(
     path: Path,
     *,
@@ -132,39 +168,9 @@ def extract_pdf(
         if default_cap_applied:
             limit = DEFAULT_MAX_PAGES
         for index in range(limit):
-            try:
-                raw = reader.pages[index].extract_text() or ""
-            except Exception:  # a single unreadable page must not kill the book
-                raw = ""
-            encoding = "unusable"
-            if raw.strip():
-                if is_likely_legacy_bijoy(raw):
-                    try:
-                        raw = convert_bijoy_text(raw)
-                        encoding = "bijoy-converted"
-                    except Exception:  # one bad page never kills a book
-                        encoding = "unusable"
-                elif bangla_char_ratio(raw) > 0.2:
-                    encoding = "unicode"
-                raw = _clean_page_text(raw)
-            if (
-                ocr_fallback
-                and encoding == "unusable"
-                and not (raw.strip() and not looks_like_garbage(raw))
-            ):
-                # Image-only (or garbage-layer) page: OCR is the explicit,
-                # opt-in lane. Failure leaves the page unusable — the book
-                # never dies and no text is invented.
-                try:
-                    ocr_text = _drop_standalone_reph(
-                        _clean_page_text(_ocr_text_for_page(path, index + 1))
-                    )
-                except Exception:  # one failed page never kills a book
-                    ocr_text = ""
-                    result.ocr_failures += 1
-                if ocr_text.strip() and bangla_char_ratio(ocr_text) > 0.2:
-                    raw = ocr_text
-                    encoding = "ocr"
+            raw, encoding = _extract_page(
+                reader, path, index, ocr_fallback=ocr_fallback, result=result
+            )
             result.pages.append(PageText(page_number=index + 1, text=raw, encoding=encoding))
         if limit < total:
             result.truncated_to_pages = limit
