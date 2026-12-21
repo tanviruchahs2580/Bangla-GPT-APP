@@ -72,7 +72,7 @@ jobs:
       VERSION_CODE: ${{ inputs.version_code || vars.ANDROID_VERSION_CODE || github.run_number }}
       API_BASE: ${{ inputs.api_base || vars.VITE_API_BASE }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -191,7 +191,7 @@ jobs:
       # gate independent of owner-side repository variables.
       API_BASE: ${{ vars.VITE_API_BASE || '/api' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
